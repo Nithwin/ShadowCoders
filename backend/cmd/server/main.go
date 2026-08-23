@@ -1,7 +1,9 @@
 package main
 
 import (
+	"backend/internal/attempts"
 	"backend/internal/auth"
+	"backend/internal/exams"
 	"backend/pkg/database"
 	"backend/pkg/middleware"
 	"encoding/json"
@@ -17,7 +19,14 @@ func main() {
 	}
 
 	// Automatically Create/Update PostgreSQL table
-	err = db.AutoMigrate(&auth.User{}, &auth.RefreshToken{})
+	err = db.AutoMigrate(
+		&auth.User{},
+		&auth.RefreshToken{},
+		&exams.Exam{},
+		&exams.Question{},
+		&attempts.Attempt{},
+		&attempts.Response{},
+	)
 	if err != nil {
 		panic(err)
 	}
