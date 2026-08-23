@@ -9,33 +9,38 @@ import (
 	"gorm.io/gorm"
 )
 
+// Handler holds the database instance for admin analytics operations.
 type Handler struct {
 	DB *gorm.DB
 }
 
-// GetOverview handles GET /api/v1/admin/overview and /api/v1/admin/analytics/overview
+// GetOverview computes platform-wide statistics for the admin dashboard overview tile.
+// It returns total users, exams, submissions, weekly growth stats, and recent attempt activity.
 func (h *Handler) GetOverview(w http.ResponseWriter, r *http.Request) {
+	// Step 1: Initialize counters for total platform aggregates
 	var totalUsers, totalExams, totalSubmissions, totalStudents int64
 	var usersThisWeek, examsThisWeek, submissionsThisWeek int64
 
+	// Step 2: Query database for overall counts
 	h.DB.Table("users").Count(&totalUsers)
 	h.DB.Table("users").Where("role = ?", "STUDENT").Count(&totalStudents)
 	h.DB.Table("exams").Count(&totalExams)
 	h.DB.Table("attempts").Where("status = ?", "SUBMITTED").Count(&totalSubmissions)
 
+	// Step 3: Query database for weekly activity counts (created within the last 7 days)
 	weekAgo := time.Now().AddDate(0, 0, -7)
 	h.DB.Table("users").Where("created_at >= ?", weekAgo).Count(&usersThisWeek)
 	h.DB.Table("exams").Where("created_at >= ?", weekAgo).Count(&examsThisWeek)
 	h.DB.Table("attempts").Where("submitted_at >= ?", weekAgo).Count(&submissionsThisWeek)
 
-	// Calculate average completion time
+	// Step 4: Calculate average completion time in seconds across submitted attempts
 	var avgTime float64
 	h.DB.Table("attempts").
 		Select("COALESCE(AVG(time_spent_sec), 0)").
 		Where("status = ?", "SUBMITTED").
 		Scan(&avgTime)
 
-	// Fetch recent submissions activity
+	// Step 5: Query top 10 most recent student attempt submissions with joined user and exam titles
 	type RecentRecord struct {
 		ID          string
 		StudentName string
@@ -55,6 +60,7 @@ func (h *Handler) GetOverview(w http.ResponseWriter, r *http.Request) {
 		Limit(10).
 		Scan(&recentRecords)
 
+	// Step 6: Map raw database records into RecentActivityItem DTOs with percentage calculation
 	var activityItems []RecentActivityItem
 	for _, rec := range recentRecords {
 		sc := 0.0
@@ -79,6 +85,7 @@ func (h *Handler) GetOverview(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	// Step 7: Assemble complete DashboardOverviewResponse
 	resp := DashboardOverviewResponse{
 		Overview: OverviewMetrics{
 			TotalUsers:          totalUsers,
@@ -96,18 +103,21 @@ func (h *Handler) GetOverview(w http.ResponseWriter, r *http.Request) {
 		RecentActivity: activityItems,
 	}
 
+	// Step 8: Send JSON response
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
 }
 
-// GetLeaderboard handles GET /api/v1/admin/analytics/leaderboard
+// GetLeaderboard returns the highest-scoring students ranked by average exam score.
 func (h *Handler) GetLeaderboard(w http.ResponseWriter, r *http.Request) {
+	// Step 1: Parse 'limit' query parameter with a default fallback of 5
 	limitStr := r.URL.Query().Get("limit")
 	limit, _ := strconv.Atoi(limitStr)
 	if limit < 1 {
 		limit = 5
 	}
 
+	// Step 2: Define SQL query result mapping struct
 	type LeaderRecord struct {
 		StudentID    string
 		StudentName  string
@@ -117,6 +127,7 @@ func (h *Handler) GetLeaderboard(w http.ResponseWriter, r *http.Request) {
 		AverageScore float64
 	}
 
+	// Step 3: Query student performance aggregated from submitted attempts
 	var records []LeaderRecord
 	h.DB.Table("attempts").
 		Select("users.id as student_id, users.name as student_name, users.email as student_email, users.reg_no as student_reg_no, COUNT(attempts.id) as total_exams, AVG(attempts.score) as average_score").
@@ -127,6 +138,7 @@ func (h *Handler) GetLeaderboard(w http.ResponseWriter, r *http.Request) {
 		Limit(limit).
 		Scan(&records)
 
+	// Step 4: Map query results to LeaderboardEntry structs with numerical rank
 	var leaderboard []LeaderboardEntry
 	for idx, rec := range records {
 		leaderboard = append(leaderboard, LeaderboardEntry{
@@ -140,6 +152,7 @@ func (h *Handler) GetLeaderboard(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	// Step 5: Send JSON response
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(leaderboard)
 }

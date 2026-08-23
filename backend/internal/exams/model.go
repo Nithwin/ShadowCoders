@@ -110,3 +110,16 @@ type CreateQuestion struct {
 	StarterCode      *string  `json:"starterCode"`
 	Testcases        any      `json:"testcases"`
 }
+
+type UpdateExamRequest struct {
+	Title              *string `json:"title"`
+	Description        *string `json:"description"`
+	StartAt            *string `json:"startAt"`
+	EndAt              *string `json:"endAt"`
+	DurationMins       *int    `json:"durationMins"`
+	Status             *string `json:"status"` // DRAFT, PUBLISHED, CLOSED
+	MaxAttempts        *int    `json:"maxAttempts"`
+	MaxTabSwitches     *int    `json:"maxTabSwitches"`
+	EnableProctoring   *bool   `json:"enableProctoring"`
+}
+
