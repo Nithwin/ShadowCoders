@@ -41,11 +41,10 @@ export default function LoginPage() {
     }
   };
 
-  // While AuthContext is initialising (page load), show nothing to avoid flash
-  if (authLoading) return null;
-
-  // If user is set, useEffect is about to navigate — show nothing instead of "Redirecting..."
-  if (user) return null;
+  // While auth is initialising AND we don't know yet if there's a user,
+  // we still show the form to avoid a blank flash. The useEffect will
+  // redirect automatically once authLoading is false and user is set.
+  if (user) return null; // prevent form flash during redirect
 
   return (
     <main
