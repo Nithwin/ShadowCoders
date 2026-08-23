@@ -1,8 +1,0 @@
-{
-  "files": [],
-  "references": [
-    { "path": "./backend" },
-    { "path": "./worker" },
-    { "path": "./frontend" }
-  ]
-}
