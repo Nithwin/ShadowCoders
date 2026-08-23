@@ -85,7 +85,7 @@ func main() {
 		MaxAttempts:        &maxAtt,
 		MaxTabSwitches:     &maxTab,
 		ReleaseResults:     true,
-		EnableProctoring:   true,
+		EnableProctoring:   false,
 	}
 
 	if err := db.Create(&sampleExam).Error; err != nil {

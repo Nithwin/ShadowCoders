@@ -9,27 +9,43 @@ export async function fetchAttemptData(attemptId: string) {
 export async function fetchQuestionsData(attemptId: string, attemptData: Attempt): Promise<Question[]> {
   // Build a map of questionId to sectionId from exam sections
   const questionToSectionMap = new Map<string, string>();
-  if (attemptData.exam.sections) {
+  if (attemptData.exam?.sections) {
     attemptData.exam.sections.forEach((section) => {
-      section.sectionQuestions.forEach((sq) => {
+      section.sectionQuestions?.forEach((sq) => {
         questionToSectionMap.set(sq.questionId, section.id);
       });
     });
   }
 
-  const questionIds = attemptData.orderMap || 
-    attemptData.exam.questions.map((q: { id: string; order: number }) => q.id);
+  const rawQuestions = attemptData.exam?.questions || [];
 
-  const questionPromises = questionIds.map((questionId: string) =>
-    api.get(`/student/attempts/${attemptId}/question/${questionId}`)
-  );
+  const fetchedQuestions = rawQuestions.map((q: any) => {
+    let parsedOptions = q.options;
+    if (typeof q.options === 'string') {
+      try {
+        parsedOptions = JSON.parse(q.options);
+      } catch (e) {
+        parsedOptions = [];
+      }
+    }
 
-  const questionResponses = await Promise.all(questionPromises);
-  const fetchedQuestions = questionResponses.map((res) => ({
-    ...res.data,
-    sectionId: questionToSectionMap.get(res.data.id),
-  })) as Question[];
-  
+    let parsedTestcases = q.testcases;
+    if (typeof q.testcases === 'string') {
+      try {
+        parsedTestcases = JSON.parse(q.testcases);
+      } catch (e) {
+        parsedTestcases = [];
+      }
+    }
+
+    return {
+      ...q,
+      options: parsedOptions,
+      testcases: parsedTestcases,
+      sectionId: questionToSectionMap.get(q.id),
+    };
+  }) as Question[];
+
   fetchedQuestions.sort((a, b) => (a.order || 0) - (b.order || 0));
   return fetchedQuestions;
 }
@@ -39,13 +55,45 @@ export function mergeAnswersFromResponses(
   responses: Attempt['responses']
 ): Record<string, { [key: string]: unknown }> {
   const mergedAnswers = { ...localStorageAnswers };
-  
-  responses?.forEach((r) => {
+
+  responses?.forEach((r: any) => {
+    const questionAnswer: Record<string, unknown> = {};
+
+    if (r.chosenOptionIds) {
+      if (typeof r.chosenOptionIds === 'string') {
+        try {
+          questionAnswer.chosenOptionIds = JSON.parse(r.chosenOptionIds);
+        } catch (e) {
+          questionAnswer.chosenOptionIds = [];
+        }
+      } else if (Array.isArray(r.chosenOptionIds)) {
+        questionAnswer.chosenOptionIds = r.chosenOptionIds;
+      }
+    }
+
+    if (r.code !== undefined && r.code !== null) {
+      questionAnswer.code = r.code;
+    }
+    if (r.language !== undefined && r.language !== null) {
+      questionAnswer.language = r.language;
+    }
+    if (r.textAnswer !== undefined && r.textAnswer !== null) {
+      questionAnswer.textAnswer = r.textAnswer;
+      questionAnswer.text = r.textAnswer;
+    }
+
+    // Fallback if r.answer object is directly provided
     if (r.answer && typeof r.answer === 'object' && Object.keys(r.answer).length > 0) {
-      mergedAnswers[r.questionId] = r.answer;
+      Object.assign(questionAnswer, r.answer);
+    }
+
+    if (Object.keys(questionAnswer).length > 0) {
+      mergedAnswers[r.questionId] = {
+        ...(mergedAnswers[r.questionId] || {}),
+        ...questionAnswer,
+      };
     }
   });
-  
+
   return mergedAnswers;
 }
-

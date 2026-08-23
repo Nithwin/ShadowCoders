@@ -19,8 +19,6 @@ type Attempt struct {
 	MaxScore               *float64   `gorm:"type:numeric(8,2)" json:"maxScore"`
 	TimeSpentSec           int        `gorm:"default:0" json:"timeSpentSec"`
 	SubmissionReason       *string    `json:"submissionReason"`
-	EyeTrackingViolations  int        `gorm:"default:0" json:"eyeTrackingViolations"`
-	HeadTrackingViolations int        `gorm:"default:0" json:"headTrackingViolations"`
 	CreatedAt              time.Time  `json:"createdAt"`
 
 	Exam      exams.Exam  `gorm:"foreignKey:ExamID" json:"exam"`

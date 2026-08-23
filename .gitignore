@@ -33,10 +33,9 @@ Thumbs.db
 *.test
 *.out
 bin/
-main
-server
-code-executor
-__debug_bin
+backend/server
+code-exec
+/code-executor/code-executor
 tmp/
 
 # Go Testing & Coverage
