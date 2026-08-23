@@ -3,7 +3,7 @@
 > **Service:** `backend/`  
 > **Port:** `8080`  
 > **Language:** Go 1.22+  
-> **Framework:** Gin  
+> **HTTP Layer:** `net/http` + `http.ServeMux`  
 > **ORM:** GORM + golang-migrate  
 > **Database:** PostgreSQL  
 
@@ -12,19 +12,21 @@
 ## ❓ Technology Decision Answers
 
 ### 1. `net/http` vs a Framework?
-**Use Gin.** Here's why:
+**Use `net/http`.** Here's why:
 
 | Option | Verdict | Reason |
 |---|---|---|
-| `net/http` (stdlib) | ❌ Not recommended | Too verbose; you'd write routing, middleware, JSON binding manually |
-| **Gin** | ✅ Best choice | Fast, minimal, most-used Go web framework. Has middleware, routing groups, request binding, and JSON helpers built-in |
-| Fiber | ✅ Good alternative | Slightly faster than Gin, Express-like API. But Gin has larger community |
-| Chi | ✅ Lightweight | Good for purists, very close to stdlib |
+| **`net/http` (stdlib)** | ✅ **Best for this project** | Go 1.22+ ServeMux supports method+path routing. You learn the real foundation. Fewer dependencies. |
+| Gin | ✅ Valid alternative | Great for shipping fast, but you learn Gin's API, not Go's HTTP model |
+| Fiber | ⚠️ Skip for now | Non-standard `fasthttp` underneath, not stdlib compatible |
+| Chi | ✅ Also good | Thin wrapper over `net/http`, same philosophy |
 
-**Decision: Use Gin** — it's the industry standard and you'll find the most tutorials and support.
+**Decision: `net/http` + `http.ServeMux`** — teaches real Go HTTP, Go 1.22 routing is fully capable, no framework lock-in.
+
+> See `docs/06_TECH_DECISIONS.md` for full reasoning.
 
 ### 2. ORM or Raw SQL?
-**Use GORM for general queries + raw SQL for performance-critical ones.**
+**Use GORM for general queries + sqlc for complex analytics.**
 
 | Option | Verdict | Use When |
 |---|---|---|
