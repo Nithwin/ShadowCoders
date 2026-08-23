@@ -5,6 +5,7 @@ import (
 	"backend/internal/attempts"
 	"backend/internal/auth"
 	"backend/internal/exams"
+	"backend/internal/runner"
 	"backend/pkg/database"
 	"backend/pkg/middleware"
 	"encoding/json"
@@ -41,6 +42,7 @@ func main() {
 	exams.RegisterRoutes(mux, db)
 	attempts.RegisterRoutes(mux, db)
 	analytics.RegisterRoutes(mux, db)
+	runner.RegisterRoutes(mux)
 
 	mux.HandleFunc("GET /health", handleHealth)
 
