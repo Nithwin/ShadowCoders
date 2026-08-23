@@ -29,7 +29,7 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // useEffect above handles redirect once user is set in context
+      router.push('/student/dashboard');
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string; error?: string } } };
       setError(

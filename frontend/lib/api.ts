@@ -42,6 +42,17 @@ export const setAuthToken = (token: string | null) => {
   }
 };
 
+// Request interceptor to attach Bearer token from localStorage
+api.interceptors.request.use((config) => {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('accessToken');
+    if (token && !config.headers['Authorization']) {
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+  return config;
+});
+
 // Logout handler to be set by AuthContext
 let handleUnauthorized: (() => void) | null = null;
 
