@@ -30,3 +30,11 @@ type RegisterRequest struct {
 	Role     string `json:"role"`
 	RegNo    string `json:"regNo"`
 }
+
+type RefreshToken struct {
+	ID        string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	UserID    string    `gorm:"index;not null"`
+	Token     string    `gorm:"uniqueIndex;not null"`
+	ExpiresAt time.Time `gorm:"not null"`
+	CreatedAt time.Time
+}

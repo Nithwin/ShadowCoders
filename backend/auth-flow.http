@@ -1,0 +1,47 @@
+### 1. Health Check
+GET http://localhost:8080/health
+
+### 2. Register User
+POST http://localhost:8080/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "22cs055@nandhaengg.org",
+  "password": "13/11/2004",
+  "name": "Nithwin V M",
+  "regNo": "22cs055"
+}
+
+> {%
+    // GoLand script: Save access token if returned
+    if (response.body.accessToken) {
+        client.global.set("access_token", response.body.accessToken);
+    }
+%}
+
+### 3. Login (Returns Access Token + Sets Refresh Token Cookie)
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "22cs055@nandhaengg.org",
+  "password": "13/11/2004"
+}
+
+> {%
+    // Automatically save the Access Token into a GoLand variable
+    client.global.set("access_token", response.body.accessToken);
+    client.log("Access Token saved: " + response.body.accessToken);
+%}
+
+### 4. Refresh Access Token (Uses HTTP-Only Cookie automatically managed by GoLand)
+POST http://localhost:8080/api/v1/auth/refresh
+
+> {%
+    // Update Access Token with the new refreshed token
+    client.global.set("access_token", response.body.accessToken);
+    client.log("New Refreshed Access Token: " + response.body.accessToken);
+%}
+
+### 5. Logout (Clears Cookie and Deletes Refresh Token from DB)
+POST http://localhost:8080/api/v1/auth/logout
