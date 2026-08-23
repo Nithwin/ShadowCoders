@@ -16,6 +16,30 @@ type User struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
+type UserResponse struct {
+	ID        string    `json:"id"`
+	Email     string    `json:"email"`
+	Name      string    `json:"name"`
+	Role      string    `json:"role"`
+	RegNo     string    `json:"regNo"`
+	Reg_No    string    `json:"reg_no"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+func ToUserResponse(u User) UserResponse {
+	return UserResponse{
+		ID:        u.ID,
+		Email:     u.Email,
+		Name:      u.Name,
+		Role:      u.Role,
+		RegNo:     u.RegNo,
+		Reg_No:    u.RegNo,
+		CreatedAt: u.CreatedAt,
+		UpdatedAt: u.UpdatedAt,
+	}
+}
+
 // LoginRequest DTO (Data Transfer Objects) for requests
 type LoginRequest struct {
 	Email    string `json:"email"`

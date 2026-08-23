@@ -14,13 +14,12 @@ export default function LoginPage() {
   const { login, user, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
-  // Redirect as soon as we know the user is authenticated
   useEffect(() => {
-    if (user) {
-      const dest = user.role === 'STAFF' ? '/admin/dashboard' : '/student/dashboard';
+    if (!authLoading && user) {
+      const dest = (user.role === 'STAFF' || user.role === 'ADMIN') ? '/admin/dashboard' : '/student/dashboard';
       router.replace(dest);
     }
-  }, [user, router]);
+  }, [user, authLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +28,13 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      router.push('/student/dashboard');
+      // AuthContext login function saves user to localStorage and sets state.
+      // We read from localStorage to determine target dashboard directly:
+      const storedUserStr = localStorage.getItem('user');
+      const userObj = storedUserStr ? JSON.parse(storedUserStr) : null;
+      const target = (userObj?.role === 'STAFF' || userObj?.role === 'ADMIN') ? '/admin/dashboard' : '/student/dashboard';
+      
+      window.location.href = target;
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string; error?: string } } };
       setError(
@@ -40,10 +45,6 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
-
-  // Always render the form — never go blank.
-  // If user is set, the form is disabled and useEffect navigates away.
-  const formDisabled = isLoading || authLoading || !!user;
 
   return (
     <main
@@ -74,7 +75,7 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            disabled={formDisabled}
+            disabled={isLoading}
           />
           <input
             type="password"
@@ -82,7 +83,7 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            disabled={formDisabled}
+            disabled={isLoading}
           />
 
           {error && (
@@ -91,8 +92,8 @@ export default function LoginPage() {
             </div>
           )}
 
-          <button type="submit" disabled={formDisabled}>
-            {user ? 'REDIRECTING...' : isLoading ? 'LOGGING IN...' : 'LOGIN'}
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? 'LOGGING IN...' : 'LOGIN'}
           </button>
         </form>
       </div>

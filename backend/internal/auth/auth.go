@@ -136,7 +136,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]any{
 		"access_token": accessToken,
 		"accessToken":  accessToken,
-		"user":         user,
+		"user":         ToUserResponse(user),
 	})
 }
 
@@ -238,5 +238,5 @@ func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(user)
+	json.NewEncoder(w).Encode(ToUserResponse(user))
 }
