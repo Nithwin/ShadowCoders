@@ -32,14 +32,20 @@ export default function StudentLayout({
     }
   }, [user, isLoading, router]);
 
-  // Show loading state
-  if (isLoading || !user || user.role === 'STAFF') {
+  // Show loading only if we don't have a user yet AND are still loading
+  if (isLoading && !user) {
     return (
       <div className="flex-center h-screen bg-secondary">
         <div>Loading student portal...</div>
       </div>
     );
   }
+
+  // If loading is done and still no user, redirect is handled by useEffect above
+  if (!user) return null;
+
+  // Staff users get redirected by useEffect above
+  if (user.role === 'STAFF') return null;
 
   // For attempts routes, don't show sidebar or header (full screen exam mode)
   if (isAttemptsRoute) {

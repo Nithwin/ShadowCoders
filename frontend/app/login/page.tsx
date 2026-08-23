@@ -1,7 +1,7 @@
 'use client';
 
 import Image from "next/image";
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
@@ -32,9 +32,7 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      if (typeof window !== 'undefined') {
-        window.location.href = '/student/dashboard';
-      }
+      // router.replace is handled by the useEffect above once user state updates
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       console.error(err);

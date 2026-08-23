@@ -20,13 +20,16 @@ export default function AdminLayout({
     }
   }, [user, isLoading, router]);
 
-  if (isLoading || !user || user.role !== 'STAFF') { // <-- Added role check here
+  if (isLoading && !user) {
     return (
       <div className="flex-center h-screen bg-secondary dark:bg-slate-950 text-primary dark:text-slate-100">
-        <div>Loading admin portal...</div> {/* Or a full-page spinner */}
+        <div>Loading admin portal...</div>
       </div>
     );
   }
+
+  if (!user) return null;
+  if (user.role !== 'STAFF') return null;
 
   // If loading is done and user is 'STAFF', render the layout
   return (
