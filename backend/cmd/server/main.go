@@ -1,0 +1,52 @@
+package main
+
+import (
+	"backend/internal/auth"
+	"backend/pkg/database"
+	"backend/pkg/middleware"
+	"encoding/json"
+	"fmt"
+	"net/http"
+)
+
+func main() {
+	// 1. Connect DB
+	db, err := database.ConnectDB()
+	if err != nil {
+		panic(err)
+	}
+
+	// Automatically Create/Update PostgreSQL table
+	err = db.AutoMigrate(&auth.User{}, &auth.RefreshToken{})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("Tables created successfully")
+
+	// Setup Routes
+	mux := http.NewServeMux()
+
+	//Route registration
+	auth.RegisterRoutes(mux, db)
+
+	mux.HandleFunc("GET /health", handleHealth)
+
+	// Wrap entire router with CORS middleware
+	handlerWithCORS := middleware.CORS(mux)
+
+	fmt.Println("Listening on port http://localhost:8080")
+	err = http.ListenAndServe(":8080", handlerWithCORS)
+	if err != nil {
+		panic(err)
+	}
+}
+
+func handleHealth(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	err := json.NewEncoder(w).Encode(map[string]bool{"status": true})
+	if err != nil {
+		panic(err)
+	}
+}
