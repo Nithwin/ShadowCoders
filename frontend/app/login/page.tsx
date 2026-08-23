@@ -14,13 +14,13 @@ export default function LoginPage() {
   const { login, user, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
-  // If already authenticated, redirect immediately via window.location
+  // Redirect as soon as we know the user is authenticated
   useEffect(() => {
-    if (!authLoading && user) {
+    if (user) {
       const dest = user.role === 'STAFF' ? '/admin/dashboard' : '/student/dashboard';
       router.replace(dest);
     }
-  }, [user, authLoading, router]);
+  }, [user, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +29,7 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // login() sets user in AuthContext → useEffect above fires and navigates
+      // useEffect above handles redirect once user is set in context
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string; error?: string } } };
       setError(
@@ -41,10 +41,9 @@ export default function LoginPage() {
     }
   };
 
-  // While auth is initialising AND we don't know yet if there's a user,
-  // we still show the form to avoid a blank flash. The useEffect will
-  // redirect automatically once authLoading is false and user is set.
-  if (user) return null; // prevent form flash during redirect
+  // Always render the form — never go blank.
+  // If user is set, the form is disabled and useEffect navigates away.
+  const formDisabled = isLoading || authLoading || !!user;
 
   return (
     <main
@@ -75,7 +74,7 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            disabled={isLoading}
+            disabled={formDisabled}
           />
           <input
             type="password"
@@ -83,7 +82,7 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            disabled={isLoading}
+            disabled={formDisabled}
           />
 
           {error && (
@@ -92,8 +91,8 @@ export default function LoginPage() {
             </div>
           )}
 
-          <button type="submit" disabled={isLoading}>
-            {isLoading ? 'LOGGING IN...' : 'LOGIN'}
+          <button type="submit" disabled={formDisabled}>
+            {user ? 'REDIRECTING...' : isLoading ? 'LOGGING IN...' : 'LOGIN'}
           </button>
         </form>
       </div>
