@@ -34,13 +34,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   // Define fetchNotifications before using it in useEffect
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
-    try {
-      const res = await api.get<Notification[]>('/notifications');
-      setNotifications(res.data);
-    } catch (error) {
-      // Silently set empty notifications array until notification backend module is implemented
-      setNotifications([]);
-    }
+    // Disabled API call to /notifications until notification backend module is built
+    setNotifications([]);
   }, [user]);
 
   // Fetch initial notifications
