@@ -152,7 +152,7 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 
 	// 2. Check if Refresh token exist in postgres and is not expired
 	var refreshToken RefreshToken
-	err = h.DB.Where("refresh_token = ?", cookie.Value).First(&refreshToken).Error
+	err = h.DB.Where("token = ?", cookie.Value).First(&refreshToken).Error
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": "Refresh token does not exist"})
@@ -192,7 +192,7 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	}
 
 
-	h.DB.Where("refresh_token = ?", cookie.Value).Delete(&RefreshToken{})
+	h.DB.Where("token = ?", cookie.Value).Delete(&RefreshToken{})
 
 
 	http.SetCookie(w, &http.Cookie{
