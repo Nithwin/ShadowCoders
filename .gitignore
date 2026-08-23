@@ -1,58 +1,75 @@
-# dependencies
-node_modules
-.pnp
-.pnp.js
+# Operating System
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
-# testing
-/coverage
+# IDEs and Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.iml
 
-# next.js
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Go
+# Compiled binaries
+*.exe
+*.exe?
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+main
+server
+code-executor
+__debug_bin
+tmp/
+
+# Go Testing & Coverage
+coverage.out
+coverage.html
+
+# Node.js & Next.js Frontend
+node_modules/
 .next/
 out/
+build/
+dist/
+.pnp
+.pnp.js
+.vercel
 
-# production
-build
-dist
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Databases & Redis
+dump.rdb
+*.db
+*.sqlite
+*.sqlite3
 
-# vercel
-.vercel
-
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
-# Editor directories and files
-.idea
-.vscode
-*.suo
-*.ntvs
-*.njsproj
-*.sln
-*.sw?
-
-# User docs
-*.pdf
-
-# Infrastructure configs (contain tunnel secrets)
+# Misc
 config.yml
 local-config.yml
-
-# Redis dump
-dump.rdb
