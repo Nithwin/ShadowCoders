@@ -223,7 +223,7 @@ func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tokenStr := authHeader[7:]
-	claims, err := jwt.ValidateToken(tokenStr)
+	claims, err := jwt.ValidateAccessToken(tokenStr)
 	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		json.NewEncoder(w).Encode(map[string]string{"error": "Invalid or expired token"})
