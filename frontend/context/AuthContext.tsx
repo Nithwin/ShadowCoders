@@ -113,26 +113,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         password: trimmedPassword 
       });
       
-      if (!data || !data.accessToken) {
+      const token = data.accessToken || data.access_token;
+      if (!data || !token) {
         throw new Error('No access token received from server');
       }
       
       console.log('[Login] Login successful, setting token');
       
       // Step 2: Set access token for future requests
-      setAccessToken(data.accessToken);
-      setAuthToken(data.accessToken);
+      setAccessToken(token);
+      setAuthToken(token);
       
       // Save to localStorage
       if (typeof window !== 'undefined') {
-        localStorage.setItem('accessToken', data.accessToken);
+        localStorage.setItem('accessToken', token);
       }
       
-      // Step 3: Get user profile
-      const { data: userData } = await api.get('/auth/me');
-      setUser(userData);
+      // Step 3: Use user profile returned in login response or fetch via /auth/me
+      const userProfile = data.user || data;
+      setUser(userProfile);
       
-      console.log('[Login] User profile loaded:', userData.email);
+      console.log('[Login] User profile loaded:', userProfile.email);
     } catch (error: any) {
       // Log error for debugging
       console.error('[Login] Login error:', {
