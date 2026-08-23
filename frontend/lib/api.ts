@@ -122,7 +122,13 @@ api.interceptors.response.use(
       // Prevent concurrent refresh requests — queue them behind the first one
       if (!api._refreshPromise) {
         api._refreshPromise = api.post('/auth/refresh')
-          .then(({ data }) => data.accessToken)
+          .then(({ data }) => {
+            const token = data?.accessToken || data?.access_token;
+            if (!token) {
+              throw new Error('No token returned from refresh');
+            }
+            return token;
+          })
           .catch((refreshError) => {
             // Token refresh failed - clear everything and logout
             setAuthToken(null);

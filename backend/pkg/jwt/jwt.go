@@ -10,7 +10,13 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var secretKey []byte = []byte(os.Getenv("JWT_SECRET"))
+func getSecretKey() []byte {
+	secret := os.Getenv("JWT_SECRET")
+	if secret == "" {
+		secret = "shadow_coders_exam_portal_secret_key_2026"
+	}
+	return []byte(secret)
+}
 
 type Claims struct {
 	UserID string `json:"userId"`
@@ -30,13 +36,13 @@ func GenerateAccessToken(userID string, role string) (string, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(secretKey)
+	return token.SignedString(getSecretKey())
 }
 
 // ValidateAccessToken Validates the access token
 func ValidateAccessToken(accessToken string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(accessToken, &Claims{}, func(token *jwt.Token) (any, error) {
-		return secretKey, nil
+		return getSecretKey(), nil
 	})
 
 	if err != nil || !token.Valid {
