@@ -34,6 +34,7 @@ export function ViolationNotificationProvider({ children }: { children: ReactNod
     if (!accessToken || !user || user.role !== 'STAFF') return;
 
     const socket = socketService.connect(accessToken);
+    if (!socket) return;
     
     const handleViolation = (data: KeyboardViolation) => {
       setViolations(prev => {
@@ -65,6 +66,7 @@ export function ViolationNotificationProvider({ children }: { children: ReactNod
     if (!accessToken || !user || user.role !== 'STUDENT') return;
 
     const socket = socketService.connect(accessToken);
+    if (!socket) return;
     
     const handleViolationResolved = (data: { attemptId: string; action: string }) => {
       // If resolved, clear the pending state
