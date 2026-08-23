@@ -38,10 +38,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const res = await api.get<Notification[]>('/notifications');
       setNotifications(res.data);
     } catch (error) {
-      // Silently handle errors - notifications are not critical
-      if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to fetch notifications:', error);
-      }
+      // Silently set empty notifications array until notification backend module is implemented
+      setNotifications([]);
     }
   }, [user]);
 
