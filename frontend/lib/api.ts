@@ -19,17 +19,14 @@ export function getApiBaseUrl(): string {
     
     // If accessing via LAN IP (not localhost), use the same IP for API
     if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-      // Use the same hostname but port 4000 for backend
-      const apiUrl = `${protocol}//${hostname}:4000/api`;
-      if (process.env.NODE_ENV === 'development') {
-
-      }
+      // Use the same hostname but port 8080 for Go backend
+      const apiUrl = `${protocol}//${hostname}:8080/api/v1`;
       return apiUrl;
     }
   }
 
-  // Default to localhost
-  return 'http://localhost:4000/api';
+  // Default to Go backend on localhost:8080
+  return 'http://localhost:8080/api/v1';
 }
 
 export const api: ExtendedAxiosInstance = axios.create({

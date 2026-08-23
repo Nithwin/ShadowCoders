@@ -135,6 +135,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(map[string]any{
 		"access_token": accessToken,
+		"accessToken":  accessToken,
 		"user":         user,
 	})
 }
@@ -179,6 +180,7 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 	// Return new Access Token
 	json.NewEncoder(w).Encode(map[string]any{
 		"access_token": newAccessToken,
+		"accessToken":  newAccessToken,
 	})
 }
 
