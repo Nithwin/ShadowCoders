@@ -22,4 +22,6 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	mux.HandleFunc("GET /api/v1/notifications", handler)
 	mux.HandleFunc("GET /api/notifications", handler)
 	mux.HandleFunc("GET /notifications", handler)
+	mux.HandleFunc("GET /api/v1/student/attempts", handler)
+	mux.HandleFunc("GET /student/attempts", handler)
 }
