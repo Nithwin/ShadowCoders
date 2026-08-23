@@ -17,5 +17,4 @@ func RegisterRoutes(mux *http.ServeMux) {
 	// Protected Student Endpoint for Code Execution
 	executeHandler := middleware.AuthMiddleware(http.HandlerFunc(h.ExecuteCode))
 	mux.Handle("POST /api/v1/student/code/execute", executeHandler)
-	mux.Handle("POST /student/code/execute", executeHandler)
 }

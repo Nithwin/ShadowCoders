@@ -17,6 +17,10 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	saveResponsesHandler := middleware.AuthMiddleware(http.HandlerFunc(h.SaveResponses))
 	submitAttemptHandler := middleware.AuthMiddleware(http.HandlerFunc(h.SubmitAttempt))
 
+	adminListAttemptsHandler := middleware.AuthMiddleware(
+		middleware.RequireRole("ADMIN", "STAFF")(http.HandlerFunc(h.ListAllAdminAttempts)),
+	)
+
 	// API v1 routes
 	mux.Handle("POST /api/v1/student/exams/{id}/start", startAttemptHandler)
 	mux.Handle("POST /api/v1/student/attempts/start", startAttemptHandler)
@@ -25,11 +29,7 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	mux.Handle("POST /api/v1/student/attempts/{id}/responses", saveResponsesHandler)
 	mux.Handle("POST /api/v1/student/attempts/{id}/submit", submitAttemptHandler)
 
-	// Dual-path routes for frontend compatibility
-	mux.Handle("POST /student/exams/{id}/start", startAttemptHandler)
-	mux.Handle("POST /student/attempts/start", startAttemptHandler)
-	mux.Handle("GET /student/attempts/{id}", getAttemptHandler)
-	mux.Handle("GET /student/attempts", listAttemptsHandler)
-	mux.Handle("POST /student/attempts/{id}/responses", saveResponsesHandler)
-	mux.Handle("POST /student/attempts/{id}/submit", submitAttemptHandler)
+	// Admin submission management
+	mux.Handle("GET /api/v1/admin/attempts", adminListAttemptsHandler)
+	mux.Handle("GET /api/v1/admin/attempts/{id}", getAttemptHandler)
 }

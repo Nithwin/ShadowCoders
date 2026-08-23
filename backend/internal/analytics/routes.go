@@ -21,9 +21,4 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	mux.Handle("GET /api/v1/admin/overview", adminOverviewHandler)
 	mux.Handle("GET /api/v1/admin/analytics/overview", adminOverviewHandler)
 	mux.Handle("GET /api/v1/admin/analytics/leaderboard", adminLeaderboardHandler)
-
-	// Dual-path routes
-	mux.Handle("GET /admin/overview", adminOverviewHandler)
-	mux.Handle("GET /admin/analytics/overview", adminOverviewHandler)
-	mux.Handle("GET /admin/analytics/leaderboard", adminLeaderboardHandler)
 }

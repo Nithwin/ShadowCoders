@@ -312,3 +312,15 @@ func (h *Handler) SubmitAttempt(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(attempt)
 }
+
+// ListAllAdminAttempts retrieves all student attempts for admin overview.
+func (h *Handler) ListAllAdminAttempts(w http.ResponseWriter, r *http.Request) {
+	var attemptsList []Attempt
+	if err := h.DB.Preload("Exam").Preload("Student").Order("created_at DESC").Find(&attemptsList).Error; err != nil {
+		http.Error(w, `{"error":"Failed to list attempts"}`, http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(attemptsList)
+}

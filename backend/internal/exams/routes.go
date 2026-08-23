@@ -15,6 +15,12 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	studentExamByIDHandler := middleware.AuthMiddleware(http.HandlerFunc(h.GetStudentExamByID))
 
 	// Protected admin endpoints
+	adminListExamsHandler := middleware.AuthMiddleware(
+		middleware.RequireRole("ADMIN", "STAFF")(http.HandlerFunc(h.GetAdminExams)),
+	)
+	adminGetExamByIDHandler := middleware.AuthMiddleware(
+		middleware.RequireRole("ADMIN", "STAFF")(http.HandlerFunc(h.GetAdminExamByID)),
+	)
 	adminCreateExamHandler := middleware.AuthMiddleware(
 		middleware.RequireRole("ADMIN", "STAFF")(http.HandlerFunc(h.CreateAdminExam)),
 	)
@@ -28,14 +34,9 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	// API v1 endpoints
 	mux.Handle("GET /api/v1/student/exams", studentExamsHandler)
 	mux.Handle("GET /api/v1/student/exams/{id}", studentExamByIDHandler)
+	mux.Handle("GET /api/v1/admin/exams", adminListExamsHandler)
+	mux.Handle("GET /api/v1/admin/exams/{id}", adminGetExamByIDHandler)
 	mux.Handle("POST /api/v1/admin/exams", adminCreateExamHandler)
 	mux.Handle("PUT /api/v1/admin/exams/{id}", adminUpdateExamHandler)
 	mux.Handle("DELETE /api/v1/admin/exams/{id}", adminDeleteExamHandler)
-
-	// Dual-path support for frontend compatibility
-	mux.Handle("GET /student/exams", studentExamsHandler)
-	mux.Handle("GET /student/exams/{id}", studentExamByIDHandler)
-	mux.Handle("POST /admin/exams", adminCreateExamHandler)
-	mux.Handle("PUT /admin/exams/{id}", adminUpdateExamHandler)
-	mux.Handle("DELETE /admin/exams/{id}", adminDeleteExamHandler)
 }

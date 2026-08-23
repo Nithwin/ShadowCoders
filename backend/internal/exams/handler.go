@@ -359,4 +359,39 @@ func (h *Handler) DeleteAdminExam(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]bool{"success": true})
 }
 
+// GetAdminExams lists all exams (DRAFT, PUBLISHED, CLOSED) for Admin/Staff dashboard.
+func (h *Handler) GetAdminExams(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	searchQ := query.Get("q")
+
+	dbQuery := h.DB.Model(&Exam{})
+	if searchQ != "" {
+		dbQuery = dbQuery.Where("title ILIKE ?", "%"+searchQ+"%")
+	}
+
+	var examsList []Exam
+	if err := dbQuery.Order("created_at DESC").Preload("Questions").Find(&examsList).Error; err != nil {
+		http.Error(w, `{"error":"Failed to fetch exams"}`, http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(examsList)
+}
+
+// GetAdminExamByID retrieves an exam by ID with questions for admin editor.
+func (h *Handler) GetAdminExamByID(w http.ResponseWriter, r *http.Request) {
+	examID := r.PathValue("id")
+
+	var exam Exam
+	if err := h.DB.Preload("Questions").First(&exam, "id = ?", examID).Error; err != nil {
+		http.Error(w, `{"error":"Exam not found"}`, http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(exam)
+}
+
+
 
