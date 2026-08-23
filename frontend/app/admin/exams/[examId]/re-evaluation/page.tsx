@@ -55,7 +55,7 @@ export default function BulkReEvaluationPage() {
             setIsLoading(true);
             // Fetch ALL attempts (high pageSize)
             const res = await api.get(`/admin/attempts/exam/${examId}?pageSize=1000`);
-            const data = res.data.data || [];
+            const data = Array.isArray(res.data) ? res.data : res.data?.data || [];
             setAttempts(data);
 
             // Initialize states

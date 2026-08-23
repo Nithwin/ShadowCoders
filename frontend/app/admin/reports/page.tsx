@@ -51,7 +51,7 @@ export default function ReportsDashboard() {
         try {
             const query = filter === 'ALL' ? '' : `?status=${filter}`;
             const res = await api.get(`/reports${query}`);
-            setReports(res.data.data || []);
+            setReports(Array.isArray(res.data) ? res.data : res.data?.data || []);
             setError(null);
         } catch (err) {
             console.error('Failed to fetch reports:', err);

@@ -62,9 +62,15 @@ export default function AdminSubmissionsPage() {
     }
 
     try {
-      const res = await api.get<ApiResponse>(`/admin/exams?${params.toString()}`);
-      setExams(res.data.data);
-      setMeta(res.data.meta);
+      const res = await api.get<any>(`/admin/exams?${params.toString()}`);
+      const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      setExams(list);
+      setMeta(res.data?.meta || {
+        page: currentPage,
+        pageSize: 20,
+        totalCount: list.length,
+        totalPages: Math.ceil(list.length / 20) || 1,
+      });
     } catch (err: unknown) {
       const error = err as { response?: { data?: { error?: { message?: string } } } };
       console.error(err);
@@ -123,14 +129,14 @@ export default function AdminSubmissionsPage() {
             <p>{error}</p>
           </div>
         )}
-        {!isLoading && !error && exams.length === 0 && (
+        {!isLoading && !error && (!exams || exams.length === 0) && (
           <div className="p-8 text-center text-primary/60">
             <p className="text-lg mb-2">No exams found</p>
             <p className="text-sm">No exams have been created yet.</p>
           </div>
         )}
 
-        {!isLoading && !error && exams.length > 0 && (
+        {!isLoading && !error && exams && exams.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
               <thead className="bg-primary/5 border-b border-primary/10">

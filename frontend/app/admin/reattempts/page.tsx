@@ -82,9 +82,10 @@ export default function ReattemptsPage() {
       params.append('pageSize', '100');
       params.append('status', 'PUBLISHED');
       
-      const res = await api.get<ApiResponse>(`/admin/exams?${params.toString()}`);
-      setExams(res.data.data);
-      setMeta(res.data.meta);
+      const res = await api.get<any>(`/admin/exams?${params.toString()}`);
+      const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      setExams(list);
+      setMeta(res.data?.meta || null);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { error?: { message?: string } } } };
       console.error(err);
@@ -103,15 +104,16 @@ export default function ReattemptsPage() {
       params.append('page', String(currentPage));
       params.append('pageSize', '100');
       
-      const res = await api.get<AttemptResponse>(`/admin/attempts/exam/${selectedExamId}?${params.toString()}`);
+      const res = await api.get<any>(`/admin/attempts/exam/${selectedExamId}?${params.toString()}`);
+      const attemptsList = Array.isArray(res.data) ? res.data : res.data?.data || [];
       
       // Store attempts data for filtering
-      setAttemptsData(res.data.data);
+      setAttemptsData(attemptsList);
       
       // Get unique students who have submitted attempts
       const studentMap = new Map<string, Student>();
-      res.data.data.forEach(attempt => {
-        if (attempt.status === 'SUBMITTED' && !studentMap.has(attempt.student.id)) {
+      attemptsList.forEach((attempt: any) => {
+        if (attempt.status === 'SUBMITTED' && attempt.student && !studentMap.has(attempt.student.id)) {
           studentMap.set(attempt.student.id, attempt.student);
         }
       });
