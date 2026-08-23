@@ -67,7 +67,7 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     
     // Log error for debugging, but suppress expected 401s during auth checks
-    const isAuthCheck = originalRequest?.url?.includes('/auth/refresh') || originalRequest?.url?.includes('/auth/me');
+    const isAuthCheck = originalRequest?.url?.includes('/auth/refresh') || originalRequest?.url?.includes('/auth/me') || originalRequest?.url?.includes('/notifications');
     const isUnauthorized = error.response?.status === 401;
 
     const isForbiddenKeywordValidation =

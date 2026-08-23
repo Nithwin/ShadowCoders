@@ -14,9 +14,12 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	mux.HandleFunc("POST /api/v1/auth/logout", h.Logout)
 	mux.HandleFunc("POST /api/v1/auth/refresh", h.Refresh)
 	mux.HandleFunc("GET /api/v1/auth/me", h.Me)
-	mux.HandleFunc("GET /api/v1/notifications", func(w http.ResponseWriter, r *http.Request) {
+	handler := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("[]"))
-	})
+	}
+	mux.HandleFunc("GET /api/v1/notifications", handler)
+	mux.HandleFunc("GET /api/notifications", handler)
+	mux.HandleFunc("GET /notifications", handler)
 }
