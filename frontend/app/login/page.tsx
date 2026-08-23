@@ -32,7 +32,9 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // Redirect will be handled by the useEffect based on user role
+      if (typeof window !== 'undefined') {
+        window.location.href = '/student/dashboard';
+      }
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       console.error(err);

@@ -64,14 +64,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // 2. If no stored token or it was invalid, try to get a new one via refresh endpoint
         // This relies on the httpOnly cookie.
         const { data } = await api.post('/auth/refresh');
+        const token = data.accessToken || data.access_token;
         
-        if (data.accessToken) {
-          setAccessToken(data.accessToken);
-          setAuthToken(data.accessToken); // Set token for all future api requests
+        if (token) {
+          setAccessToken(token);
+          setAuthToken(token); // Set token for all future api requests
           
           // Save the new token to localStorage
           if (typeof window !== 'undefined') {
-            localStorage.setItem('accessToken', data.accessToken);
+            localStorage.setItem('accessToken', token);
           }
 
           // If refresh succeeds, get the user's profile
