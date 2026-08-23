@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -11,14 +12,15 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const { login, user, isLoading: authLoading } = useAuth();
+  const router = useRouter();
 
   // If already authenticated, redirect immediately via window.location
   useEffect(() => {
     if (!authLoading && user) {
       const dest = user.role === 'STAFF' ? '/admin/dashboard' : '/student/dashboard';
-      window.location.replace(dest);
+      router.replace(dest);
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
