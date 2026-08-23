@@ -156,3 +156,69 @@ func (h *Handler) GetLeaderboard(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(leaderboard)
 }
+
+// GetExamLeaderboard retrieves the student leaderboard for a specific exam.
+func (h *Handler) GetExamLeaderboard(w http.ResponseWriter, r *http.Request) {
+	examID := r.PathValue("id")
+
+	type ExamLeaderRecord struct {
+		StudentID    string  `json:"studentId"`
+		StudentName  string  `json:"studentName"`
+		StudentEmail string  `json:"studentEmail"`
+		StudentRegNo *string `json:"studentRegNo"`
+		Score        float64 `json:"score"`
+		MaxScore     float64 `json:"maxScore"`
+		TimeSpentSec int     `json:"timeSpentSec"`
+		SubmittedAt  string  `json:"submittedAt"`
+		Rank         int     `json:"rank"`
+	}
+
+	var records []struct {
+		StudentID    string
+		StudentName  string
+		StudentEmail string
+		StudentRegNo *string
+		Score        *float64
+		MaxScore     *float64
+		TimeSpentSec int
+		SubmittedAt  time.Time
+	}
+
+	h.DB.Table("attempts").
+		Select("users.id as student_id, users.name as student_name, users.email as student_email, users.reg_no as student_reg_no, attempts.score, attempts.max_score, attempts.time_spent_sec, attempts.submitted_at").
+		Joins("JOIN users ON users.id = attempts.student_id").
+		Where("attempts.exam_id = ? AND attempts.status = ?", examID, "SUBMITTED").
+		Order("attempts.score DESC, attempts.time_spent_sec ASC").
+		Scan(&records)
+
+	list := make([]ExamLeaderRecord, len(records))
+	for i, rec := range records {
+		score := 0.0
+		if rec.Score != nil {
+			score = *rec.Score
+		}
+		maxScore := 100.0
+		if rec.MaxScore != nil {
+			maxScore = *rec.MaxScore
+		}
+		list[i] = ExamLeaderRecord{
+			StudentID:    rec.StudentID,
+			StudentName:  rec.StudentName,
+			StudentEmail: rec.StudentEmail,
+			StudentRegNo: rec.StudentRegNo,
+			Score:        score,
+			MaxScore:     maxScore,
+			TimeSpentSec: rec.TimeSpentSec,
+			SubmittedAt:  rec.SubmittedAt.Format(time.RFC3339),
+			Rank:         i + 1,
+		}
+	}
+
+	resp := map[string]any{
+		"leaderboard":       list,
+		"totalParticipants": len(list),
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}

@@ -25,6 +25,7 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	mux.Handle("POST /api/v1/student/exams/{id}/start", startAttemptHandler)
 	mux.Handle("POST /api/v1/student/attempts/start", startAttemptHandler)
 	mux.Handle("GET /api/v1/student/attempts/{id}", getAttemptHandler)
+	mux.Handle("GET /api/v1/student/attempts/{id}/results", getAttemptHandler)
 	mux.Handle("GET /api/v1/student/attempts", listAttemptsHandler)
 	mux.Handle("POST /api/v1/student/attempts/{id}/responses", saveResponsesHandler)
 	mux.Handle("POST /api/v1/student/attempts/{id}/submit", submitAttemptHandler)

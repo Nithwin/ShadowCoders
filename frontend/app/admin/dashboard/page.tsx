@@ -185,8 +185,9 @@ export default function AdminDashboardPage() {
         api.get<{ data: Exam[]; meta: any }>('/admin/exams?pageSize=100'),
       ]);
       setOverview(overviewRes.data);
-      setLeaderboard(leaderboardRes.data);
-      setExams(examsRes.data.data);
+      setLeaderboard(Array.isArray(leaderboardRes.data) ? leaderboardRes.data : []);
+      const examList = Array.isArray(examsRes.data) ? examsRes.data : (examsRes.data as any)?.data || [];
+      setExams(examList);
     } catch (err: unknown) {
       setOverview({
         overview: {
@@ -214,17 +215,17 @@ export default function AdminDashboardPage() {
   /* ── derived data ── */
   const examStatusData = useMemo(() => {
     const counts = { PUBLISHED: 0, DRAFT: 0, CLOSED: 0 };
-    exams.forEach((e) => {
+    (exams || []).forEach((e) => {
       if (e.status in counts) counts[e.status as keyof typeof counts]++;
     });
     return Object.entries(counts).map(([name, value]) => ({ name, value }));
   }, [exams]);
 
   const submissionsByExam = useMemo(() => {
-    return exams
+    return (exams || [])
       .filter((e) => e._count && e._count.attempts > 0)
       .map((e) => ({
-        name: e.title.length > 15 ? e.title.substring(0, 15) + '...' : e.title,
+        name: e.title?.length > 15 ? e.title.substring(0, 15) + '...' : e.title || '',
         submissions: e._count?.attempts || 0,
       }))
       .sort((a, b) => b.submissions - a.submissions)

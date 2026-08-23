@@ -16,9 +16,11 @@ func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	adminLeaderboardHandler := middleware.AuthMiddleware(
 		middleware.RequireRole("ADMIN", "STAFF")(http.HandlerFunc(h.GetLeaderboard)),
 	)
+	studentExamLeaderboardHandler := middleware.AuthMiddleware(http.HandlerFunc(h.GetExamLeaderboard))
 
 	// API v1 routes
 	mux.Handle("GET /api/v1/admin/overview", adminOverviewHandler)
 	mux.Handle("GET /api/v1/admin/analytics/overview", adminOverviewHandler)
 	mux.Handle("GET /api/v1/admin/analytics/leaderboard", adminLeaderboardHandler)
+	mux.Handle("GET /api/v1/student/exams/{id}/leaderboard", studentExamLeaderboardHandler)
 }
