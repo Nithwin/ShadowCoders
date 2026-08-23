@@ -64,10 +64,8 @@ class SocketService {
   private disconnectCallbacks: Array<() => void> = [];
 
   connect(token: string) {
-    // If already connected with the same token, return existing socket
-    if (this.socket?.connected && this.accessToken === token) {
-      return this.socket;
-    }
+    // Disabled during Go backend migration until Go WebSockets are implemented
+    return null;
 
     // Disconnect existing socket if token changed
     if (this.socket && this.accessToken !== token) {
