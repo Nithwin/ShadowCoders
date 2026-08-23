@@ -23,8 +23,8 @@ type Attempt struct {
 	HeadTrackingViolations int        `gorm:"default:0" json:"headTrackingViolations"`
 	CreatedAt              time.Time  `json:"createdAt"`
 
-	Exam      exams.Exam `gorm:"foreignKey:ExamID" json:"exam"`
-	Student   auth.User  `gorm:"foreignKey:StudentID" json:"student,omitempty"`
+	Exam      exams.Exam  `gorm:"foreignKey:ExamID" json:"exam"`
+	Student   auth.User   `gorm:"foreignKey:StudentID" json:"student,omitempty"`
 	Responses []Response `gorm:"foreignKey:AttemptID" json:"responses"`
 }
 
@@ -33,13 +33,30 @@ type Response struct {
 	ID              string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()" json:"id"`
 	AttemptID       string    `gorm:"index;not null" json:"attemptId"`
 	QuestionID      string    `gorm:"index;not null" json:"questionId"`
-	Type            string    `gorm:"not null" json:"type"`             // MCQ, CODING, ESSAY
+	Type            string    `gorm:"not null" json:"type"` // MCQ, CODING, ESSAY
 	ChosenOptionIds *string   `gorm:"type:text" json:"chosenOptionIds"` // MCQ chosen options
 	Code            *string   `json:"code"`                             // CODING solution code
 	Language        *string   `json:"language"`                         // Programming language used
 	TextAnswer      *string   `json:"textAnswer"`                       // ESSAY answer
 	EarnedPoints    *float64  `gorm:"type:numeric(6,2)" json:"earnedPoints"`
-	Verdict         *string   `json:"verdict"` // e.g. "ACCEPTED", "WRONG_ANSWER"
+	Verdict         *string   `json:"verdict"`                          // e.g. "ACCEPTED", "WRONG_ANSWER"
 	CreatedAt       time.Time `json:"createdAt"`
 	UpdatedAt       time.Time `json:"updatedAt"`
+}
+
+type SaveResponsePayload struct {
+	QuestionID      string   `json:"questionId"`
+	Type            string   `json:"type"`
+	ChosenOptionIds []string `json:"chosenOptionIds"`
+	Code            *string  `json:"code"`
+	Language        *string  `json:"language"`
+	TextAnswer      *string  `json:"textAnswer"`
+}
+
+type SaveResponsesRequest struct {
+	Responses []SaveResponsePayload `json:"responses"`
+}
+
+type SubmitAttemptRequest struct {
+	Reason string `json:"reason"`
 }

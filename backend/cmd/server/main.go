@@ -1,6 +1,7 @@
 package main
 
 import (
+	"backend/internal/analytics"
 	"backend/internal/attempts"
 	"backend/internal/auth"
 	"backend/internal/exams"
@@ -35,8 +36,11 @@ func main() {
 	// Setup Routes
 	mux := http.NewServeMux()
 
-	//Route registration
+	// Route registration
 	auth.RegisterRoutes(mux, db)
+	exams.RegisterRoutes(mux, db)
+	attempts.RegisterRoutes(mux, db)
+	analytics.RegisterRoutes(mux, db)
 
 	mux.HandleFunc("GET /health", handleHealth)
 
