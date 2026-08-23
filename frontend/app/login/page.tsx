@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -11,19 +10,15 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-
   const { login, user, isLoading: authLoading } = useAuth();
-  const router = useRouter();
 
+  // If already authenticated, redirect immediately via window.location
   useEffect(() => {
     if (!authLoading && user) {
-      if (user.role === 'STAFF') {
-        router.replace('/admin/dashboard');
-      } else {
-        router.replace('/student/dashboard');
-      }
+      const dest = user.role === 'STAFF' ? '/admin/dashboard' : '/student/dashboard';
+      window.location.replace(dest);
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,39 +27,23 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // router.replace is handled by the useEffect above once user state updates
+      // login() sets user in AuthContext → useEffect above fires and navigates
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      console.error(err);
-      setError(error.response?.data?.message || 'Invalid email or password');
+      const error = err as { response?: { data?: { message?: string; error?: string } } };
+      setError(
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        'Invalid email or password'
+      );
       setIsLoading(false);
     }
   };
 
-  // Prevent rendering login form if user is already logged in
-  // All hooks must be called before any early returns
-  if (authLoading) {
-    return (
-      <main className="flex-center min-h-screen bg-gray-100 dark:bg-zinc-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
-        </div>
-      </main>
-    );
-  }
+  // While AuthContext is initialising (page load), show nothing to avoid flash
+  if (authLoading) return null;
 
-  // If user is already logged in, show loading while redirecting
-  if (user) {
-    return (
-      <main className="flex-center min-h-screen bg-gray-100 dark:bg-zinc-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Redirecting...</p>
-        </div>
-      </main>
-    );
-  }
+  // If user is set, useEffect is about to navigate — show nothing instead of "Redirecting..."
+  if (user) return null;
 
   return (
     <main
@@ -80,7 +59,7 @@ export default function LoginPage() {
             height={48}
             alt="ShadowCoders Logo"
             className="drop-shadow-sm w-10 h-10 sm:w-12 sm:h-12"
-            style={{ height: 'auto' }}
+            style={{ width: 'auto', height: 'auto' }}
           />
           <h1>ShadowCoders</h1>
           <p className="text-center text-gray-500 dark:text-slate-400 text-xs -mt-0.5">
@@ -116,8 +95,6 @@ export default function LoginPage() {
             {isLoading ? 'LOGGING IN...' : 'LOGIN'}
           </button>
         </form>
-
-
       </div>
     </main>
   );
