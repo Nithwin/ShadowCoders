@@ -146,8 +146,8 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 	// 1. Read refresh_token from the http header
 	cookie, err := r.Cookie("refresh_token")
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": "Invalid refresh token"})
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]any{"accessToken": nil, "message": "No refresh token cookie found"})
 		return
 	}
 
@@ -155,8 +155,8 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 	var refreshToken RefreshToken
 	err = h.DB.Where("token = ?", cookie.Value).First(&refreshToken).Error
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": "Refresh token does not exist"})
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]any{"accessToken": nil, "message": "Refresh token expired or invalid"})
 		return
 	}
 
