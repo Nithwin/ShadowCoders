@@ -1,6 +1,7 @@
 package exams
 
 import (
+	"backend/pkg/cache"
 	"backend/pkg/middleware"
 	"encoding/json"
 	"math"
@@ -248,7 +249,12 @@ func (h *Handler) CreateAdminExam(w http.ResponseWriter, r *http.Request) {
 		h.DB.Create(&q)
 	}
 
-	// Step 7: Return HTTP 201 Created response
+	// Step 7: Flush Redis cache for exam listings
+	if cache.GlobalCache != nil {
+		_ = cache.GlobalCache.FlushPrefix("exams")
+	}
+
+	// Step 8: Return HTTP 201 Created response
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(exam)
@@ -312,7 +318,12 @@ func (h *Handler) UpdateAdminExam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Step 6: Return updated exam JSON response
+	// Step 6: Flush Redis cache for exam listings
+	if cache.GlobalCache != nil {
+		_ = cache.GlobalCache.FlushPrefix("exams")
+	}
+
+	// Step 7: Return updated exam JSON response
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(exam)
 }
@@ -338,8 +349,14 @@ func (h *Handler) DeleteAdminExam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Step 5: Return HTTP 200 success response
+	// Step 5: Flush Redis cache for exam listings
+	if cache.GlobalCache != nil {
+		_ = cache.GlobalCache.FlushPrefix("exams")
+	}
+
+	// Step 6: Return HTTP 200 success response
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]bool{"success": true})
 }
+
 

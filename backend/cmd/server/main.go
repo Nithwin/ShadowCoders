@@ -6,6 +6,7 @@ import (
 	"backend/internal/auth"
 	"backend/internal/exams"
 	"backend/internal/runner"
+	"backend/pkg/cache"
 	"backend/pkg/database"
 	"backend/pkg/middleware"
 	"encoding/json"
@@ -20,7 +21,10 @@ func main() {
 		panic(err)
 	}
 
-	// Automatically Create/Update PostgreSQL table
+	// 2. Initialize Redis Cache Layer
+	cache.InitRedis()
+
+	// Automatically Create/Update PostgreSQL tables
 	err = db.AutoMigrate(
 		&auth.User{},
 		&auth.RefreshToken{},
@@ -46,11 +50,11 @@ func main() {
 
 	mux.HandleFunc("GET /health", handleHealth)
 
-	// Wrap entire router with CORS middleware
-	handlerWithCORS := middleware.CORS(mux)
+	// Wrap entire router with CORS and Gzip response compression middleware
+	finalHandler := middleware.Gzip(middleware.CORS(mux))
 
 	fmt.Println("Listening on port http://localhost:8080")
-	err = http.ListenAndServe(":8080", handlerWithCORS)
+	err = http.ListenAndServe(":8080", finalHandler)
 	if err != nil {
 		panic(err)
 	}
