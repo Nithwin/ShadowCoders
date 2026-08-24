@@ -1,11 +1,7 @@
 package main
 
 import (
-	"backend/internal/analytics"
-	"backend/internal/attempts"
 	"backend/internal/auth"
-	"backend/internal/exams"
-	"backend/internal/runner"
 	"backend/pkg/database"
 	"backend/pkg/middleware"
 	"encoding/json"
@@ -24,10 +20,6 @@ func main() {
 	err = db.AutoMigrate(
 		&auth.User{},
 		&auth.RefreshToken{},
-		&exams.Exam{},
-		&exams.Question{},
-		&attempts.Attempt{},
-		&attempts.Response{},
 	)
 	if err != nil {
 		panic(err)
@@ -39,10 +31,6 @@ func main() {
 
 	// Route registration
 	auth.RegisterRoutes(mux, db)
-	exams.RegisterRoutes(mux, db)
-	attempts.RegisterRoutes(mux, db)
-	analytics.RegisterRoutes(mux, db)
-	runner.RegisterRoutes(mux)
 
 	mux.HandleFunc("GET /health", handleHealth)
 
