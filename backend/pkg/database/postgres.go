@@ -3,7 +3,6 @@ package database
 import (
 	"fmt"
 	"os"
-	"time"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -25,18 +24,6 @@ func ConnectDB() (*gorm.DB, error) {
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect database: %w", err)
-	}
-
-	// Retrieve underlying generic *sql.DB object to configure pool settings
-	sqlDB, err := db.DB()
-	if err == nil {
-		// SetMaxOpenConns caps maximum active open database connections
-		sqlDB.SetMaxOpenConns(100)
-		// SetMaxIdleConns keeps 10 warm idle connections ready for instant query execution
-		sqlDB.SetMaxIdleConns(10)
-		// SetConnMaxLifetime recycles connections every 1 hour to prevent stale connections
-		sqlDB.SetConnMaxLifetime(1 * time.Hour)
-		fmt.Println("⚡ PostgreSQL Connection Pool optimized: MaxOpen=100, MaxIdle=10, MaxLifetime=1h")
 	}
 
 	fmt.Println("Connected to PostgreSQL database successfully!")
