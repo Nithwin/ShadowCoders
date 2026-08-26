@@ -90,9 +90,15 @@ export default function ExamSubmissionsPage() {
     }
 
     try {
-      const res = await api.get<ApiResponse>(`/admin/attempts/exam/${examId}?${params.toString()}`);
-      setAttempts(res.data.data);
-      setMeta(res.data.meta);
+      const res = await api.get<any>(`/admin/attempts/exam/${examId}?${params.toString()}`);
+      const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      setAttempts(list);
+      setMeta(res.data?.meta || {
+        page: currentPage,
+        pageSize: 20,
+        totalCount: list.length,
+        totalPages: Math.ceil(list.length / 20) || 1,
+      });
       isInitialLoad.current = false;
     } catch (err: unknown) {
       const error = err as { response?: { data?: { error?: { message?: string } } } };

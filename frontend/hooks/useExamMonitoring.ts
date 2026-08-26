@@ -58,7 +58,7 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       setIsConnected(false);
     });
 
-    socket.on('connect_error', (error) => {
+    socket.on('connect_error', (error: any) => {
       // Suppress connection errors - they're handled by reconnection logic
       // Only log non-connection errors in development
       const isConnectionError = error.message?.includes('websocket') ||

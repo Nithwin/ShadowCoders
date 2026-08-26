@@ -15,20 +15,23 @@ export default function AdminLayout({
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && (!user || user.role !== 'STAFF')) {
+    if (!isLoading && (!user || (user.role !== 'STAFF' && user.role !== 'ADMIN'))) {
       router.push('/student/dashboard');
     }
   }, [user, isLoading, router]);
 
-  if (isLoading || !user || user.role !== 'STAFF') { // <-- Added role check here
+  if (isLoading && !user) {
     return (
       <div className="flex-center h-screen bg-secondary dark:bg-slate-950 text-primary dark:text-slate-100">
-        <div>Loading admin portal...</div> {/* Or a full-page spinner */}
+        <div>Loading admin portal...</div>
       </div>
     );
   }
 
-  // If loading is done and user is 'STAFF', render the layout
+  if (!user) return null;
+  if (user.role !== 'STAFF' && user.role !== 'ADMIN') return null;
+
+  // If loading is done and user is 'STAFF' or 'ADMIN', render the layout
   return (
     <div id="admin-root" className="admin-theme flex h-screen bg-[#f4f2fb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
       <AdminSidebar />

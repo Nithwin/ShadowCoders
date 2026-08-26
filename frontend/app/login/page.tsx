@@ -1,7 +1,7 @@
 'use client';
 
 import Image from "next/image";
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
@@ -11,17 +11,13 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-
   const { login, user, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!authLoading && user) {
-      if (user.role === 'STAFF') {
-        router.replace('/admin/dashboard');
-      } else {
-        router.replace('/student/dashboard');
-      }
+      const dest = (user.role === 'STAFF' || user.role === 'ADMIN') ? '/admin/dashboard' : '/student/dashboard';
+      router.replace(dest);
     }
   }, [user, authLoading, router]);
 
@@ -32,39 +28,23 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // Redirect will be handled by the useEffect based on user role
+      // AuthContext login function saves user to localStorage and sets state.
+      // We read from localStorage to determine target dashboard directly:
+      const storedUserStr = localStorage.getItem('user');
+      const userObj = storedUserStr ? JSON.parse(storedUserStr) : null;
+      const target = (userObj?.role === 'STAFF' || userObj?.role === 'ADMIN') ? '/admin/dashboard' : '/student/dashboard';
+      
+      window.location.href = target;
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      console.error(err);
-      setError(error.response?.data?.message || 'Invalid email or password');
+      const error = err as { response?: { data?: { message?: string; error?: string } } };
+      setError(
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        'Invalid email or password'
+      );
       setIsLoading(false);
     }
   };
-
-  // Prevent rendering login form if user is already logged in
-  // All hooks must be called before any early returns
-  if (authLoading) {
-    return (
-      <main className="flex-center min-h-screen bg-gray-100 dark:bg-zinc-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
-        </div>
-      </main>
-    );
-  }
-
-  // If user is already logged in, show loading while redirecting
-  if (user) {
-    return (
-      <main className="flex-center min-h-screen bg-gray-100 dark:bg-zinc-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Redirecting...</p>
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main
@@ -80,7 +60,7 @@ export default function LoginPage() {
             height={48}
             alt="ShadowCoders Logo"
             className="drop-shadow-sm w-10 h-10 sm:w-12 sm:h-12"
-            style={{ height: 'auto' }}
+            style={{ width: 'auto', height: 'auto' }}
           />
           <h1>ShadowCoders</h1>
           <p className="text-center text-gray-500 dark:text-slate-400 text-xs -mt-0.5">
@@ -116,8 +96,6 @@ export default function LoginPage() {
             {isLoading ? 'LOGGING IN...' : 'LOGIN'}
           </button>
         </form>
-
-
       </div>
     </main>
   );

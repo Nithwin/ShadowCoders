@@ -17,10 +17,10 @@ const getBackendUrl = (): string => {
       return apiUrl.replace(/\/api\/?$/, '');
     }
     // Default production backend (should be set via env vars)
-    return 'http://localhost:4000';
+    return 'http://localhost:8080';
   }
-  // Development: use localhost
-  return 'http://localhost:4000';
+  // Development: use localhost Go backend port 8080
+  return 'http://localhost:8080';
 };
 
 const backendUrl = getBackendUrl();

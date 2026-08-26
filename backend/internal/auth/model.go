@@ -1,40 +1,33 @@
 package auth
 
-import (
-	"time"
-)
+import "time"
 
-// User Creating User Details
 type User struct {
-	ID        string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()" json:"id"`
-	Email     string    `gorm:"uniqueIndex;not null" json:"email"`
-	Password  string    `gorm:"not null" json:"-"` // "-" hides password in JSON responses
-	Name      string    `json:"name"`
-	Role      string    `gorm:"default:'STUDENT'" json:"role"` // STUDENT, STAFF, ADMIN
-	RegNo     string    `gorm:"uniqueIndex" json:"regNo"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	ID               int64     `gorm:"primaryKey;autoIncrement" json:"id"`
+	Email            string    `gorm:"uniqueIndex;not null" json:"email"`
+	Name             string    `json:"name"`
+	Password         string    `gorm:"not null" json:"-"`
+	RegNo            string    `gorm:"uniqueIndex" json:"reg_no"`
+	RegistrationYear int       `json:"year"`                 // YYYY
+	Dob              string    `gorm:"type:date" json:"dob"` // DD/MM/YYY
+	CreatedAt        time.Time `gorm:"autoCreateTime" json:"created_at"`
+	UpdatedAt        time.Time `gorm:"autoUpdateTime" json:"updated_at"`
+	Role             string    `json:"role"` // Student | Staff | Admin
 }
 
-// LoginRequest DTO (Data Transfer Objects) for requests
+// CreateUserRequest - Used when Creating or Updating the User
+type CreateUserRequest struct {
+	Email            string `json:"email"`
+	Name             string `json:"name"`
+	Password         string `json:"password"`
+	RegNo            string `json:"reg_no"`
+	Role             string `json:"role"`
+	Dob              string `json:"dob"`
+	RegistrationYear int    `json:"year"`
+}
+
+// LoginRequest - Used when User Logins
 type LoginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
-}
-
-// RegisterRequest is the Go struct used when a new student or staff creates an account
-type RegisterRequest struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
-	Name     string `json:"name"`
-	Role     string `json:"role"`
-	RegNo    string `json:"regNo"`
-}
-
-type RefreshToken struct {
-	ID        string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
-	UserID    string    `gorm:"index;not null"`
-	Token     string    `gorm:"uniqueIndex;not null"`
-	ExpiresAt time.Time `gorm:"not null"`
-	CreatedAt time.Time
 }

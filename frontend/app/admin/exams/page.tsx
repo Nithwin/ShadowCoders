@@ -90,9 +90,15 @@ export default function ExamManagementPage() {
     if (search) params.append('q', search);
 
     try {
-      const res = await api.get<ApiResponse>(`/admin/exams?${params.toString()}`);
-      setExams(res.data.data);
-      setMeta(res.data.meta);
+      const res = await api.get<any>(`/admin/exams?${params.toString()}`);
+      const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      setExams(list);
+      setMeta(res.data?.meta || {
+        page: currentPage,
+        pageSize: 10,
+        totalCount: list.length,
+        totalPages: Math.ceil(list.length / 10) || 1,
+      });
     } catch (err) {
       console.error(err);
       setError('Failed to fetch exams. Please try again.');
@@ -228,11 +234,11 @@ export default function ExamManagementPage() {
       <div className="bg-secondary rounded-lg shadow-md overflow-hidden">
         {isLoading && <div className="p-6 text-center text-primary/70">Loading exams...</div>}
         {error && <div className="p-6 text-center text-red-500">{error}</div>}
-        {!isLoading && !error && exams.length === 0 && (
+        {!isLoading && !error && (!exams || exams.length === 0) && (
           <div className="p-6 text-center text-primary/60">No exams found.</div>
         )}
 
-        {!isLoading && !error && exams.length > 0 && (
+        {!isLoading && !error && exams && exams.length > 0 && (
           <table className="w-full min-w-[600px]">
             <thead className="bg-primary/5 border-b border-primary/10">
               <tr>

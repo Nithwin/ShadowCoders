@@ -288,12 +288,6 @@ export default function ExamDetailPage() {
               Adaptive Difficulty
             </span>
           )}
-          {exam.enableProctoring && (
-            <span className="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 border border-red-200 flex items-center gap-1">
-              <Eye className="w-3 h-3" />
-              AI Eye Tracking Enabled
-            </span>
-          )}
         </div>
         {exam.description && (
           <div className="mb-4">
@@ -365,12 +359,7 @@ export default function ExamDetailPage() {
               </div>
             </div>
 
-            {/* Camera Preview for Eye Tracking */}
-            {exam.enableProctoring && (
-              <div className="border-t border-primary/10 pt-4">
-                <CameraPreview />
-              </div>
-            )}
+
 
             {/* Instructions */}
             <div className="border-t border-primary/10 pt-4">

@@ -101,13 +101,15 @@ export default function CustomExportPage() {
   const fetchExams = async () => {
     setIsLoading(true);
     try {
-      const res = await api.get<{ data: Exam[] }>('/admin/exams?pageSize=100');
-      setExams(res.data.data.filter(e => e.status === 'PUBLISHED' || e.status === 'CLOSED'));
+      const res = await api.get<any>('/admin/exams?pageSize=100');
+      const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+      const filtered = list.filter((e: any) => e.status === 'PUBLISHED' || e.status === 'CLOSED');
+      setExams(filtered);
 
       // Only set default if NO exam ID is in URL (to avoid overwriting pre-selection)
       const params = new URLSearchParams(window.location.search);
-      if (!params.get('examId') && res.data.data.length > 0) {
-        setSelectedExamId(res.data.data[0].id);
+      if (!params.get('examId') && filtered.length > 0) {
+        setSelectedExamId(filtered[0].id);
       }
     } catch (err) {
       console.error('Error fetching exams:', err);
