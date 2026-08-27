@@ -2,27 +2,31 @@ package auth
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
+	"log/slog"
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
-type AuthHandler struct {
+type Handler struct {
 	repo *Repo
 }
 
-func NewAuthHandler(db *gorm.DB) *AuthHandler {
+func NewAuthHandler(db *gorm.DB) *Handler {
 	repo := NewRepo(db)
 
-	return &AuthHandler{repo: repo}
+	return &Handler{repo: repo}
 }
 
-func (h *AuthHandler) RegisterUser(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) RegisterUser(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	var req User
+	ctx := r.Context()
+
+	var req CreateUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		log.Println(err)
 		w.WriteHeader(http.StatusBadRequest)
@@ -30,21 +34,26 @@ func (h *AuthHandler) RegisterUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Checking Weather the user is already exists in DB
+	// Checking Weather the user already exists in DB
 	var existingUser *User
-	existingUser, err := h.repo.GetUserByEmail(req.Email)
-	if existingUser != nil || err == nil {
-		log.Println(err)
-		w.WriteHeader(http.StatusBadRequest)
+	existingUser, err := h.repo.GetUserByEmail(ctx, req.Email)
+	if err == nil && existingUser != nil {
+		slog.Error("User already exists")
+		w.WriteHeader(http.StatusConflict)
 		json.NewEncoder(w).Encode(map[string]string{"error": "User already exists"})
+		return
+	} else if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		slog.Error("Internal Server Error", "error", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Internal Server Error"})
 		return
 	}
 
 	// Hash the Password
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		log.Println(err)
-		w.WriteHeader(http.StatusBadRequest)
+		slog.Error("Error hashing password", "error", err)
+		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
 		return
 	}
@@ -60,14 +69,14 @@ func (h *AuthHandler) RegisterUser(w http.ResponseWriter, r *http.Request) {
 		RegistrationYear: req.RegistrationYear,
 	}
 
-	if err := h.repo.CreateUser(&user); err != nil {
-		log.Println(err)
-		w.WriteHeader(http.StatusBadRequest)
+	if err := h.repo.CreateUser(ctx, &user); err != nil {
+		slog.Error("Error creating user", "error", err)
+		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]any{
 		"message": "User Created Successfully",
 		"user":    user,

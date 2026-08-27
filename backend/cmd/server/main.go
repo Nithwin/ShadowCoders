@@ -4,9 +4,15 @@ import (
 	"backend/internal/auth"
 	"backend/internal/router"
 	"backend/pkg/database"
+	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -37,9 +43,34 @@ func main() {
 
 	router.RegisterRoutes(mux, db)
 
-	fmt.Println("Server running in localhost:8080")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
-		panic(err)
+	port := os.Getenv("PORT")
+
+	server := &http.Server{
+		Addr:    fmt.Sprintf(":%s", port),
+		Handler: mux,
 	}
 
+	fmt.Println("Server running in localhost:", port)
+
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+	defer stop()
+
+	go func() {
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("listen: %s\n", err)
+		}
+	}()
+
+	<-ctx.Done()
+
+	shutDownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err = server.Shutdown(shutDownCtx); err != nil {
+		log.Fatal("Server Shutdown:", err)
+	}
 }
