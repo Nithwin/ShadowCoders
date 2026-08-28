@@ -7,12 +7,12 @@ type User struct {
 	Email            string    `gorm:"uniqueIndex;not null" json:"email"`
 	Name             string    `json:"name"`
 	Password         string    `gorm:"not null" json:"-"`
-	RegNo            string    `gorm:"uniqueIndex" json:"reg_no"`
-	RegistrationYear int       `json:"year"`                 // YYYY
-	Dob              string    `gorm:"type:date" json:"dob"` // DD/MM/YYY
+	RegNo            *string   `gorm:"uniqueIndex" json:"reg_no,omitempty"`
+	RegistrationYear int       `json:"year"`
+	Dob              *string   `gorm:"type:date" json:"dob,omitempty"` // YYYY-MM-DD
 	CreatedAt        time.Time `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt        time.Time `gorm:"autoUpdateTime" json:"updated_at"`
-	Role             string    `json:"role"` // Student | Staff | Admin
+	Role             string    `gorm:"not null;default:'Student'" json:"role"` // Student | Staff | Admin
 }
 
 // CreateUserRequest - Used when Creating or Updating the User
