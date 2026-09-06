@@ -289,8 +289,8 @@ func (h *Handler) RefreshToken(w http.ResponseWriter, r *http.Request) {
 	storedToken, err := h.repo.GetRefreshToken(ctx, trimmedToken)
 	if err != nil {
 		slog.Error("Error getting refresh token", "error", err)
-		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{"error": "Internal server error"})
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Invalid refresh token"})
 		return
 	}
 
@@ -300,7 +300,7 @@ func (h *Handler) RefreshToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.repo.GetUserByID(ctx, storedToken.ID)
+	user, err := h.repo.GetUserByID(ctx, storedToken.UserID)
 	if err != nil {
 		slog.Error("Error getting user", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)

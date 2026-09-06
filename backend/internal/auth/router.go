@@ -6,10 +6,17 @@ import (
 	"gorm.io/gorm"
 )
 
+const baseURL = "/api/v1/auth"
+
+func setBaseURL(method string, url string) string {
+	return method + " " + baseURL + url
+}
+
 func RegisterRoutes(mux *http.ServeMux, db *gorm.DB) {
 	handler := NewAuthHandler(db)
-	mux.HandleFunc("POST /api/v1/auth/register", handler.RegisterUser)
-	mux.HandleFunc("POST /api/v1/auth/login", handler.LoginUser)
-	mux.HandleFunc("POST /api/v1/auth/refresh", handler.RefreshToken)
+
+	mux.HandleFunc(setBaseURL("POST", "/register"), handler.RegisterUser)
+	mux.HandleFunc(setBaseURL("POST", "/login"), handler.LoginUser)
+	mux.HandleFunc(setBaseURL("POST", "/refresh"), handler.RefreshToken)
 
 }
