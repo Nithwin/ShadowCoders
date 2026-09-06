@@ -8,6 +8,10 @@ import (
 	"strings"
 )
 
+type contextKey string
+
+const claimsKey contextKey = "claims"
+
 func RequireAuth(next http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -23,6 +27,7 @@ func RequireAuth(next http.Handler) http.HandlerFunc {
 		if len(parts) != 2 || parts[0] != "Bearer" {
 			w.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(w).Encode(map[string]string{"error": "Invalid authorization header format"})
+			return
 		}
 
 		tokenString := strings.TrimSpace(parts[1])
@@ -34,7 +39,7 @@ func RequireAuth(next http.Handler) http.HandlerFunc {
 			return
 		}
 
-		ctx := context.WithValue(r.Context(), "claims", claims)
+		ctx := context.WithValue(r.Context(), claimsKey, claims)
 
 		next.ServeHTTP(w, r.WithContext(ctx))
 
@@ -42,6 +47,6 @@ func RequireAuth(next http.Handler) http.HandlerFunc {
 }
 
 func GetUserClaims(r *http.Request) (*jwt.Claims, bool) {
-	claims, ok := r.Context().Value("claims").(*jwt.Claims)
+	claims, ok := r.Context().Value(claimsKey).(*jwt.Claims)
 	return claims, ok
 }
