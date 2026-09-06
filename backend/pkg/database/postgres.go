@@ -26,12 +26,15 @@ func ConnectDB() (*gorm.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	sqlDB, _ := DB.DB()
+	sqlDB, err := DB.DB()
+	if err != nil {
+		return nil, err
+	}
 
 	sqlDB.SetMaxOpenConns(25)
 	sqlDB.SetMaxIdleConns(5)
 	sqlDB.SetConnMaxIdleTime(15 * time.Minute)
-	sqlDB.SetConnMaxLifetime(10 * time.Minute)
+	sqlDB.SetConnMaxLifetime(30 * time.Minute)
 
 	return DB, nil
 }

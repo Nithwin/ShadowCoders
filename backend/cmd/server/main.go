@@ -2,12 +2,14 @@ package main
 
 import (
 	"backend/internal/auth"
+	"backend/internal/middleware"
 	"backend/internal/router"
 	"backend/pkg/database"
 	"context"
 	"errors"
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -18,36 +20,36 @@ import (
 )
 
 func main() {
-	err := godotenv.Load(".env")
-	if err != nil {
-		log.Fatal("Error loading .env file")
+	if err := godotenv.Load(".env"); err != nil {
+		slog.Warn("No .env file found, using system environment variables")
 	}
 
 	db, err := database.ConnectDB()
 	if err != nil {
-		fmt.Println("Error connecting to database")
-		panic(err)
+		log.Fatalf("Error connecting to database: %v", err)
 	}
 
 	err = db.AutoMigrate(
-		&auth.User{})
+		&auth.User{},
+		&auth.RefreshToken{})
+	if err != nil {
+		log.Fatalf("Error auto-migrating database: %v", err)
+	}
 
 	fmt.Println("Table migrated")
-
-	if err != nil {
-		fmt.Println("Error auto-migrating database")
-		panic(err)
-	}
 
 	mux := http.NewServeMux()
 
 	router.RegisterRoutes(mux, db)
 
 	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
 	server := &http.Server{
 		Addr:    fmt.Sprintf(":%s", port),
-		Handler: mux,
+		Handler: middleware.CORS(mux),
 	}
 
 	fmt.Println("Server running in localhost:", port)
