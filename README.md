@@ -173,7 +173,7 @@ For a fresh Ubuntu system, you can use the automated installer script which sets
 ### Quick References
 
 - **[Backend Guide](./backend/README.md)** - Go backend architecture, setup, and instructions
-- **[API Documentation](./backend/docs/api.md)** - Implemented Go endpoints, sample requests & responses
+- **[API Documentation](./backend/docs/api/README.md)** - Modular API specifications & sample payloads
 - **[Frontend README](./frontend/README.md)** - Frontend quick start and overview
 - **[USER MANUAL](./USER_MANUAL.md)** - Guide for Students and Admins
 
@@ -308,7 +308,7 @@ ShadowCoders/
 
 ## 📡 API Documentation
 
-For the complete API reference with sample request/response payloads, see **[Full API Documentation (backend/docs/api.md)](./backend/docs/api.md)**.
+For the complete API reference with sample request/response payloads, see **[Full API Documentation (backend/docs/api/)](./backend/docs/api/README.md)**.
 
 ### Base URL (Go Backend)
 
@@ -327,11 +327,12 @@ Authorization: Bearer <access_token>
 | Method | Endpoint | Auth | Description | Status |
 |:---|:---|:---:|:---|:---:|
 | `GET` | `/healthz` | None | Service health check | ✅ Active |
-| `POST` | `/api/v1/register` | None | Student registration (Student role only) | ✅ Active |
-| `POST` | `/api/v1/login` | None | User authentication (returns access & refresh tokens) | ✅ Active |
+| `POST` | `/api/v1/auth/register` | None | Student registration (Student role only) | ✅ Active |
+| `POST` | `/api/v1/auth/login` | None | User authentication (returns access & refresh tokens) | ✅ Active |
+| `POST` | `/api/v1/auth/refresh` | None | Renew access token using refresh token | 📝 In Progress |
 | `OPTIONS` | `/api/v1/*` | None | CORS preflight handler (returns `204 No Content`) | ✅ Active |
 
-> Refer to **[backend/docs/api.md](./backend/docs/api.md)** for detailed curl commands, validation rules, and error response examples.
+> Refer to **[backend/docs/api/auth.md](./backend/docs/api/auth.md)** for detailed curl commands, validation rules, and error response examples.
 
 ## 🗄️ Database
 

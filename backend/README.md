@@ -48,7 +48,9 @@ backend/
 ├── go.mod                   # Go module dependencies
 ├── README.md                # This file (Backend Developer Guide)
 └── docs/
-    └── api.md               # Complete API endpoint specifications and JSON samples
+    └── api/
+        ├── README.md        # Central API module directory & index
+        └── auth.md          # Authentication & health endpoints specification
 ```
 
 ---
@@ -98,15 +100,17 @@ go build -o bin/server ./cmd/server/
 ## 📡 API Reference
 
 For complete request schemas, response examples, error codes, and curl commands, refer to:
-👉 **[Full API Documentation (docs/api.md)](./docs/api.md)**
+👉 **[API Documentation Index (docs/api/README.md)](./docs/api/README.md)**  
+👉 **[Authentication & Health API (docs/api/auth.md)](./docs/api/auth.md)**
 
 ### Currently Implemented Endpoints:
 
 | Method | Route | Description | Auth Required |
 |:---|:---|:---|:---:|
 | `GET` | `/healthz` | Service health status | No |
-| `POST` | `/api/v1/register` | Student self-registration | No |
-| `POST` | `/api/v1/login` | User login (returns access & refresh tokens) | No |
+| `POST` | `/api/v1/auth/register` | Student self-registration | No |
+| `POST` | `/api/v1/auth/login` | User login (returns access & refresh tokens) | No |
+| `POST` | `/api/v1/auth/refresh` | Renew access token using refresh token | No |
 | `OPTIONS` | `/api/v1/*` | CORS preflight handler (returns `204 No Content`) | No |
 
 ---

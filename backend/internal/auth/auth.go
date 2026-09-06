@@ -266,3 +266,59 @@ func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
 		"access_token":  accessToken,
 	})
 }
+
+func (h *Handler) RefreshToken(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	ctx := r.Context()
+
+	var req RefreshTokenRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		slog.Error("Failed to decode request body", "error", err)
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Invalid request payload"})
+		return
+	}
+
+	trimmedToken := strings.TrimSpace(req.RefreshToken)
+	if trimmedToken == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Refresh token is required"})
+		return
+	}
+
+	storedToken, err := h.repo.GetRefreshToken(ctx, trimmedToken)
+	if err != nil {
+		slog.Error("Error getting refresh token", "error", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Internal server error"})
+		return
+	}
+
+	if time.Now().After(storedToken.ExpiresAt) {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Refresh token has expired"})
+		return
+	}
+
+	user, err := h.repo.GetUserByID(ctx, storedToken.ID)
+	if err != nil {
+		slog.Error("Error getting user", "error", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Internal server error"})
+		return
+	}
+
+	newAccessToken, err := jwt.GenerateAccessToken(user.ID, user.Role)
+	if err != nil {
+		slog.Error("Error generating access token", "error", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Internal server error"})
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]any{
+		"message":      "Token refreshed successfully",
+		"access_token": newAccessToken,
+	})
+}
