@@ -172,7 +172,8 @@ For a fresh Ubuntu system, you can use the automated installer script which sets
 
 ### Quick References
 
-- **[Backend README](./backend/README.md)** - Backend quick start and API reference
+- **[Backend Guide](./backend/README.md)** - Go backend architecture, setup, and instructions
+- **[API Documentation](./backend/docs/api.md)** - Implemented Go endpoints, sample requests & responses
 - **[Frontend README](./frontend/README.md)** - Frontend quick start and overview
 - **[USER MANUAL](./USER_MANUAL.md)** - Guide for Students and Admins
 
@@ -307,28 +308,30 @@ ShadowCoders/
 
 ## 📡 API Documentation
 
-### Base URL
+For the complete API reference with sample request/response payloads, see **[Full API Documentation (backend/docs/api.md)](./backend/docs/api.md)**.
 
-- **Development**: `http://localhost:4000/api`
-- **Production**: Set via `NEXT_PUBLIC_API_BASE_URL`
+### Base URL (Go Backend)
 
-### Authentication
+- **Development**: `http://localhost:8080` (configured via `PORT` in `backend/.env`)
+- **Headers**: `Content-Type: application/json`
 
-Include JWT token in Authorization header:
-```
+### Authentication Scheme
+
+Include JWT access token in the `Authorization` header for protected endpoints:
+```http
 Authorization: Bearer <access_token>
 ```
 
-### Main Endpoints
+### Currently Implemented Endpoints
 
-- **Auth**: `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`
-- **Exams**: `/api/admin/exams`, `/api/student/exams`
-- **Attempts**: `/api/student/attempts`, `/api/admin/attempts`
-- **Questions**: `/api/admin/questions`
-- **Grading**: `/api/student/attempts/:id/run-code`
-- **Monitoring**: Socket.IO namespace `/exam-monitoring`
+| Method | Endpoint | Auth | Description | Status |
+|:---|:---|:---:|:---|:---:|
+| `GET` | `/healthz` | None | Service health check | ✅ Active |
+| `POST` | `/api/v1/register` | None | Student registration (Student role only) | ✅ Active |
+| `POST` | `/api/v1/login` | None | User authentication (returns access & refresh tokens) | ✅ Active |
+| `OPTIONS` | `/api/v1/*` | None | CORS preflight handler (returns `204 No Content`) | ✅ Active |
 
-See [Backend Developer Guide](./backend/DEVELOPER_GUIDE.md) for complete API documentation.
+> Refer to **[backend/docs/api.md](./backend/docs/api.md)** for detailed curl commands, validation rules, and error response examples.
 
 ## 🗄️ Database
 
