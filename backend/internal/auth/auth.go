@@ -76,6 +76,7 @@ func (h *Handler) RegisterUser(w http.ResponseWriter, r *http.Request) {
 	if year < 2000 || year > (time.Now().Year()+1) {
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{"error": "Invalid registration year"})
+		return
 	}
 
 	name := strings.TrimSpace(req.Name)
@@ -94,9 +95,9 @@ func (h *Handler) RegisterUser(w http.ResponseWriter, r *http.Request) {
 	role := strings.TrimSpace(req.Role)
 	if role == "" {
 		role = "Student"
-	} else if role != "Student" && role != "Staff" {
+	} else if role != "Student" {
 		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "Invalid role specified for registration"})
+		json.NewEncoder(w).Encode(map[string]string{"error": "Only student registration is allowed"})
 		return
 	}
 
@@ -213,7 +214,7 @@ func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
 	user, err := h.repo.GetUserByEmail(r.Context(), email)
 	if (err != nil && !errors.Is(err, gorm.ErrRecordNotFound)) || user == nil {
 		slog.Error("Error checking user existence", "error", err)
-		w.WriteHeader(http.StatusConflict)
+		w.WriteHeader(http.StatusUnauthorized)
 		json.NewEncoder(w).Encode(map[string]string{"error": "User not found"})
 		return
 	}

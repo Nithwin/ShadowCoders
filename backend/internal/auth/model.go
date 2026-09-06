@@ -33,7 +33,7 @@ type LoginRequest struct {
 }
 
 type RefreshToken struct {
-	ID        string `gorm:"primaryKey" json:"id"`
+	ID        string `gorm:"primaryKey;autoIncrement" json:"id"`
 	UserID    int64  `gorm:"index" json:"user_id"`
 	Token     string `gorm:"uniqueIndex" json:"token"`
 	ExpiresAt time.Time

@@ -2,6 +2,7 @@ package main
 
 import (
 	"backend/internal/auth"
+	"backend/internal/middleware"
 	"backend/internal/router"
 	"backend/pkg/database"
 	"context"
@@ -48,7 +49,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:    fmt.Sprintf(":%s", port),
-		Handler: mux,
+		Handler: middleware.CORS(mux),
 	}
 
 	fmt.Println("Server running in localhost:", port)
