@@ -29,7 +29,8 @@ func main() {
 	}
 
 	err = db.AutoMigrate(
-		&auth.User{})
+		&auth.User{},
+		&auth.RefreshToken{})
 	if err != nil {
 		log.Fatalf("Error auto-migrating database: %v", err)
 	}

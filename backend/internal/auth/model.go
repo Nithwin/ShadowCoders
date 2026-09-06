@@ -31,3 +31,11 @@ type LoginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
+
+type RefreshToken struct {
+	ID        string `gorm:"primaryKey" json:"id"`
+	UserID    int64  `gorm:"index" json:"user_id"`
+	Token     string `gorm:"uniqueIndex" json:"token"`
+	ExpiresAt time.Time
+	CreatedAt time.Time
+}
