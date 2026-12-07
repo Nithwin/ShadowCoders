@@ -1,18 +1,36 @@
 # Frontend Developer Guide
 
 ## Table of Contents
+
 1. [Getting Started](#getting-started)
-2. [Project Structure](#project-structure)
-3. [Development Setup](#development-setup)
-4. [Next.js App Router](#nextjs-app-router)
-5. [Component Architecture](#component-architecture)
-6. [State Management](#state-management)
-7. [API Integration](#api-integration)
-8. [Authentication](#authentication)
-9. [Custom Hooks](#custom-hooks)
-10. [Styling](#styling)
-11. [Testing](#testing)
-12. [Deployment](#deployment)
+2. [Coding Standards](#coding-standards)
+3. [Project Structure](#project-structure)
+4. [Development Setup](#development-setup)
+5. [Next.js App Router](#nextjs-app-router)
+6. [Component Architecture](#component-architecture)
+7. [State Management](#state-management)
+8. [API Integration](#api-integration)
+9. [Authentication](#authentication)
+10. [Custom Hooks](#custom-hooks)
+11. [Styling](#styling)
+12. [Testing](#testing)
+13. [Deployment](#deployment)
+
+## Coding Standards
+
+The full rules live in [docs/coding-standards.md](./docs/coding-standards.md). In short:
+
+- Every exported function, hook, component, and type has TSDoc describing its
+  purpose, parameters (`@param`), and return value (`@returns`).
+- Comments explain **why**, never restate the code. Section banners,
+  commented-out code, and decorative separators are not allowed.
+- Extract a component or hook when JSX repeats, when a file grows past roughly
+  400 lines with multiple UI regions, or when one component mixes data fetching
+  and rendering.
+- Feature-specific extractions stay inside the feature; only code used by two or
+  more features is promoted to `src/components`.
+- Prettier handles formatting, ESLint handles correctness and architecture, and
+  `npm run build` must pass before a change is considered complete.
 
 ## Getting Started
 
@@ -40,77 +58,71 @@ The application will start on `http://localhost:3000`
 
 ```
 frontend/
-├── app/                    # Next.js App Router
-│   ├── admin/              # Admin portal pages
-│   │   ├── dashboard/
-│   │   ├── exams/
-│   │   ├── attempts/
-│   │   └── layout.tsx      # Admin layout
+├── src/                    # Application source
+│   ├── app/                # Next.js App Router
+│   │   ├── admin/          # Admin portal pages
+│   │   │   ├── dashboard/
+│   │   │   ├── exams/
+│   │   │   ├── attempts/
+│   │   │   └── layout.tsx  # Admin layout
+│   │   │
+│   │   ├── student/        # Student portal pages
+│   │   │   ├── dashboard/
+│   │   │   ├── exams/
+│   │   │   ├── attempts/
+│   │   │   └── layout.tsx  # Student layout
+│   │   │
+│   │   ├── login/          # Authentication
+│   │   ├── layout.tsx      # Root layout
+│   │   └── page.tsx        # Landing page
 │   │
-│   ├── student/            # Student portal pages
-│   │   ├── dashboard/
-│   │   ├── exams/
-│   │   ├── attempts/
-│   │   └── layout.tsx      # Student layout
+│   ├── components/         # Shared components
+│   │   ├── common/         # App-wide components
+│   │   ├── icons/          # Icon components
+│   │   ├── layout/         # Layout components
+│   │   │   ├── admin-sidebar.tsx
+│   │   │   └── student-sidebar.tsx
+│   │   └── ui/             # Reusable UI primitives
+│   │       ├── button.tsx
+│   │       ├── input.tsx
+│   │       ├── modal.tsx
+│   │       └── ...
 │   │
-│   ├── login/              # Authentication
-│   ├── layout.tsx          # Root layout
-│   └── page.tsx            # Landing page
-│
-├── components/             # React Components
-│   ├── admin/              # Admin components
-│   │   ├── AdminHeader.tsx
-│   │   ├── exam/
-│   │   ├── question/
+│   ├── config/             # App configuration and constants
+│   │   └── constants.ts
+│   │
+│   ├── features/           # Feature modules
+│   │   ├── admin/          # Admin components
+│   │   │   └── components/
+│   │   ├── landing/        # Landing page components
+│   │   │   └── components/
+│   │   ├── profile/        # Profile components
+│   │   │   └── components/
+│   │   └── student/        # Student components
+│   │       └── components/
+│   │
+│   ├── hooks/              # Custom React Hooks
+│   │   ├── use-exam-submission.ts
+│   │   ├── use-auto-save.ts
+│   │   ├── use-cheating-prevention.ts
+│   │   ├── use-exam-monitoring.ts
 │   │   └── ...
 │   │
-│   ├── student/            # Student components
-│   │   ├── exam/
-│   │   ├── questions/
-│   │   └── StudentHeader.tsx
-│   │
-│   ├── ui/                 # Reusable UI components
-│   │   ├── Button.tsx
-│   │   ├── Input.tsx
-│   │   ├── Modal.tsx
+│   ├── lib/                # API client and libraries
+│   │   ├── api.ts
+│   │   ├── socket.ts
 │   │   └── ...
 │   │
-│   ├── layout/             # Layout components
-│   │   ├── AdminSidebar.tsx
-│   │   └── StudentSidebar.tsx
+│   ├── providers/          # React context providers
+│   │   ├── auth-context.tsx
+│   │   ├── toast-context.tsx
+│   │   └── confirmation-context.tsx
 │   │
-│   ├── Landing/            # Landing page components
-│   └── ErrorBoundary.tsx   # Error boundary component
-│
-├── hooks/                  # Custom React Hooks
-│   ├── useExamSubmission.ts
-│   ├── useAutoSave.ts
-│   ├── useCheatingPrevention.ts
-│   ├── useExamMonitoring.ts
-│   └── ...
-│
-├── context/                # React Context
-│   ├── AuthContext.tsx     # Authentication state
-│   ├── ToastContext.tsx    # Toast notifications
-│   └── ConfirmationContext.tsx # Confirmation dialogs
-│
-├── lib/                    # Utilities & Services
-│   ├── api.ts              # Axios instance
-│   ├── socket.ts           # Socket.IO client
-│   └── google-auth.ts      # Google OAuth
-│
-├── utils/                  # Helper Functions
-│   ├── answerFormatting.ts
-│   ├── examCalculations.ts
-│   ├── examDataUtils.ts
-│   └── ...
-│
-├── types/                  # TypeScript Types
-│   ├── exam.ts
-│   └── index.ts
-│
-├── constants/              # Constants
-│   └── index.ts
+│   ├── testing/            # Test setup and utilities
+│   ├── types/              # TypeScript types
+│   ├── utils/              # Helper functions
+│   ├── workers/            # Browser workers
+│   └── proxy.ts            # Next.js proxy (replaces middleware)
 │
 ├── public/                 # Static Assets
 │   ├── images/
@@ -120,7 +132,6 @@ frontend/
 ├── package.json
 ├── tsconfig.json
 ├── next.config.ts
-├── proxy.ts                # Next.js proxy (replaces middleware)
 └── README.md
 ```
 
@@ -158,7 +169,7 @@ npm start
 ### File-based Routing
 
 ```
-app/
+src/app/
 ├── page.tsx              → / (Landing page)
 ├── login/
 │   └── page.tsx          → /login
@@ -178,7 +189,7 @@ app/
 Layouts wrap multiple pages and persist across navigation:
 
 ```typescript
-// app/admin/layout.tsx
+// src/app/admin/layout.tsx
 export default function AdminLayout({
   children,
 }: {
@@ -218,15 +229,15 @@ export default function InteractiveComponent() {
 ### Component Hierarchy
 
 ```
-Page Component (app/student/exams/page.tsx)
+Page Component (src/app/student/exams/page.tsx)
     ↓
-Layout Component (components/layout/StudentSidebar.tsx)
+Layout Component (src/components/layout/student-sidebar.tsx)
     ↓
-Feature Components (components/student/exam/*)
+Feature Components (src/features/student/components/exam/*)
     ↓
-UI Components (components/ui/*)
+UI Components (src/components/ui/*)
     ↓
-Custom Hooks (hooks/*)
+Custom Hooks (src/hooks/*)
 ```
 
 ### Component Patterns
@@ -239,7 +250,7 @@ Custom Hooks (hooks/*)
 export default function ExamsPage() {
   const [exams, setExams] = useState([]);
   const { data, isLoading } = useExams();
-  
+
   return <ExamsList exams={data} loading={isLoading} />;
 }
 
@@ -302,7 +313,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 // Provider
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  
+
   return (
     <AuthContext.Provider value={{ user, setUser }}>
       {children}
@@ -323,14 +334,14 @@ For data from API:
 function useExams() {
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
-    api.get('/student/exams').then(res => {
+    api.get('/student/exams').then((res) => {
       setExams(res.data);
       setLoading(false);
     });
   }, []);
-  
+
   return { exams, loading };
 }
 ```
@@ -358,7 +369,7 @@ const form = useForm({
 ### Axios Instance
 
 ```typescript
-// lib/api.ts
+// src/lib/api.ts
 import axios from 'axios';
 
 export const api = axios.create({
@@ -375,7 +386,7 @@ const data = await api.post('/student/exams/:id/start', {});
 
 ### Request Interceptors
 
-Automatic token refresh is handled in `lib/api.ts`:
+Automatic token refresh is handled in `src/lib/api.ts`:
 
 ```typescript
 api.interceptors.response.use(
@@ -387,7 +398,7 @@ api.interceptors.response.use(
       return api(error.config);
     }
     return Promise.reject(error);
-  }
+  },
 );
 ```
 
@@ -415,32 +426,32 @@ try {
 
 ```typescript
 // Use authentication
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/providers/auth-context';
 
 function MyComponent() {
   const { user, login, logout, isAuthenticated } = useAuth();
-  
+
   if (!isAuthenticated) {
     return <div>Please login</div>;
   }
-  
+
   return <div>Welcome, {user?.name}</div>;
 }
 ```
 
 ### Protected Routes
 
-Using Next.js proxy (`proxy.ts`):
+Using Next.js proxy (`src/proxy.ts`):
 
 ```typescript
 // Automatically redirects unauthenticated users
 export function proxy(request: NextRequest) {
   const refreshToken = request.cookies.get('refreshToken');
-  
+
   if (!refreshToken && pathname.startsWith('/admin')) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
-  
+
   return NextResponse.next();
 }
 ```
@@ -449,22 +460,22 @@ export function proxy(request: NextRequest) {
 
 ```typescript
 'use client';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/providers/auth-context';
 import { useRouter } from 'next/navigation';
 
 export default function ProtectedPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
-  
+
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.push('/login');
     }
   }, [isAuthenticated, isLoading]);
-  
+
   if (isLoading) return <LoadingSpinner />;
   if (!isAuthenticated) return null;
-  
+
   return <div>Protected content</div>;
 }
 ```
@@ -474,7 +485,7 @@ export default function ProtectedPage() {
 ### useExamSubmission
 
 ```typescript
-import { useExamSubmission } from '@/hooks/useExamSubmission';
+import { useExamSubmission } from '@/hooks/use-exam-submission';
 
 const {
   isSubmitting,
@@ -502,7 +513,7 @@ const {
 ### useAutoSave
 
 ```typescript
-import { useAutoSave } from '@/hooks/useAutoSave';
+import { useAutoSave } from '@/hooks/use-auto-save';
 
 useAutoSave({
   attemptId,
@@ -514,37 +525,36 @@ useAutoSave({
   },
   onSaveError: (questionId, error) => {
     // Handle error
-  }
+  },
 });
 ```
 
 ### useCheatingPrevention
 
 ```typescript
-import { useCheatingPrevention } from '@/hooks/useCheatingPrevention';
+import { useCheatingPrevention } from '@/hooks/use-cheating-prevention';
 
-const {
-  warningCount,
-  fullscreenWarning,
-  setFullscreenWarning
-} = useCheatingPrevention(attempt, handleAutoSubmit);
+const { warningCount, fullscreenWarning, setFullscreenWarning } = useCheatingPrevention(
+  attempt,
+  handleAutoSubmit,
+);
 ```
 
 ### Creating Custom Hooks
 
 ```typescript
-// hooks/useCustomHook.ts
+// src/hooks/use-custom-hook.ts
 export function useCustomHook(dependency: string) {
   const [state, setState] = useState(null);
-  
+
   useEffect(() => {
     // Effect logic
   }, [dependency]);
-  
+
   const action = useCallback(() => {
     // Action logic
   }, []);
-  
+
   return { state, action };
 }
 
@@ -590,7 +600,7 @@ import styles from './Component.module.css';
 
 ### Custom Fonts
 
-Fonts are configured in `app/layout.tsx`:
+Fonts are configured in `src/app/layout.tsx`:
 
 ```typescript
 const poppins = Poppins({
@@ -647,6 +657,7 @@ npm start
 ### Environment Variables
 
 Set production environment variables:
+
 - `NEXT_PUBLIC_API_URL` (production API URL)
 - `NEXT_PUBLIC_API_BASE_URL` (production API base URL)
 - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (if using Google OAuth)
@@ -730,4 +741,3 @@ Set production environment variables:
 
 **Last Updated**: November 2024
 **Version**: 1.0.0
-

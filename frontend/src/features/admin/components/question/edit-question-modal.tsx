@@ -1,0 +1,487 @@
+'use client';
+
+import { useForm, useFieldArray } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useMemo, useState } from 'react';
+import { QType } from '@/types';
+import { Loader2, Save } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import Modal from '@/components/ui/modal';
+import { api } from '@/lib/api';
+import {
+  EditCodingFields,
+  EditEssayFields,
+  EditMcqFields,
+  normalizeKeywordList,
+} from './edit-question-modal/edit-question-fields';
+
+const mcqQuestionSchema = z.object({
+  type: z.literal(QType.MCQ),
+  prompt: z.string().min(1, 'Prompt is required'),
+  points: z
+    .union([z.number(), z.string()])
+    .transform((val) => {
+      const num = typeof val === 'string' ? Number(val) : val;
+      if (isNaN(num)) throw new Error('Points must be a valid number');
+      return num;
+    })
+    .pipe(z.number().positive('Points must be positive')),
+  options: z
+    .array(
+      z.object({
+        id: z.string(),
+        text: z.string().min(1, 'Option text is required'),
+      }),
+    )
+    .min(2, 'At least 2 options required')
+    .max(8, 'Maximum 8 options allowed'),
+  correctOptionIds: z.array(z.string()).min(1, 'At least one correct answer required'),
+});
+
+const codingQuestionSchema = z.object({
+  type: z.literal(QType.CODING),
+  prompt: z.string().min(1, 'Prompt is required'),
+  points: z
+    .union([z.number(), z.string()])
+    .transform((val) => {
+      const num = typeof val === 'string' ? Number(val) : val;
+      if (isNaN(num)) throw new Error('Points must be a valid number');
+      return num;
+    })
+    .pipe(z.number().positive('Points must be positive')),
+  starterCode: z.string().optional(),
+  config: z
+    .object({
+      ddl: z.string().optional(),
+      forbiddenKeywords: z.string().optional(),
+    })
+    .optional(),
+  testcases: z
+    .array(
+      z.object({
+        input: z.string().min(1, 'Input is required'),
+        expectedOutput: z.string().min(1, 'Expected output is required'),
+        isHidden: z.boolean().default(false),
+        timeoutMs: z.number().int().positive().default(2000),
+      }),
+    )
+    .min(1, 'At least one test case required'),
+});
+
+const essayQuestionSchema = z.object({
+  type: z.literal(QType.ESSAY),
+  prompt: z.string().min(1, 'Prompt is required'),
+  points: z
+    .union([z.number(), z.string()])
+    .transform((val) => {
+      const num = typeof val === 'string' ? Number(val) : val;
+      if (isNaN(num)) throw new Error('Points must be a valid number');
+      return num;
+    })
+    .pipe(z.number().positive('Points must be positive')),
+  wordLimit: z
+    .union([z.number(), z.string()])
+    .optional()
+    .transform((val) => {
+      if (val === '' || val === null || val === undefined) return undefined;
+      const num = typeof val === 'string' ? Number(val) : val;
+      return isNaN(num) ? undefined : num;
+    })
+    .pipe(z.number().int().positive().optional()),
+});
+
+const questionSchema = z.discriminatedUnion('type', [
+  mcqQuestionSchema,
+  codingQuestionSchema,
+  essayQuestionSchema,
+]);
+
+type QuestionFormData = z.input<typeof questionSchema>;
+
+interface EditQuestionModalProps {
+  question: {
+    id: string;
+    type: QType;
+    prompt: string | null;
+    points: number;
+    options?: Array<{ id: string; text: string }>;
+    correctOptionIds?: string[];
+    testcases?: Array<{
+      input: string;
+      expectedOutput: string;
+      isHidden: boolean;
+      timeoutMs: number;
+    }>;
+    starterCode?: string | null;
+    wordLimit?: number | null;
+    config?: any;
+  };
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess: () => void;
+}
+
+/**
+ * Modal for editing an existing MCQ, coding or essay question.
+ *
+ * @param props - Component props.
+ * @param props.question - Question being edited.
+ * @param props.open - Whether the modal is visible.
+ * @param props.onOpenChange - Called when visibility changes.
+ * @param props.onSuccess - Called after the question is saved.
+ * @returns The edit-question modal.
+ */
+export default function EditQuestionModal({
+  question,
+  open,
+  onOpenChange,
+  onSuccess,
+}: EditQuestionModalProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<QuestionFormData>({
+    resolver: zodResolver(questionSchema),
+    defaultValues: {
+      type: question.type as QType.MCQ | QType.CODING | QType.ESSAY,
+      prompt: question.prompt || '',
+      points: question.points,
+      ...(question.type === QType.MCQ && {
+        options: question.options || [],
+        correctOptionIds: question.correctOptionIds || [],
+      }),
+      ...(question.type === QType.CODING && {
+        starterCode: question.starterCode || '',
+        testcases: question.testcases || [],
+        config: question.config || {},
+      }),
+      ...(question.type === QType.ESSAY && {
+        wordLimit: question.wordLimit || undefined,
+      }),
+    },
+  });
+
+  const questionType = watch('type');
+  const watchedStarterCode = watch('starterCode') || '';
+  const watchedForbiddenKeywords = watch('config.forbiddenKeywords') || '';
+  const selectedForbiddenKeywords = useMemo(
+    () => new Set(normalizeKeywordList(watchedForbiddenKeywords).map((k) => k.toLowerCase())),
+    [watchedForbiddenKeywords],
+  );
+
+  const {
+    fields: optionFields,
+    append: appendOption,
+    remove: removeOption,
+  } = useFieldArray({
+    control,
+    name: 'options',
+  });
+
+  const {
+    fields: testcaseFields,
+    append: appendTestcase,
+    remove: removeTestcase,
+  } = useFieldArray({
+    control,
+    name: 'testcases',
+  });
+
+  const correctOptionIds = watch('correctOptionIds') || [];
+
+  const toggleCorrectOption = (optionId: string) => {
+    const current = correctOptionIds || [];
+    const newCorrectOptions = current.includes(optionId)
+      ? current.filter((id) => id !== optionId)
+      : [...current, optionId];
+    setValue('correctOptionIds', newCorrectOptions, { shouldValidate: true });
+  };
+
+  const toggleForbiddenKeyword = (keyword: string) => {
+    const current = normalizeKeywordList(watch('config.forbiddenKeywords'));
+    const currentLower = new Set(current.map((item) => item.toLowerCase()));
+
+    const updated = currentLower.has(keyword.toLowerCase())
+      ? current.filter((item) => item.toLowerCase() !== keyword.toLowerCase())
+      : [...current, keyword];
+
+    setValue('config.forbiddenKeywords', updated.join(', '), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
+  useEffect(() => {
+    if (open && question) {
+      let testcases = question.testcases || [];
+      if (typeof testcases === 'string') {
+        try {
+          testcases = JSON.parse(testcases);
+        } catch (e) {
+          console.error('Failed to parse testcases:', e);
+          testcases = [];
+        }
+      }
+
+      if (!Array.isArray(testcases)) {
+        testcases = [];
+      }
+
+      testcases = testcases.map((tc: Record<string, unknown>) => ({
+        input: String(tc.input || ''),
+        expectedOutput: String(tc.expectedOutput || ''),
+        isHidden: tc.isHidden !== undefined ? Boolean(tc.isHidden) : false,
+        timeoutMs: tc.timeoutMs ? Number(tc.timeoutMs) : 2000,
+      }));
+
+      const options = Array.isArray(question.options) ? question.options : [];
+      const correctOptionIds = Array.isArray(question.correctOptionIds)
+        ? question.correctOptionIds
+        : [];
+
+      reset({
+        type: question.type as QType.MCQ | QType.CODING | QType.ESSAY,
+        prompt: question.prompt || '',
+        points: question.points,
+        ...(question.type === QType.MCQ && {
+          options: options,
+          correctOptionIds: correctOptionIds,
+        }),
+        ...(question.type === QType.CODING && {
+          starterCode: question.starterCode || '',
+          testcases: testcases,
+          config: question.config || {},
+        }),
+        ...(question.type === QType.ESSAY && {
+          wordLimit: question.wordLimit || undefined,
+        }),
+      } as QuestionFormData);
+      setApiError(null);
+    }
+  }, [open, question, reset]);
+
+  const onSubmit = async (data: QuestionFormData) => {
+    setIsSubmitting(true);
+    setApiError(null);
+
+    try {
+      const validatedData = questionSchema.parse(data);
+
+      const updateData: Record<string, unknown> = {
+        prompt: validatedData.prompt,
+        points: validatedData.points,
+      };
+
+      if (validatedData.type === QType.MCQ) {
+        updateData.options = validatedData.options || [];
+        updateData.correctOptionIds = validatedData.correctOptionIds || [];
+      } else if (validatedData.type === QType.CODING) {
+        updateData.starterCode = validatedData.starterCode || null;
+
+        const config: Record<string, string> = {};
+        if (validatedData.config?.ddl?.trim()) {
+          config.ddl = validatedData.config.ddl.trim();
+        }
+        if (validatedData.config?.forbiddenKeywords?.trim()) {
+          config.forbiddenKeywords = validatedData.config.forbiddenKeywords.trim();
+        }
+        updateData.config = config;
+
+        if (
+          validatedData.testcases &&
+          Array.isArray(validatedData.testcases) &&
+          validatedData.testcases.length > 0
+        ) {
+          updateData.testcases = validatedData.testcases
+            .filter(
+              (tc) =>
+                tc &&
+                tc.input &&
+                tc.expectedOutput &&
+                String(tc.input).trim() &&
+                String(tc.expectedOutput).trim(),
+            )
+            .map((tc) => ({
+              input: String(tc.input || '').trim(),
+              expectedOutput: String(tc.expectedOutput || '').trim(),
+              isHidden: tc.isHidden !== undefined ? Boolean(tc.isHidden) : false,
+              timeoutMs: tc.timeoutMs ? Number(tc.timeoutMs) : 2000,
+            }));
+
+          if (Array.isArray(updateData.testcases) && updateData.testcases.length === 0) {
+            throw new Error(
+              'Coding question must have at least one valid test case with both input and expected output',
+            );
+          }
+        } else {
+          console.error('❌ No testcases found in form data or testcases array is empty!', {
+            testcases: validatedData.testcases,
+            testcasesType: typeof validatedData.testcases,
+            testcasesIsArray: Array.isArray(validatedData.testcases),
+            testcasesLength: Array.isArray(validatedData.testcases)
+              ? validatedData.testcases.length
+              : 'not an array',
+            fullData: validatedData,
+          });
+          throw new Error(
+            'Coding question must have at least one test case. Please add test cases before saving.',
+          );
+        }
+      } else if (validatedData.type === QType.ESSAY) {
+        if (validatedData.wordLimit) {
+          updateData.wordLimit = validatedData.wordLimit;
+        }
+      }
+
+      await api.put(`/admin/questions/${question.id}`, updateData);
+
+      onSuccess();
+      onOpenChange(false);
+    } catch (err: any) {
+      console.error('Error updating question:', err);
+
+      let errorMessage = 'Failed to update question. Please try again.';
+
+      if (err.response?.data?.error?.message) {
+        errorMessage = err.response.data.error.message;
+      } else if (err.response?.data?.message) {
+        errorMessage = err.response.data.message;
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+
+      setApiError(errorMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Edit Question"
+      size="full"
+      maxHeight="90vh"
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col h-full">
+        <div className="flex-1 overflow-y-auto pr-2 pb-20">
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div className="md:col-span-3">
+                <label className="block text-sm font-semibold text-primary mb-2">
+                  Question Type
+                </label>
+                <div className="px-3 py-2 bg-primary/10 rounded-md text-primary font-medium w-full">
+                  {questionType}
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-primary mb-2">
+                  Points <span className="text-red-500">*</span>
+                </label>
+                <Input type="number" min="1" {...register('points')} placeholder="10" />
+                {errors.points && (
+                  <p className="mt-1 text-sm text-red-500">{errors.points.message}</p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">
+                Question Prompt <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                {...register('prompt')}
+                rows={4}
+                className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[100px]"
+                placeholder="Enter the question prompt..."
+              />
+              {errors.prompt && (
+                <p className="mt-1 text-sm text-red-500">{errors.prompt.message}</p>
+              )}
+            </div>
+
+            {questionType === QType.MCQ && (
+              <EditMcqFields
+                register={register}
+                errors={errors}
+                watch={watch}
+                optionFields={optionFields}
+                correctOptionIds={correctOptionIds}
+                onToggleCorrect={toggleCorrectOption}
+                onAppendOption={() => appendOption({ id: `opt${Date.now()}`, text: '' })}
+                onRemoveOption={removeOption}
+              />
+            )}
+
+            {questionType === QType.CODING && (
+              <EditCodingFields
+                register={register}
+                errors={errors}
+                watch={watch}
+                starterCode={watchedStarterCode}
+                selectedForbiddenKeywords={selectedForbiddenKeywords}
+                testcaseFields={testcaseFields}
+                onToggleForbiddenKeyword={toggleForbiddenKeyword}
+                onAppendTestcase={() =>
+                  appendTestcase({
+                    input: '',
+                    expectedOutput: '',
+                    isHidden: false,
+                    timeoutMs: 2000,
+                  })
+                }
+                onRemoveTestcase={removeTestcase}
+              />
+            )}
+
+            {questionType === QType.ESSAY && (
+              <EditEssayFields register={register} errors={errors} />
+            )}
+
+            {apiError && (
+              <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+                <strong>Error:</strong> {apiError}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-3 pt-4 border-t border-primary/10 bg-secondary flex-shrink-0 z-10">
+          <Button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            disabled={isSubmitting}
+            className="px-6 py-2 bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20"
+          >
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isSubmitting} className="min-w-[140px]">
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4 mr-2" />
+                Save Changes
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

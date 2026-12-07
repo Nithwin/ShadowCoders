@@ -1,0 +1,545 @@
+'use client';
+
+import { useForm, useFieldArray } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMemo, useState } from 'react';
+import { QType } from '@/types';
+import { Loader2, Save, Info, Upload, X } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import Modal from '@/components/ui/modal';
+import { AdminAPI } from '@/lib/api-admin';
+import {
+  questionFormSchema,
+  normalizeKeywordList,
+  type QuestionFormInput,
+} from './manual-question-form/question-form-schemas';
+import OptionListField from './manual-question-form/option-list-field';
+import CodingQuestionFields from './manual-question-form/coding-question-fields';
+
+interface ManualQuestionFormProps {
+  examId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess: () => void;
+  defaultOrder?: number;
+}
+
+/**
+ * Modal form for authoring a single question by hand. Supports MCQ, coding,
+ * essay, listening and speaking question types with their type-specific fields.
+ *
+ * @param props - Component props.
+ * @param props.examId - Exam the question is added to.
+ * @param props.open - Whether the modal is visible.
+ * @param props.onOpenChange - Called when visibility changes.
+ * @param props.onSuccess - Called after the question is created.
+ * @param props.defaultOrder - Order assigned to the new question.
+ * @returns The manual question form modal.
+ */
+export default function ManualQuestionForm({
+  examId,
+  open,
+  onOpenChange,
+  onSuccess,
+  defaultOrder = 1,
+}: ManualQuestionFormProps) {
+  const [questionType, setQuestionType] = useState<QType>(QType.MCQ);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [audioAssetId, setAudioAssetId] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    control,
+    reset,
+    watch,
+    setValue,
+  } = useForm<QuestionFormInput>({
+    resolver: zodResolver(questionFormSchema),
+    defaultValues: {
+      type: QType.MCQ,
+      prompt: '',
+      points: 10,
+      options: [
+        { id: 'opt1', text: '' },
+        { id: 'opt2', text: '' },
+        { id: 'opt3', text: '' },
+        { id: 'opt4', text: '' },
+      ],
+      correctOptionIds: [],
+    },
+  });
+
+  const {
+    fields: optionFields,
+    append: appendOption,
+    remove: removeOption,
+  } = useFieldArray({
+    control,
+    name: 'options',
+  });
+
+  const {
+    fields: testcaseFields,
+    append: appendTestcase,
+    remove: removeTestcase,
+  } = useFieldArray({
+    control,
+    name: 'testcases',
+  });
+
+  watch('options');
+  const watchedCorrectOptions = watch('correctOptionIds') || [];
+  const watchedStarterCode = watch('starterCode') || '';
+  const watchedLanguage = watch('language');
+  const watchedForbiddenKeywords = watch('config.forbiddenKeywords') || '';
+  const selectedForbiddenKeywords = useMemo(
+    () => new Set(normalizeKeywordList(watchedForbiddenKeywords).map((k) => k.toLowerCase())),
+    [watchedForbiddenKeywords],
+  );
+
+  const toggleForbiddenKeyword = (keyword: string) => {
+    const current = normalizeKeywordList(watch('config.forbiddenKeywords'));
+    const currentLower = new Set(current.map((item) => item.toLowerCase()));
+
+    const updated = currentLower.has(keyword.toLowerCase())
+      ? current.filter((item) => item.toLowerCase() !== keyword.toLowerCase())
+      : [...current, keyword];
+
+    setValue('config.forbiddenKeywords', updated.join(', '), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
+  const handleTypeChange = (newType: QType) => {
+    setQuestionType(newType);
+    setAudioFile(null);
+    setAudioAssetId(null);
+    reset({
+      type: newType as string as any,
+      prompt: '',
+      points: newType === QType.ESSAY ? ('' as unknown as number) : 10,
+      ...(newType === QType.MCQ && {
+        options: [
+          { id: 'opt1', text: '' },
+          { id: 'opt2', text: '' },
+          { id: 'opt3', text: '' },
+          { id: 'opt4', text: '' },
+        ],
+        correctOptionIds: [],
+      }),
+      ...(newType === QType.CODING && {
+        starterCode: '',
+        testcases: [{ input: '', expectedOutput: '', isHidden: false, timeoutMs: 2000 }],
+      }),
+      ...(newType === QType.ESSAY && {
+        wordLimit: undefined,
+      }),
+      ...(newType === QType.LISTENING && {
+        options: [
+          { id: 'opt1', text: '' },
+          { id: 'opt2', text: '' },
+          { id: 'opt3', text: '' },
+          { id: 'opt4', text: '' },
+        ],
+        correctOptionIds: [],
+        mediaAssetId: '',
+        maxListenCount: undefined,
+      }),
+      ...(newType === QType.SPEAKING && {
+        maxDurationSec: undefined,
+        maxReattempts: undefined,
+      }),
+    } as QuestionFormInput);
+  };
+
+  const handleAudioUpload = async (file: File) => {
+    setUploadingAudio(true);
+    setApiError(null);
+    try {
+      const formData = new FormData();
+      formData.append('assetFile', file);
+      formData.append('kind', 'AUDIO');
+
+      const asset = await AdminAPI.uploadAsset(formData);
+      setAudioAssetId(asset.id);
+      setValue('mediaAssetId', asset.id);
+      setAudioFile(file);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } }; message?: string };
+      setApiError(
+        error?.response?.data?.message || error?.message || 'Failed to upload audio file',
+      );
+    } finally {
+      setUploadingAudio(false);
+    }
+  };
+
+  const toggleCorrectOption = (optionId: string) => {
+    const current = watchedCorrectOptions || [];
+    const newCorrectOptions = current.includes(optionId)
+      ? current.filter((id) => id !== optionId)
+      : [...current, optionId];
+    setValue('correctOptionIds', newCorrectOptions, { shouldValidate: true });
+  };
+
+  const onSubmit = async (data: QuestionFormInput) => {
+    setApiError(null);
+    try {
+      const validatedData = questionFormSchema.parse(data);
+
+      const questionData: Record<string, unknown> = {
+        type: validatedData.type,
+        prompt: validatedData.prompt,
+        points: validatedData.points,
+        order: defaultOrder,
+      };
+
+      if (validatedData.type === QType.MCQ) {
+        questionData.options = validatedData.options;
+        questionData.correctOptionIds = validatedData.correctOptionIds || [];
+      } else if (validatedData.type === QType.CODING) {
+        questionData.starterCode = validatedData.starterCode || '';
+        if (validatedData.language) {
+          questionData.language = validatedData.language;
+        }
+        const config: Record<string, string> = {};
+        if (validatedData.config?.ddl) {
+          config.ddl = validatedData.config.ddl;
+        }
+        if (validatedData.config?.forbiddenKeywords) {
+          config.forbiddenKeywords = validatedData.config.forbiddenKeywords;
+        }
+        if (Object.keys(config).length > 0) {
+          questionData.config = config;
+        }
+        if (
+          validatedData.testcases &&
+          Array.isArray(validatedData.testcases) &&
+          validatedData.testcases.length > 0
+        ) {
+          questionData.testcases = validatedData.testcases.map((tc) => ({
+            input: String(tc.input || ''),
+            expectedOutput: String(tc.expectedOutput || ''),
+            isHidden: tc.isHidden !== undefined ? Boolean(tc.isHidden) : false,
+            timeoutMs: tc.timeoutMs ? Number(tc.timeoutMs) : 2000,
+          }));
+        } else {
+          console.error('Coding question must have at least one testcase');
+          setApiError('Coding question must have at least one test case');
+          return;
+        }
+      } else if (validatedData.type === QType.ESSAY) {
+        if (validatedData.wordLimit) {
+          questionData.wordLimit = validatedData.wordLimit;
+        }
+      } else if (validatedData.type === QType.LISTENING) {
+        questionData.options = validatedData.options;
+        questionData.correctOptionIds = validatedData.correctOptionIds || [];
+        questionData.mediaAssetId = validatedData.mediaAssetId;
+        if (validatedData.maxListenCount) {
+          questionData.config = { maxListenCount: validatedData.maxListenCount };
+        }
+      } else if (validatedData.type === QType.SPEAKING) {
+        if (validatedData.maxDurationSec) {
+          questionData.maxDurationSec = validatedData.maxDurationSec;
+        }
+        if (validatedData.maxReattempts !== undefined) {
+          questionData.config = { maxReattempts: validatedData.maxReattempts };
+        }
+      }
+
+      const { api } = await import('@/lib/api');
+      await api.post(`/admin/exams/${examId}/questions`, {
+        questions: [questionData],
+      });
+
+      onSuccess();
+      onOpenChange(false);
+      reset();
+      setQuestionType(QType.MCQ);
+      setAudioFile(null);
+      setAudioAssetId(null);
+    } catch (err: unknown) {
+      const error = err as {
+        response?: {
+          data?: {
+            error?: { message?: string };
+            message?: string;
+          };
+        };
+      };
+      console.error(err);
+      setApiError(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.message ||
+          'Failed to create question',
+      );
+    }
+  };
+
+  return (
+    <Modal open={open} onOpenChange={onOpenChange} title="Add Question Manually">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div>
+          <label className="block text-sm font-semibold text-primary mb-2">
+            Question Type <span className="text-red-500">*</span>
+          </label>
+          <select
+            value={questionType}
+            onChange={(e) => handleTypeChange(e.target.value as QType)}
+            className="flex h-10 w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          >
+            <option value={QType.MCQ}>Multiple Choice (MCQ)</option>
+            <option value={QType.CODING}>Coding</option>
+            <option value={QType.ESSAY}>Essay</option>
+            <option value={QType.LISTENING}>Listening</option>
+            <option value={QType.SPEAKING}>Speaking</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-primary mb-2">
+            Points <span className="text-red-500">*</span>
+          </label>
+          <Input
+            type="number"
+            min="1"
+            {...register('points')}
+            placeholder="e.g. 10"
+            className="w-full"
+          />
+          {errors.points && <p className="mt-1.5 text-sm text-red-500">{errors.points.message}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-primary mb-2">
+            Question Prompt <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            rows={4}
+            {...register('prompt')}
+            className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+            placeholder="Enter your question here..."
+          />
+          {errors.prompt && <p className="mt-1.5 text-sm text-red-500">{errors.prompt?.message}</p>}
+        </div>
+
+        {questionType === QType.MCQ && (
+          <OptionListField
+            fields={optionFields}
+            register={register}
+            selectedOptionIds={watchedCorrectOptions}
+            errors={errors}
+            onToggle={toggleCorrectOption}
+            onRemove={removeOption}
+            onAppend={() => appendOption({ id: `opt${Date.now()}`, text: '' })}
+          />
+        )}
+
+        {questionType === QType.CODING && (
+          <CodingQuestionFields
+            register={register}
+            errors={errors}
+            starterCode={watchedStarterCode}
+            language={watchedLanguage}
+            selectedForbiddenKeywords={selectedForbiddenKeywords}
+            testcaseFields={testcaseFields}
+            onToggleForbiddenKeyword={toggleForbiddenKeyword}
+            onAppendTestcase={() =>
+              appendTestcase({
+                input: '',
+                expectedOutput: '',
+                isHidden: false,
+                timeoutMs: 2000,
+              })
+            }
+            onRemoveTestcase={removeTestcase}
+          />
+        )}
+
+        {questionType === QType.ESSAY && (
+          <div>
+            <label className="block text-sm font-semibold text-primary mb-2">
+              Word Limit (Optional)
+            </label>
+            <Input
+              type="number"
+              min="1"
+              {...register('wordLimit')}
+              placeholder="e.g. 500"
+              className="w-full"
+            />
+          </div>
+        )}
+
+        {questionType === QType.LISTENING && (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">
+                Audio File <span className="text-red-500">*</span>
+              </label>
+              {!audioAssetId ? (
+                <div className="border-2 border-dashed border-primary/30 rounded-lg p-6 text-center">
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleAudioUpload(file);
+                    }}
+                    className="hidden"
+                    id="audio-upload"
+                    disabled={uploadingAudio}
+                  />
+                  <label
+                    htmlFor="audio-upload"
+                    className={`cursor-pointer flex flex-col items-center gap-2 ${uploadingAudio ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    <Upload className="w-8 h-8 text-primary/60" />
+                    <span className="text-sm text-primary/80">
+                      {uploadingAudio ? 'Uploading...' : 'Click to upload audio file'}
+                    </span>
+                  </label>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-green-800 font-medium">
+                      {audioFile?.name || 'Audio uploaded'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAudioFile(null);
+                      setAudioAssetId(null);
+                      setValue('mediaAssetId', '');
+                    }}
+                    className="text-red-600 hover:text-red-700"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+              <input
+                type="hidden"
+                {...register('mediaAssetId' as any)}
+                value={audioAssetId || ''}
+              />
+              {questionType === QType.LISTENING &&
+                'mediaAssetId' in errors &&
+                errors.mediaAssetId && (
+                  <p className="mt-1.5 text-sm text-red-500">
+                    {(errors.mediaAssetId as { message?: string }).message}
+                  </p>
+                )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">
+                Max Listen Count (Optional)
+              </label>
+              <Input
+                type="number"
+                min="1"
+                {...register('maxListenCount')}
+                placeholder="e.g. 3 (leave empty for unlimited)"
+                className="w-full"
+              />
+              <p className="mt-1 text-xs text-primary/60">
+                Maximum number of times students can listen to the audio
+              </p>
+            </div>
+
+            <OptionListField
+              fields={optionFields}
+              register={register}
+              selectedOptionIds={watchedCorrectOptions}
+              errors={errors}
+              onToggle={toggleCorrectOption}
+              onRemove={removeOption}
+              onAppend={() => appendOption({ id: `opt${Date.now()}`, text: '' })}
+            />
+          </div>
+        )}
+
+        {questionType === QType.SPEAKING && (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">
+                Max Recording Duration (seconds) (Optional)
+              </label>
+              <Input
+                type="number"
+                min="1"
+                {...register('maxDurationSec')}
+                placeholder="e.g. 60"
+                className="w-full"
+              />
+              <p className="mt-1 text-xs text-primary/60">
+                Maximum duration for student audio recording
+              </p>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">
+                Max Reattempts (Optional)
+              </label>
+              <Input
+                type="number"
+                min="0"
+                {...register('maxReattempts')}
+                placeholder="e.g. 2 (leave empty for unlimited)"
+                className="w-full"
+              />
+              <p className="mt-1 text-xs text-primary/60">
+                Maximum number of times students can re-record their answer
+              </p>
+            </div>
+          </div>
+        )}
+
+        {apiError && (
+          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+            <div className="flex items-center gap-2">
+              <Info className="w-4 h-4" />
+              <p>{apiError}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-3 pt-4">
+          <button
+            type="button"
+            onClick={() => {
+              onOpenChange(false);
+              reset();
+              setQuestionType(QType.MCQ);
+            }}
+            className="px-4 py-2 text-sm font-medium text-primary border border-primary/20 rounded-md hover:bg-primary/5"
+          >
+            Cancel
+          </button>
+          <Button type="submit" disabled={isSubmitting} className="min-w-[100px]">
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4 mr-2" />
+                Add Question
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
