@@ -22,7 +22,7 @@ export interface PeerNode {
 export const useWebRTC = (roomId: string) => {
   const [peers, setPeers] = useState<PeerNode[]>([]);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
-  const socketRef = useRef<Socket>();
+  const socketRef = useRef<Socket | null>(null);
   const peersRef = useRef<{ peerId: string; peer: SimplePeer.Instance }[]>([]);
   const { user } = useAuth();
   const [socketConnected, setSocketConnected] = useState(false);

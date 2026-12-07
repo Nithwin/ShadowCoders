@@ -135,6 +135,7 @@ export default function ExamMonitorPage() {
     if (!accessToken || !examId) return;
 
     const socket = socketService.connect(accessToken);
+    if (!socket) return;
     
     const handleViolation = (data: KeyboardViolation) => {
       setKeyboardViolations(prev => {

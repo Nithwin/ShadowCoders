@@ -353,7 +353,7 @@ export default function StudentDashboard() {
                     ))}
                   </Pie>
                   <Tooltip 
-                    formatter={(value: number) => [value, 'Count']}
+                    formatter={(value) => [Number(value ?? 0), 'Count']}
                     labelFormatter={(label, payload) => {
                       const entry = payload?.[0]?.payload;
                       return entry?.fullName || label;

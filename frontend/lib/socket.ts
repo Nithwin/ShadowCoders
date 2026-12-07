@@ -63,18 +63,19 @@ class SocketService {
   private reconnectCallbacks: Array<() => void> = [];
   private disconnectCallbacks: Array<() => void> = [];
 
-  connect(token: string) {
+  connect(token: string): Socket | null {
     // Disabled during Go backend migration until Go WebSockets are implemented
     return null;
 
     // Disconnect existing socket if token changed
-    if (this.socket && this.accessToken !== token) {
-      this.socket.disconnect();
+    const existingSocket = this.socket;
+    if (existingSocket && this.accessToken !== token) {
+      existingSocket?.disconnect();
       this.socket = null;
     }
 
     this.accessToken = token;
-    this.socket = io(SOCKET_URL, {
+    const socket = io(SOCKET_URL, {
       auth: {
         token: token,
       },
@@ -86,8 +87,9 @@ class SocketService {
       timeout: 20000,
       forceNew: false,
     });
+    this.socket = socket;
 
-    this.socket.on('connect', () => {
+    socket.on('connect', () => {
       if (process.env.NODE_ENV === 'development') {
 
       }
@@ -96,7 +98,7 @@ class SocketService {
       this.reconnectCallbacks.forEach(cb => cb());
     });
 
-    this.socket.on('disconnect', (reason: string) => {
+    socket.on('disconnect', (reason: string) => {
       // Suppress "transport close" errors - these are normal during page navigation/reload
       const isTransportClose = reason === 'transport close';
       
@@ -113,28 +115,28 @@ class SocketService {
       }
     });
 
-    this.socket.on('reconnect', (attemptNumber: number) => {
+    socket.on('reconnect', (attemptNumber: number) => {
       if (process.env.NODE_ENV === 'development') {
 
       }
       this.reconnectAttempts = 0;
     });
 
-    this.socket.on('reconnect_attempt', (attemptNumber: number) => {
+    socket.on('reconnect_attempt', (attemptNumber: number) => {
       if (process.env.NODE_ENV === 'development') {
 
       }
       this.reconnectAttempts = attemptNumber;
     });
 
-    this.socket.on('reconnect_error', (error: Error) => {
+    socket.on('reconnect_error', (error: Error) => {
       // Only log in development to avoid console spam
       if (process.env.NODE_ENV === 'development') {
         console.warn('[Socket] Reconnection error:', error.message);
       }
     });
 
-    this.socket.on('reconnect_failed', () => {
+    socket.on('reconnect_failed', () => {
       // Only log in development
       if (process.env.NODE_ENV === 'development') {
         console.warn('[Socket] Reconnection failed after maximum attempts');
@@ -143,7 +145,7 @@ class SocketService {
       this.disconnectCallbacks.forEach(cb => cb());
     });
 
-    this.socket.on('error', (error: { message: string }) => {
+    socket.on('error', (error: { message: string }) => {
       // Suppress common connection errors that are handled by reconnection logic
       const suppressedMessages = [
         'xhr poll error',
@@ -160,7 +162,7 @@ class SocketService {
     });
 
     // Suppress connection errors during initial connection attempts
-    this.socket.on('connect_error', (error: Error) => {
+    socket.on('connect_error', (error: Error) => {
       // Suppress connection errors - they're handled by reconnection logic
       // Only log non-connection errors in development
       const isConnectionError = error.message.includes('websocket') ||

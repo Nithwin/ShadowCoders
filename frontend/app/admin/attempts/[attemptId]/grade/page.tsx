@@ -292,7 +292,7 @@ export default function AdminGradingPage() {
   // Markdown renderer for prompts
   const renderMarkdown = (text: string): string => {
     if (!text) return '';
-    let html = text
+    const html = text
       // Headers
       .replace(/^###\s+(.+)$/gm, '<h3 class="text-sm font-semibold text-gray-900 mt-4 mb-2">$1</h3>')
       .replace(/^##\s+(.+)$/gm, '<h2 class="text-base font-bold text-gray-900 mt-5 mb-3">$1</h2>')

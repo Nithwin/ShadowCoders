@@ -9,8 +9,8 @@ interface EyeTrackingMonitorProps {
   violationCount: number;
   showWarning: boolean;
   warningMessage: string;
-  videoRef: React.RefObject<HTMLVideoElement>;
-  canvasRef: React.RefObject<HTMLCanvasElement>;
+  videoRef: React.RefObject<HTMLVideoElement | null>;
+  canvasRef: React.RefObject<HTMLCanvasElement | null>;
 }
 
 export function EyeTrackingMonitor({

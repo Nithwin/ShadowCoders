@@ -322,7 +322,7 @@ export default function ExamAnalyticsPage() {
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }}
                     labelStyle={{ color: '#f3f4f6' }}
-                    formatter={(value: number) => [`${value.toFixed(1)}%`, 'Score']}
+                    formatter={(value) => [`${Number(value ?? 0).toFixed(1)}%`, 'Score']}
                   />
                   <Area 
                     type="monotone" 
@@ -357,10 +357,11 @@ export default function ExamAnalyticsPage() {
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }}
                     labelStyle={{ color: '#f3f4f6' }}
-                    formatter={(value: number, name: string) => {
-                      if (name === 'difficulty') return [value.toFixed(3), 'Difficulty (p-value)'];
-                      if (name === 'discrimination') return [value.toFixed(3), 'Discrimination Index'];
-                      return [value, name];
+                    formatter={(value, name) => {
+                      const v = Number(value ?? 0);
+                      if (name === 'difficulty') return [v.toFixed(3), 'Difficulty (p-value)'];
+                      if (name === 'discrimination') return [v.toFixed(3), 'Discrimination Index'];
+                      return [v, name];
                     }}
                   />
                   <Legend />
@@ -391,7 +392,7 @@ export default function ExamAnalyticsPage() {
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }}
                   labelStyle={{ color: '#f3f4f6' }}
-                  formatter={(value: number) => formatTime(value)}
+                  formatter={(value) => formatTime(Number(value ?? 0))}
                 />
                 <Legend />
                 <Bar dataKey="average" fill="#8b5cf6" name="Average" radius={[4, 4, 0, 0]} />

@@ -242,7 +242,7 @@ export default function EditQuestionModal({
       
       // Safely handle options and correctOptionIds
       const options = Array.isArray(question.options) ? question.options : [];
-      let correctOptionIds = Array.isArray(question.correctOptionIds) ? question.correctOptionIds : [];
+      const correctOptionIds = Array.isArray(question.correctOptionIds) ? question.correctOptionIds : [];
       
       // Debug log for MCQ data
       if (question.type === QType.MCQ) {

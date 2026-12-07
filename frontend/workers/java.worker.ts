@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-globals */
+ 
 // java.worker.ts
 
 // Define types

@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import { Plus, Search, Edit, Trash2, User as UserIcon, Filter, ArrowUpDown, RefreshCw, Github, BarChart3 } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, User as UserIcon, Filter, ArrowUpDown, RefreshCw, BarChart3 } from 'lucide-react';
+import { GithubIcon } from '@/components/icons/GithubIcon';
 import { useConfirmationDialog } from '@/context/ConfirmationContext';
 import { useToastNotification } from '@/context/ToastContext';
 
@@ -153,7 +154,7 @@ export default function UserManagementPage() {
           <p className="mt-1 text-2xl font-bold text-primary">{totalUsers}</p>
         </div>
         <div className="bg-secondary border border-primary/10 rounded-xl p-4 shadow-sm">
-          <p className="text-xs uppercase tracking-wide text-primary/50 flex items-center gap-1"><Github className="w-3 h-3" /> GitHub Linked</p>
+          <p className="text-xs uppercase tracking-wide text-primary/50 flex items-center gap-1"><GithubIcon className="w-3 h-3" /> GitHub Linked</p>
           <p className="mt-1 text-2xl font-bold text-primary">{linkedGithubUsers}</p>
         </div>
         <div className="bg-secondary border border-primary/10 rounded-xl p-4 shadow-sm">

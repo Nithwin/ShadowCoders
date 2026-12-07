@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Github } from 'lucide-react';
+import { GithubIcon } from '@/components/icons/GithubIcon';
 
 export default function LandingFooter() {
   return (
@@ -38,7 +38,7 @@ export default function LandingFooter() {
           title="Nithwin GitHub Profile"
           className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:text-blue-600 hover:border-blue-300 dark:hover:border-blue-500 transition-colors"
         >
-          <Github className="w-4 h-4" />
+          <GithubIcon className="w-4 h-4" />
         </a>
       </div>
     </footer>

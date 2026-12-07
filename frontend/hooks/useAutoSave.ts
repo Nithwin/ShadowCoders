@@ -31,7 +31,7 @@ export function useAutoSave({
   const AUTO_SAVE_DELAY = 2000; // 2 seconds debounce
 
   // Save a single answer to the server
-  const saveAnswerRef = useRef<(questionId: string, retryCount?: number) => Promise<boolean>>();
+  const saveAnswerRef = useRef<((questionId: string, retryCount?: number) => Promise<boolean>) | undefined>(undefined);
 
   const saveAnswer = useCallback(async (questionId: string, retryCount = 0): Promise<boolean> => {
     if (!attemptId || !enabled) return false;

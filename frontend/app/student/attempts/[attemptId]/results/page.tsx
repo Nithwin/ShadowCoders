@@ -200,7 +200,7 @@ export default function ExamResultsPage() {
 
   const renderMarkdown = (text: string): string => {
     if (!text) return '';
-    let html = text
+    const html = text
         .replace(/`([^`]+)`/g, '<code class="bg-gray-100 px-1 py-0.5 rounded font-mono text-sm text-pink-600">$1</code>')
         .replace(/\n/g, '<br/>');
     return html;

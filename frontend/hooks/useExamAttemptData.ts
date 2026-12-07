@@ -72,7 +72,7 @@ export function useExamAttemptData(attemptId: string | undefined) {
       cancelled = true;
       abortController.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [attemptId]);
 
   const formatAnswersForStorage = (

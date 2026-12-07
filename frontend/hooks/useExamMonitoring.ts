@@ -32,6 +32,10 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
     // Connect to socket
     const socket = socketService.connect(accessToken);
     socketRef.current = socket;
+    if (!socket) {
+      setIsConnected(false);
+      return;
+    }
 
     // Track connection status
     const updateConnectionStatus = () => {

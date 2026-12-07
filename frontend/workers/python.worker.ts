@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-globals */
+ 
 // python.worker.ts
 
 // Define types for worker messages since we can't import them inside the worker easily

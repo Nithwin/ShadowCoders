@@ -20,6 +20,7 @@ export const useExamSocket = (options: UseExamSocketOptions) => {
     // Connect to socket
     const socket = socketService.connect(accessToken);
     socketRef.current = socket;
+    if (!socket) return;
 
     // Join exam room
     socket.emit('join-exam', { examId, attemptId });
