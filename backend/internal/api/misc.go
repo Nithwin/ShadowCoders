@@ -11,10 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
-	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"backend/internal/models"
@@ -604,86 +601,4 @@ func (s *Server) leetcodeStats(w http.ResponseWriter, r *http.Request) {
 		rows = append(rows, map[string]any{"id": u.ID, "name": u.Name, "reg_no": u.RegNo, "leetcodeId": u.LeetcodeID, "leetcodeStats": rawJSON(u.LeetcodeStats)})
 	}
 	writeOK(w, rows)
-}
-
-// ---------------- System resources ----------------
-
-func (s *Server) systemResources(w http.ResponseWriter, r *http.Request) {
-	hostname, _ := os.Hostname()
-	memTotal, memAvailable := readMeminfo()
-	load := readLoadavg()
-	var fs syscall.Statfs_t
-	_ = syscall.Statfs("/", &fs)
-	diskTotal := fs.Blocks * uint64(fs.Bsize)
-	diskFree := fs.Bavail * uint64(fs.Bsize)
-	diskUsed := diskTotal - diskFree
-	fmt.Println(runtime.Version())
-	writeOK(w, map[string]any{
-		"cpu": map[string]any{
-			"manufacturer": runtime.GOARCH, "brand": runtime.GOOS, "cores": runtime.NumCPU(),
-			"physicalCores": runtime.NumCPU(), "processors": runtime.NumCPU(), "speed": "Unknown",
-			"usage": cpuUsage(load[0]), "load": load,
-		},
-		"memory": map[string]any{
-			"total": memTotal, "used": memTotal - memAvailable, "free": memAvailable, "active": memTotal - memAvailable,
-			"available": memAvailable, "usage": percent(memTotal-memAvailable, memTotal), "swapTotal": 0, "swapUsed": 0, "swapFree": 0,
-		},
-		"disk": []map[string]any{{
-			"total": diskTotal, "used": diskUsed, "free": diskFree, "usage": percent(diskUsed, diskTotal),
-			"filesystem": "/", "type": "local",
-		}},
-		"network": []map[string]any{}, "uptime": time.Since(processStart).Seconds(),
-		"platform": runtime.GOOS + "/" + runtime.GOARCH, "hostname": hostname, "timestamp": time.Now(),
-	})
-}
-
-var processStart = time.Now()
-
-func percent(used, total uint64) float64 {
-	if total == 0 {
-		return 0
-	}
-	return float64(used) / float64(total) * 100
-}
-
-func cpuUsage(load float64) float64 {
-	cores := float64(runtime.NumCPU())
-	if cores == 0 {
-		return 0
-	}
-	return math.Min(100, load/cores*100)
-}
-
-func readMeminfo() (total, available uint64) {
-	data, err := os.ReadFile("/proc/meminfo")
-	if err != nil {
-		return 0, 0
-	}
-	for _, line := range strings.Split(string(data), "\n") {
-		fields := strings.Fields(line)
-		if len(fields) < 2 {
-			continue
-		}
-		v, _ := strconv.ParseUint(fields[1], 10, 64)
-		switch fields[0] {
-		case "MemTotal:":
-			total = v * 1024
-		case "MemAvailable:":
-			available = v * 1024
-		}
-	}
-	return
-}
-
-func readLoadavg() []float64 {
-	data, err := os.ReadFile("/proc/loadavg")
-	if err != nil {
-		return []float64{0, 0, 0}
-	}
-	fields := strings.Fields(string(data))
-	out := make([]float64, 3)
-	for i := 0; i < 3 && i < len(fields); i++ {
-		out[i], _ = strconv.ParseFloat(fields[i], 64)
-	}
-	return out
 }

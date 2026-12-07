@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { QType } from '@/types';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Submission detail page showing the student's score, submission status and
@@ -79,7 +80,7 @@ export default function SubmissionDetailsPage() {
   };
 
   const getScoreColor = (percentage: number): string => {
-    if (percentage >= 80) return 'from-green-500 to-emerald-600';
+    if (percentage >= 80) return 'from-primary to-accent-brand';
     if (percentage >= 60) return 'from-yellow-400 to-orange-500';
     if (percentage >= 40) return 'from-orange-400 to-red-500';
     return 'from-red-500 to-red-700';
@@ -90,7 +91,7 @@ export default function SubmissionDetailsPage() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-          <p className="text-primary/70 font-medium">Loading submission details...</p>
+          <p className="text-foreground/70 font-medium">Loading submission details...</p>
         </div>
       </div>
     );
@@ -103,12 +104,12 @@ export default function SubmissionDetailsPage() {
   const isAutoSubmitted = attempt.submissionType === 'AUTO';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 pb-20">
+    <div className="min-h-screen bg-background pb-20">
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Navigation */}
         <Link
           href={`/admin/exams/${examId}/submissions`}
-          className="inline-flex items-center gap-2 text-primary/60 hover:text-primary mb-8 transition-colors group"
+          className="inline-flex items-center gap-2 text-foreground/60 hover:text-foreground mb-8 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           Back to Submissions
@@ -117,17 +118,17 @@ export default function SubmissionDetailsPage() {
         {/* Header & Student Profile */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
           <div className="flex items-center gap-4 w-full md:w-auto">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center border border-primary/20 shadow-inner">
-              <User className="w-8 h-8 text-primary" />
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center border border-border shadow-inner">
+              <User className="w-8 h-8 text-foreground" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-primary">{attempt.student?.name}</h1>
-              <div className="flex items-center gap-3 text-primary/60 mt-1">
+              <PageTitle>{attempt.student?.name}</PageTitle>
+              <div className="flex items-center gap-3 text-foreground/60 mt-1">
                 <span>{attempt.student?.email}</span>
                 {attempt.student?.reg_no && (
                   <>
                     <span className="w-1 h-1 rounded-full bg-primary/40" />
-                    <span className="font-mono text-sm px-2 py-0.5 bg-primary/5 rounded-md border border-primary/10">
+                    <span className="font-mono text-sm px-2 py-0.5 bg-primary/5 rounded-md border border-border">
                       {attempt.student.reg_no}
                     </span>
                   </>
@@ -149,15 +150,13 @@ export default function SubmissionDetailsPage() {
         {/* Summary Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           {/* Score Card */}
-          <div className="bg-secondary/50 backdrop-blur-xl rounded-2xl border border-primary/10 p-6 shadow-sm hover:shadow-md transition-all">
-            <h3 className="text-sm font-semibold text-primary/60 uppercase tracking-wider mb-4">
+          <div className="bg-secondary/50 backdrop-blur-xl rounded-2xl border border-border p-6 shadow-sm hover:shadow-md transition-all">
+            <h3 className="text-sm font-semibold text-foreground/60 uppercase tracking-wider mb-4">
               Performance
             </h3>
             <div className="flex items-end gap-3 mb-4">
-              <span className="text-5xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                {scorePercentage}%
-              </span>
-              <span className="text-lg text-primary/50 font-medium mb-1.5">
+              <span className="text-5xl font-bold text-foreground">{scorePercentage}%</span>
+              <span className="text-lg text-foreground/50 font-medium mb-1.5">
                 ({Number(attempt.score || 0).toFixed(2)} /{' '}
                 {Number(attempt.maxScore || 0).toFixed(2)})
               </span>
@@ -175,59 +174,53 @@ export default function SubmissionDetailsPage() {
             className={`rounded-2xl border p-6 shadow-sm hover:shadow-md transition-all ${
               isAutoSubmitted
                 ? 'bg-orange-500/5 border-orange-500/20'
-                : 'bg-green-500/5 border-green-500/20'
+                : 'bg-primary/5 border-primary/30/20'
             }`}
           >
-            <h3 className="text-sm font-semibold text-primary/60 uppercase tracking-wider mb-4">
+            <h3 className="text-sm font-semibold text-foreground/60 uppercase tracking-wider mb-4">
               Submission Status
             </h3>
 
             <div className="flex items-start gap-3">
               {isAutoSubmitted ? (
-                <div className="p-2 bg-orange-500/10 rounded-lg shrink-0">
-                  <AlertTriangle className="w-6 h-6 text-orange-600" />
-                </div>
+                <AlertTriangle className="w-6 h-6 text-muted-foreground" />
               ) : (
-                <div className="p-2 bg-green-500/10 rounded-lg shrink-0">
-                  <CheckCircle2 className="w-6 h-6 text-green-600" />
-                </div>
+                <CheckCircle2 className="w-6 h-6 text-muted-foreground" />
               )}
               <div>
                 <p
-                  className={`font-bold text-lg mb-1 ${isAutoSubmitted ? 'text-orange-700' : 'text-green-700'}`}
+                  className={`font-bold text-lg mb-1 ${isAutoSubmitted ? 'text-orange-700' : 'text-primary'}`}
                 >
                   {isAutoSubmitted ? 'Auto-Submitted' : 'Normal Submission'}
                 </p>
                 {attempt.submissionReason && (
-                  <p className="text-primary/70 leading-relaxed">{attempt.submissionReason}</p>
+                  <p className="text-foreground/70 leading-relaxed">{attempt.submissionReason}</p>
                 )}
               </div>
             </div>
           </div>
 
           {/* Time Card */}
-          <div className="bg-secondary/50 backdrop-blur-xl rounded-2xl border border-primary/10 p-6 shadow-sm hover:shadow-md transition-all">
-            <h3 className="text-sm font-semibold text-primary/60 uppercase tracking-wider mb-4">
+          <div className="bg-secondary/50 backdrop-blur-xl rounded-2xl border border-border p-6 shadow-sm hover:shadow-md transition-all">
+            <h3 className="text-sm font-semibold text-foreground/60 uppercase tracking-wider mb-4">
               Timeline
             </h3>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-500/10 rounded-lg">
-                  <Clock className="w-5 h-5 text-blue-600" />
-                </div>
+                <Clock className="w-5 h-5 text-muted-foreground" />
                 <div>
-                  <p className="text-xs text-primary/50 font-semibold uppercase">Started At</p>
-                  <p className="text-primary font-medium">{formatDate(attempt.startedAt)}</p>
+                  <p className="text-xs text-foreground/50 font-semibold uppercase">Started At</p>
+                  <p className="text-foreground font-medium">{formatDate(attempt.startedAt)}</p>
                 </div>
               </div>
               {attempt.submittedAt && (
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-purple-500/10 rounded-lg">
-                    <CheckCircle2 className="w-5 h-5 text-purple-600" />
-                  </div>
+                  <CheckCircle2 className="w-5 h-5 text-muted-foreground" />
                   <div>
-                    <p className="text-xs text-primary/50 font-semibold uppercase">Submitted At</p>
-                    <p className="text-primary font-medium">{formatDate(attempt.submittedAt)}</p>
+                    <p className="text-xs text-foreground/50 font-semibold uppercase">
+                      Submitted At
+                    </p>
+                    <p className="text-foreground font-medium">{formatDate(attempt.submittedAt)}</p>
                   </div>
                 </div>
               )}
@@ -237,7 +230,7 @@ export default function SubmissionDetailsPage() {
 
         {/* Responses Section */}
         <div className="space-y-6">
-          <h2 className="text-2xl font-bold text-primary px-1">Detailed Responses</h2>
+          <h2 className="text-2xl font-bold text-foreground px-1">Detailed Responses</h2>
 
           {attempt.responses && attempt.responses.length > 0 ? (
             attempt.responses
@@ -250,7 +243,7 @@ export default function SubmissionDetailsPage() {
                 return (
                   <div
                     key={response.id}
-                    className="bg-secondary/40 backdrop-blur-sm rounded-2xl border border-primary/10 overflow-hidden shadow-sm hover:shadow-md transition-all group"
+                    className="bg-secondary/40 backdrop-blur-sm rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-md transition-all group"
                   >
                     {/* Question Header */}
                     <div className="p-6 border-b border-primary/5 bg-gradient-to-r from-primary/5 to-transparent">
@@ -266,17 +259,17 @@ export default function SubmissionDetailsPage() {
                                   ? 'bg-purple-500/10 text-purple-700 border-purple-500/20'
                                   : question?.type === QType.MCQ
                                     ? 'bg-blue-500/10 text-blue-700 border-blue-500/20'
-                                    : 'bg-gray-500/10 text-gray-700 border-gray-500/20'
+                                    : 'bg-muted0/10 text-foreground border-gray-500/20'
                               }`}
                             >
                               {question?.type}
                             </span>
                             <div className="h-4 w-px bg-primary/20 mx-1" />
-                            <span className="text-sm font-semibold text-primary/70">
+                            <span className="text-sm font-semibold text-foreground/70">
                               {questionPoints} Pts
                             </span>
                           </div>
-                          <p className="text-lg text-primary font-medium leading-relaxed whitespace-pre-wrap">
+                          <p className="text-lg text-foreground font-medium leading-relaxed whitespace-pre-wrap">
                             {question?.prompt || 'Question prompt not available'}
                           </p>
                         </div>
@@ -286,7 +279,7 @@ export default function SubmissionDetailsPage() {
                           <div
                             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${
                               earnedPoints === questionPoints
-                                ? 'bg-green-500/10 border-green-500/20 text-green-700'
+                                ? 'bg-primary/10 border-primary/30/20 text-primary'
                                 : earnedPoints > 0
                                   ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-700'
                                   : 'bg-red-500/10 border-red-500/20 text-red-700'
@@ -299,7 +292,7 @@ export default function SubmissionDetailsPage() {
                             <span
                               className={`text-xs font-bold px-2 py-0.5 rounded uppercase ${
                                 response.verdict === 'PASS'
-                                  ? 'text-green-600 bg-green-50'
+                                  ? 'text-primary bg-primary/10'
                                   : response.verdict === 'PARTIAL'
                                     ? 'text-yellow-600 bg-yellow-50'
                                     : 'text-red-600 bg-red-50'
@@ -314,7 +307,7 @@ export default function SubmissionDetailsPage() {
 
                     {/* Student Answer Content */}
                     <div className="p-6">
-                      <h4 className="flex items-center gap-2 text-sm font-bold text-primary/60 uppercase tracking-wider mb-4">
+                      <h4 className="flex items-center gap-2 text-sm font-bold text-foreground/60 uppercase tracking-wider mb-4">
                         <FileText className="w-4 h-4" />
                         Student's Response
                       </h4>
@@ -323,12 +316,12 @@ export default function SubmissionDetailsPage() {
                       {question?.type === QType.CODING ? (
                         <div className="space-y-4">
                           {response.answer?.language && (
-                            <div className="text-xs font-semibold text-primary/50 bg-primary/5 inline-block px-2 py-1 rounded">
+                            <div className="text-xs font-semibold text-foreground/50 bg-primary/5 inline-block px-2 py-1 rounded">
                               Language: {response.answer.language}
                             </div>
                           )}
                           <div className="relative">
-                            <pre className="p-4 rounded-xl bg-[#1e1e1e] text-gray-200 font-mono text-sm overflow-x-auto border border-primary/20 shadow-inner">
+                            <pre className="p-4 rounded-xl bg-[#1e1e1e] text-gray-200 font-mono text-sm overflow-x-auto border border-border shadow-inner">
                               {response.answer?.code || '// No code submitted'}
                             </pre>
                           </div>
@@ -341,13 +334,13 @@ export default function SubmissionDetailsPage() {
                             );
                             const isCorrect = question.correctOptionIds?.includes(option.id);
 
-                            let style = 'border-primary/10 bg-secondary hover:border-primary/20';
+                            let style = 'border-primary/10 bg-secondary hover:border-ring';
                             if (isSelected && isCorrect)
-                              style = 'border-green-500/50 bg-green-500/10';
+                              style = 'border-primary/30/50 bg-primary/10';
                             else if (isSelected && !isCorrect)
                               style = 'border-red-500/50 bg-red-500/10';
                             else if (!isSelected && isCorrect)
-                              style = 'border-green-500/30 bg-green-500/5 border-dashed';
+                              style = 'border-primary/30/30 bg-primary/5 border-dashed';
 
                             return (
                               <div
@@ -359,7 +352,7 @@ export default function SubmissionDetailsPage() {
                                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                                       isSelected
                                         ? isCorrect
-                                          ? 'border-green-500 bg-green-500'
+                                          ? 'border-primary/30 bg-primary'
                                           : 'border-red-500 bg-red-500'
                                         : 'border-primary/30'
                                     }`}
@@ -371,7 +364,7 @@ export default function SubmissionDetailsPage() {
                                   </span>
                                 </div>
                                 {isCorrect && (
-                                  <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded">
+                                  <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded">
                                     CORRECT ANSWER
                                   </span>
                                 )}
@@ -380,7 +373,7 @@ export default function SubmissionDetailsPage() {
                           })}
                         </div>
                       ) : (
-                        <div className="p-4 rounded-xl bg-primary/5 border border-primary/10 text-primary">
+                        <div className="p-4 rounded-xl bg-primary/5 border border-border text-foreground">
                           {response.answer?.textAnswer ||
                             response.answer?.text ||
                             'No answer provided'}
@@ -392,7 +385,7 @@ export default function SubmissionDetailsPage() {
               })
           ) : (
             <div className="text-center py-12 bg-secondary/30 rounded-2xl border-2 border-dashed border-primary/10">
-              <p className="text-primary/50">No responses recorded for this attempt.</p>
+              <p className="text-foreground/50">No responses recorded for this attempt.</p>
             </div>
           )}
         </div>

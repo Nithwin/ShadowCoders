@@ -29,8 +29,6 @@ export default function NotificationDropdown() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'REDEEM':
-        return <Gift className="w-4 h-4 text-purple-600" />;
       case 'ALERT':
         return <AlertTriangle className="w-4 h-4 text-red-600" />;
       default:
@@ -41,8 +39,8 @@ export default function NotificationDropdown() {
   return (
     <DropdownMenu.Root open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenu.Trigger asChild>
-        <button className="relative p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-          <Bell className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+        <button className="relative p-2 rounded-lg hover:bg-muted dark:hover:bg-gray-800 transition-colors">
+          <Bell className="w-5 h-5 text-muted-foreground dark:text-foreground" />
           {unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-0.5 bg-red-600 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shadow-lg">
               {unreadCount > 9 ? '9+' : unreadCount}
@@ -53,11 +51,11 @@ export default function NotificationDropdown() {
 
       <DropdownMenu.Portal>
         <DropdownMenu.Content
-          className="w-80 bg-white dark:bg-gray-900 rounded-lg shadow-xl border border-gray-200 dark:border-gray-800 z-50 max-h-[80vh] overflow-hidden flex flex-col"
+          className="w-80 bg-secondary rounded-lg shadow-xl border border-border z-50 max-h-[80vh] overflow-hidden flex flex-col"
           sideOffset={5}
           align="end"
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border dark:border-border">
             <span className="font-semibold text-sm">Notifications</span>
             {unreadCount > 0 && (
               <button
@@ -72,28 +70,21 @@ export default function NotificationDropdown() {
 
           <div className="overflow-y-auto flex-1">
             {notifications.length === 0 ? (
-              <div className="px-4 py-8 text-center text-gray-500 text-sm">
+              <div className="px-4 py-8 text-center text-muted-foreground text-sm">
                 No notifications yet
               </div>
             ) : (
-              <div className="divide-y divide-gray-100 dark:divide-gray-800">
+              <div className="divide-y divide-border dark:divide-gray-800">
                 {notifications.map((notification) => (
                   <button
                     key={notification.id}
                     onClick={() => handleNotificationClick(notification)}
                     className={cn(
-                      'w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors flex gap-3',
+                      'w-full px-4 py-3 text-left hover:bg-muted dark:hover:bg-gray-800/50 transition-colors flex gap-3',
                       !notification.isRead && 'bg-blue-50/50 dark:bg-blue-900/10',
                     )}
                   >
-                    <div
-                      className={cn(
-                        'p-2 rounded-full h-fit flex-shrink-0',
-                        notification.type === 'REDEEM'
-                          ? 'bg-purple-100 dark:bg-purple-900/30'
-                          : 'bg-gray-100 dark:bg-gray-800',
-                      )}
-                    >
+                    <div className={cn('p-2 rounded-full h-fit flex-shrink-0', 'bg-muted')}>
                       {getIcon(notification.type)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -101,16 +92,16 @@ export default function NotificationDropdown() {
                         className={cn(
                           'text-sm font-medium truncate mb-0.5',
                           !notification.isRead
-                            ? 'text-gray-900 dark:text-white'
-                            : 'text-gray-600 dark:text-gray-400',
+                            ? 'text-foreground dark:text-white'
+                            : 'text-muted-foreground dark:text-muted-foreground',
                         )}
                       >
                         {notification.title}
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">
+                      <p className="text-xs text-muted-foreground line-clamp-2">
                         {notification.message}
                       </p>
-                      <span className="text-[10px] text-gray-400 mt-1 block">
+                      <span className="text-[10px] text-muted-foreground mt-1 block">
                         {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                       </span>
                     </div>

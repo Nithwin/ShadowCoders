@@ -61,12 +61,12 @@ export function ExamSettings({
     <div className="space-y-6">
       {/* Section Header */}
       <div className="flex items-center gap-3 pb-4 border-b border-primary/10">
-        <div className="p-2 bg-primary/10 rounded-lg">
-          <Settings className="w-5 h-5 text-primary" />
-        </div>
+        <Settings className="w-5 h-5 text-foreground" />
         <div>
-          <h3 className="text-lg font-semibold text-primary">Exam Settings</h3>
-          <p className="text-sm text-primary/60">Configure randomization, languages, and marking</p>
+          <h3 className="text-lg font-semibold text-foreground">Exam Settings</h3>
+          <p className="text-sm text-foreground/60">
+            Configure randomization, languages, and marking
+          </p>
         </div>
       </div>
 
@@ -83,21 +83,21 @@ export function ExamSettings({
                   id="randomizeQuestions"
                   type="checkbox"
                   {...register('randomizeQuestions')}
-                  className="mt-1 h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50"
+                  className="mt-1 h-4 w-4 rounded border-primary/20 text-foreground focus:ring-primary/50"
                 />
                 <div className="flex flex-col">
                   <label
                     htmlFor="randomizeQuestions"
-                    className="text-sm font-semibold text-primary/90 cursor-pointer"
+                    className="text-sm font-semibold text-foreground/90 cursor-pointer"
                   >
                     Randomize Question Order Per Student
                   </label>
-                  <span className="text-xs text-primary/70 mt-1">
+                  <span className="text-xs text-foreground/70 mt-1">
                     Each student gets a different question order. Correct answers and scoring stay
                     mapped to question IDs, so grading remains accurate.
                   </span>
                   {randomizeEnabled && (
-                    <div className="mt-2 inline-flex items-center gap-2 text-[11px] text-green-700 bg-green-50 border border-green-200 rounded-full px-2.5 py-1 w-fit">
+                    <div className="mt-2 inline-flex items-center gap-2 text-[11px] text-primary bg-primary/10 border border-primary/20 rounded-full px-2.5 py-1 w-fit">
                       Enabled: section-aware shuffle with per-attempt stable order
                     </div>
                   )}
@@ -110,16 +110,16 @@ export function ExamSettings({
               id="releaseResults"
               type="checkbox"
               {...register('releaseResults')}
-              className="mt-1 h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50"
+              className="mt-1 h-4 w-4 rounded border-primary/20 text-foreground focus:ring-primary/50"
             />
             <div className="flex flex-col">
               <label
                 htmlFor="releaseResults"
-                className="text-sm font-medium text-primary/80 cursor-pointer"
+                className="text-sm font-medium text-foreground/80 cursor-pointer"
               >
                 Release Results Immediately
               </label>
-              <span className="text-xs text-primary/60">
+              <span className="text-xs text-foreground/60">
                 If disabled, results are locked and hidden from students until you enable this.
               </span>
             </div>
@@ -128,7 +128,7 @@ export function ExamSettings({
             <div>
               <label
                 htmlFor="negativeMarkPerWrong"
-                className="block text-sm font-semibold text-primary mb-2"
+                className="block text-sm font-semibold text-foreground mb-2"
               >
                 Negative Marking (per wrong answer)
               </label>
@@ -153,10 +153,10 @@ export function ExamSettings({
 
       {/* Allowed Programming Languages */}
       <div className="pt-4 border-t border-primary/10">
-        <label className="block text-sm font-semibold text-primary mb-3">
+        <label className="block text-sm font-semibold text-foreground mb-3">
           Allowed Programming Languages (for coding questions)
         </label>
-        <p className="text-xs text-primary/60 mb-3">
+        <p className="text-xs text-foreground/60 mb-3">
           Select which programming languages students can use when solving coding questions. Leave
           empty to allow all languages.
         </p>
@@ -168,11 +168,11 @@ export function ExamSettings({
                 type="checkbox"
                 checked={selectedLanguages.includes(lang.value)}
                 onChange={() => toggleLanguage(lang.value)}
-                className="h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50"
+                className="h-4 w-4 rounded border-primary/20 text-foreground focus:ring-primary/50"
               />
               <label
                 htmlFor={`lang-${lang.value}`}
-                className="text-sm font-medium text-primary/80 cursor-pointer"
+                className="text-sm font-medium text-foreground/80 cursor-pointer"
               >
                 {lang.label}
               </label>
@@ -184,8 +184,8 @@ export function ExamSettings({
 
       <div className="pt-2">
         <div className="p-3 rounded-lg border border-primary/15 bg-primary/5">
-          <p className="text-xs font-semibold text-primary/80">Section-Wise Exam Builder</p>
-          <p className="text-xs text-primary/70 mt-1">
+          <p className="text-xs font-semibold text-foreground/80">Section-Wise Exam Builder</p>
+          <p className="text-xs text-foreground/70 mt-1">
             After saving, use the <b>Sections</b> tab to create custom sections like Grammar MCQ,
             Technical MCQ, Easy Coding, and Advanced Coding, then assign questions section-wise.
           </p>

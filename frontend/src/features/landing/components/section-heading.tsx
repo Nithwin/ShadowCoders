@@ -35,10 +35,12 @@ export default function SectionHeading({
   return (
     <div className={wrapperClassName}>
       <span className={badgeClassName}>{badge}</span>
-      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-slate-100">
+      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground dark:text-foreground">
         {title}
       </h2>
-      <p className="text-gray-500 dark:text-slate-300 mt-3 max-w-lg mx-auto">{description}</p>
+      <p className="text-muted-foreground dark:text-foreground mt-3 max-w-lg mx-auto">
+        {description}
+      </p>
     </div>
   );
 }

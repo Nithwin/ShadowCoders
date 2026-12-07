@@ -176,11 +176,11 @@ export default function ManualAiGenerationModal({
         {/* Step 1: Configuration */}
         <div className="space-y-4 border-b border-primary/10 pb-6">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-primary">1. Configure Requirements</h3>
+            <h3 className="font-semibold text-foreground">1. Configure Requirements</h3>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Topic <span className="text-red-500">*</span>
             </label>
             <Input {...register('topic')} placeholder="e.g. Java Loops, SQL Joins" />
@@ -189,29 +189,31 @@ export default function ManualAiGenerationModal({
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs font-medium text-primary/70 mb-1">MCQs</label>
+              <label className="block text-xs font-medium text-foreground/70 mb-1">MCQs</label>
               <Input type="number" min={0} {...register('mcqCount')} placeholder="0" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-primary/70 mb-1">Coding</label>
+              <label className="block text-xs font-medium text-foreground/70 mb-1">Coding</label>
               <Input type="number" min={0} {...register('codingCount')} placeholder="0" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-primary/70 mb-1">SQL</label>
+              <label className="block text-xs font-medium text-foreground/70 mb-1">SQL</label>
               <Input type="number" min={0} {...register('sqlCount')} placeholder="0" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-primary/70 mb-1">Essay</label>
+              <label className="block text-xs font-medium text-foreground/70 mb-1">Essay</label>
               <Input type="number" min={0} {...register('essayCount')} placeholder="0" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-primary/70 mb-1">Difficulty</label>
+              <label className="block text-xs font-medium text-foreground/70 mb-1">
+                Difficulty
+              </label>
               <select
                 {...register('difficulty')}
-                className="flex h-10 w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="flex h-10 w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
                 <option value="ANY">Any</option>
                 <option value="EASY">Easy</option>
@@ -220,7 +222,7 @@ export default function ManualAiGenerationModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-primary/70 mb-1">
+              <label className="block text-xs font-medium text-foreground/70 mb-1">
                 Points (Optional)
               </label>
               <Input type="number" min={1} {...register('points')} placeholder="Auto" />
@@ -240,14 +242,14 @@ export default function ManualAiGenerationModal({
         {/* Step 2: Copy Prompt */}
         {generatedPrompt && (
           <div className="space-y-2 border-b border-primary/10 pb-6 animate-in fade-in slide-in-from-top-2">
-            <h3 className="font-semibold text-primary flex items-center justify-between">
+            <h3 className="font-semibold text-foreground flex items-center justify-between">
               <span>2. Copy Prompt to AI</span>
               <Button size="sm" variant="outline" onClick={handleCopyPrompt} className="h-8">
                 {copied ? <Check className="w-3 h-3 mr-1" /> : <Copy className="w-3 h-3 mr-1" />}
                 {copied ? 'Copied' : 'Copy'}
               </Button>
             </h3>
-            <p className="text-xs text-primary/60">
+            <p className="text-xs text-foreground/60">
               Paste this into Gemini (browser), ChatGPT, or Claude. It contains the schema
               instructions.
             </p>
@@ -255,7 +257,7 @@ export default function ManualAiGenerationModal({
               <textarea
                 readOnly
                 value={generatedPrompt}
-                className="w-full h-24 p-2 text-xs font-mono bg-black/5 rounded border border-primary/20 resize-none focus:outline-none"
+                className="w-full h-24 p-2 text-xs font-mono bg-black/5 rounded border border-border resize-none focus:outline-none"
               />
             </div>
           </div>
@@ -264,12 +266,12 @@ export default function ManualAiGenerationModal({
         {/* Step 3: Paste & Parse */}
         {generatedPrompt && (
           <div className="space-y-4 animate-in fade-in slide-in-from-top-4">
-            <h3 className="font-semibold text-primary">3. Paste AI Response & Save</h3>
+            <h3 className="font-semibold text-foreground">3. Paste AI Response & Save</h3>
             <textarea
               value={pastedJson}
               onChange={(e) => setPastedJson(e.target.value)}
               placeholder="Paste the JSON response from the AI here..."
-              className="w-full h-32 p-3 text-sm bg-white/5 rounded border border-primary/20 focus:ring-accent/50 focus:border-accent font-mono"
+              className="w-full h-32 p-3 text-sm bg-secondary/5 rounded border border-border focus:ring-accent/50 focus:border-accent font-mono"
             />
 
             {apiError && (
@@ -285,7 +287,7 @@ export default function ManualAiGenerationModal({
               <Button
                 onClick={handleParseAndSave}
                 disabled={!pastedJson.trim() || isProcessing}
-                className="bg-green-600 hover:bg-green-700 text-white"
+                className="bg-primary hover:bg-primary/90 text-white"
               >
                 {isProcessing ? (
                   'Processing...'

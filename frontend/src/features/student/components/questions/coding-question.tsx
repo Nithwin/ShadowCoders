@@ -603,7 +603,7 @@ export default function CodingQuestion({
   const isSql = Boolean(sqlDdl);
 
   return (
-    <div className="flex h-full overflow-hidden bg-gray-50">
+    <div className="flex h-full overflow-hidden bg-muted">
       {!isEditorFullscreen && (
         <CodingQuestionPanel
           prompt={prompt}

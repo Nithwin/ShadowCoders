@@ -50,18 +50,16 @@ export default function MCQQuestion({
   };
 
   return (
-    <div className="flex h-full overflow-hidden bg-gray-50">
+    <div className="flex h-full overflow-hidden bg-muted">
       <div
-        className="border-r border-gray-300 flex flex-col overflow-hidden bg-white shadow-lg transition-all"
+        className="border-r border-border flex flex-col overflow-hidden bg-secondary shadow-lg transition-all"
         style={{ width: `${100 - questionWidth}%` }}
       >
-        <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+        <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-gray-50 to-secondary flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <HelpCircle className="w-5 h-5 text-blue-600" />
-              </div>
-              <h2 className="text-xl font-bold text-gray-900">Multiple Choice Question</h2>
+              <HelpCircle className="w-5 h-5 text-info" />
+              <h2 className="text-xl font-bold text-foreground">Multiple Choice Question</h2>
             </div>
             <div className="flex items-center gap-3">
               {reportButton}
@@ -72,7 +70,7 @@ export default function MCQQuestion({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-white">
+        <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-secondary">
           <QuestionPrompt prompt={prompt} />
         </div>
       </div>
@@ -80,7 +78,7 @@ export default function MCQQuestion({
       <PanelResizeHandle value={questionWidth} onChange={setQuestionWidth} />
 
       <div
-        className="flex flex-col overflow-hidden bg-white shadow-lg transition-all"
+        className="flex flex-col overflow-hidden bg-secondary shadow-lg transition-all"
         style={{ width: `${questionWidth}%` }}
       >
         <QuestionOptions

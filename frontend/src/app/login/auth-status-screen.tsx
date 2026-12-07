@@ -8,10 +8,10 @@
  */
 export default function AuthStatusScreen({ message }: { message: string }) {
   return (
-    <main className="flex-center min-h-screen bg-gray-100 dark:bg-zinc-900">
+    <main className="flex-center min-h-screen bg-muted dark:bg-zinc-900">
       <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-        <p className="mt-4 text-gray-600 dark:text-gray-400">{message}</p>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-border mx-auto"></div>
+        <p className="mt-4 text-muted-foreground dark:text-muted-foreground">{message}</p>
       </div>
     </main>
   );

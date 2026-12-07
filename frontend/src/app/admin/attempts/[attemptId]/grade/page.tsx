@@ -170,7 +170,7 @@ function AudioPlayer({ audioUrl, responseId }: { audioUrl: string; responseId: s
   };
 
   return (
-    <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-blue-100 shadow-sm w-full max-w-md">
+    <div className="flex items-center gap-3 p-3 bg-secondary rounded-xl border border-blue-100 shadow-sm w-full max-w-md">
       <button
         onClick={togglePlay}
         disabled={isLoading || !!error}
@@ -185,13 +185,13 @@ function AudioPlayer({ audioUrl, responseId }: { audioUrl: string; responseId: s
         )}
       </button>
       <div className="flex-1 space-y-1">
-        <div className="flex justify-between items-center text-xs text-slate-500 font-medium">
+        <div className="flex justify-between items-center text-xs text-muted-foreground font-medium">
           <span>Student Audio</span>
           <span>
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
         </div>
-        <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+        <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
           <div
             className="h-full bg-blue-500 transition-all duration-100"
             style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
@@ -406,7 +406,7 @@ export default function AdminGradingPage() {
 
   if (isLoading)
     return (
-      <div className="h-screen flex items-center justify-center bg-slate-50">
+      <div className="h-screen flex items-center justify-center bg-muted">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
       </div>
     );
@@ -430,24 +430,24 @@ export default function AdminGradingPage() {
     const html = text
       .replace(
         /^###\s+(.+)$/gm,
-        '<h3 class="text-sm font-semibold text-gray-900 mt-4 mb-2">$1</h3>',
+        '<h3 class="text-sm font-semibold text-foreground mt-4 mb-2">$1</h3>',
       )
-      .replace(/^##\s+(.+)$/gm, '<h2 class="text-base font-bold text-gray-900 mt-5 mb-3">$1</h2>')
-      .replace(/^#\s+(.+)$/gm, '<h1 class="text-lg font-bold text-gray-900 mt-6 mb-4">$1</h1>')
+      .replace(/^##\s+(.+)$/gm, '<h2 class="text-base font-bold text-foreground mt-5 mb-3">$1</h2>')
+      .replace(/^#\s+(.+)$/gm, '<h1 class="text-lg font-bold text-foreground mt-6 mb-4">$1</h1>')
       .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold">$1</strong>')
       .replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em class="italic">$1</em>')
       .replace(
         /`([^`]+)`/g,
-        '<code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-sm text-pink-600">$1</code>',
+        '<code class="bg-muted px-1 py-0.5 rounded font-mono text-sm text-pink-600">$1</code>',
       )
       .replace(/\n/g, '<br/>');
     return html;
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 font-sans">
+    <div className="min-h-screen bg-muted pb-20 font-sans">
       {/* 1. Header with Gradient Border - Not Sticky */}
-      <div className="bg-white z-40 border-b border-slate-200">
+      <div className="bg-secondary z-40 border-b border-border">
         {/* Colorful Top Strip */}
         <div className="h-1.5 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
 
@@ -455,22 +455,22 @@ export default function AdminGradingPage() {
           <div className="flex items-center gap-4">
             <Link
               href={`/admin/exams/${attempt.exam.id}/submissions`}
-              className="p-2 -ml-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-700 transition"
+              className="p-2 -ml-2 hover:bg-muted rounded-full text-muted-foreground hover:text-foreground transition"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-slate-800 tracking-tight">
+              <h1 className="text-xl font-bold text-foreground tracking-tight">
                 {attempt.exam.title}
               </h1>
-              <div className="flex items-center gap-3 text-sm text-slate-500">
+              <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-blue-500" />{' '}
                   <span className="font-medium">{attempt.student.name}</span>
                 </div>
-                <span className="text-slate-200">|</span>
+                <span className="text-foreground">|</span>
                 <div className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />{' '}
+                  <Clock className="w-3.5 h-3.5 text-muted-foreground" />{' '}
                   <span>{formatDate(attempt.startedAt)}</span>
                 </div>
               </div>
@@ -479,7 +479,7 @@ export default function AdminGradingPage() {
 
           <div className="flex items-center gap-6">
             <div className="text-right">
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+              <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5">
                 Total Score
               </div>
               <div className="flex items-baseline justify-end gap-1">
@@ -488,7 +488,9 @@ export default function AdminGradingPage() {
                     ? attempt.score.toFixed(1)
                     : parseFloat((attempt.score as any) || '0').toFixed(1)}
                 </span>
-                <span className="text-sm font-bold text-slate-300">/ {attempt.maxScore}</span>
+                <span className="text-sm font-bold text-muted-foreground">
+                  / {attempt.maxScore}
+                </span>
               </div>
             </div>
             {unsavedCount > 0 && (
@@ -511,12 +513,12 @@ export default function AdminGradingPage() {
 
       <div className="max-w-4xl mx-auto px-6 py-10 space-y-8">
         {manualQs.length === 0 && (
-          <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-8 text-center">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Trophy className="w-8 h-8 text-emerald-600" />
+          <div className="bg-primary/10 border border-primary/20 rounded-2xl p-8 text-center">
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trophy className="w-8 h-8 text-primary" />
             </div>
-            <h3 className="text-xl font-bold text-emerald-900 mb-2">Grading Complete!</h3>
-            <p className="text-emerald-700">All questions were auto-graded successfully.</p>
+            <h3 className="text-xl font-bold text-primary mb-2">Grading Complete!</h3>
+            <p className="text-primary">All questions were auto-graded successfully.</p>
           </div>
         )}
 
@@ -529,10 +531,10 @@ export default function AdminGradingPage() {
           return (
             <div
               key={r.id}
-              className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden relative group"
+              className="bg-secondary rounded-3xl shadow-xl shadow-black/5 border border-border overflow-hidden relative group"
             >
               {/* Card Header with Question Type & ID */}
-              <div className="px-8 py-6 bg-slate-50/50 border-b border-slate-100 flex items-start justify-between gap-6">
+              <div className="px-8 py-6 bg-muted/50 border-b border-border flex items-start justify-between gap-6">
                 <div className="space-y-3 flex-1">
                   <div className="flex items-center gap-3">
                     <span
@@ -544,24 +546,26 @@ export default function AdminGradingPage() {
                     >
                       {q.type}
                     </span>
-                    <span className="text-sm font-semibold text-slate-400">
+                    <span className="text-sm font-semibold text-muted-foreground">
                       Q{q.order || idx + 1}
                     </span>
                     {saved && (
-                      <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
+                      <span className="flex items-center gap-1 text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
                         <CheckCircle2 className="w-3 h-3" /> Saved
                       </span>
                     )}
                   </div>
-                  <div className="text-lg font-medium text-slate-800 leading-relaxed font-serif">
+                  <div className="text-lg font-medium text-foreground leading-relaxed font-serif">
                     <div dangerouslySetInnerHTML={{ __html: renderMarkdown(q.prompt || '') }} />
                   </div>
                 </div>
 
                 <div className="flex flex-col items-end gap-2 shrink-0">
-                  <div className="px-4 py-2 bg-white rounded-xl border border-slate-200 shadow-sm text-center min-w-[80px]">
-                    <div className="text-[10px] font-bold text-slate-400 uppercase">Points</div>
-                    <div className="text-lg font-bold text-slate-700">{maxPoints}</div>
+                  <div className="px-4 py-2 bg-secondary rounded-xl border border-border shadow-sm text-center min-w-[80px]">
+                    <div className="text-[10px] font-bold text-muted-foreground uppercase">
+                      Points
+                    </div>
+                    <div className="text-lg font-bold text-foreground">{maxPoints}</div>
                   </div>
                   {q.type === QType.ESSAY && (
                     <button
@@ -583,19 +587,19 @@ export default function AdminGradingPage() {
               {/* Layout Grid */}
               <div className="flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
                 {/* Left: Student Answer */}
-                <div className="p-4 md:p-8 flex-1 bg-white min-w-0">
+                <div className="p-4 md:p-8 flex-1 bg-secondary min-w-0">
                   <div className="flex items-center gap-2 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
                       <FileText className="w-4 h-4" />
                     </div>
-                    <h4 className="text-sm font-bold text-slate-700">Student Response</h4>
+                    <h4 className="text-sm font-bold text-foreground">Student Response</h4>
                   </div>
 
-                  <div className="text-slate-600 text-base leading-relaxed p-4 bg-slate-50/50 rounded-xl border border-slate-100 min-h-[200px] break-words overflow-x-auto">
+                  <div className="text-foreground text-base leading-relaxed p-4 bg-muted/50 rounded-xl border border-border min-h-[200px] break-words overflow-x-auto">
                     {q.type === QType.ESSAY ? (
                       <p className="whitespace-pre-wrap break-words">
                         {r.answer?.textAnswer || r.answer?.text || (
-                          <em className="text-slate-400">No answer.</em>
+                          <em className="text-muted-foreground">No answer.</em>
                         )}
                       </p>
                     ) : q.type === QType.SPEAKING ? (
@@ -603,7 +607,7 @@ export default function AdminGradingPage() {
                         {r.audioAsset ? (
                           <AudioPlayer audioUrl={r.audioAsset.url} responseId={r.id} />
                         ) : (
-                          <div className="text-slate-400 text-sm">No audio.</div>
+                          <div className="text-muted-foreground text-sm">No audio.</div>
                         )}
                       </div>
                     ) : null}
@@ -611,7 +615,7 @@ export default function AdminGradingPage() {
 
                   {q.wordLimit && (
                     <div className="mt-3 flex justify-end">
-                      <span className="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-1 rounded">
+                      <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
                         Approx. {(r.answer?.textAnswer || '').split(/\s+/).filter(Boolean).length}{' '}
                         words
                       </span>
@@ -620,19 +624,19 @@ export default function AdminGradingPage() {
                 </div>
 
                 {/* Right: Evaluator */}
-                <div className="p-4 md:p-8 bg-slate-50/30 lg:w-[400px] xl:w-[450px] shrink-0">
+                <div className="p-4 md:p-8 bg-muted/30 lg:w-[400px] xl:w-[450px] shrink-0">
                   <div className="flex items-center gap-2 mb-6">
                     <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
                       <GraduationCap className="w-4 h-4" />
                     </div>
-                    <h4 className="text-sm font-bold text-slate-700">Evaluation</h4>
+                    <h4 className="text-sm font-bold text-foreground">Evaluation</h4>
                   </div>
 
                   <div className="space-y-6">
                     {/* Score Input */}
                     <div>
                       <div className="flex justify-between items-center mb-2">
-                        <label className="text-xs font-bold text-slate-400 uppercase">
+                        <label className="text-xs font-bold text-muted-foreground uppercase">
                           Score Awarded
                         </label>
                         <span className="text-xs font-bold text-indigo-600">
@@ -649,9 +653,9 @@ export default function AdminGradingPage() {
                           onChange={(e) =>
                             handleGradeChange(r.id, 'score', parseFloat(e.target.value) || 0)
                           }
-                          className="w-full h-16 text-3xl font-black text-center text-slate-800 bg-white border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all outline-none"
+                          className="w-full h-16 text-3xl font-black text-center text-foreground bg-secondary border-2 border-border rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all outline-none"
                         />
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">
                           / {maxPoints}
                         </div>
                       </div>
@@ -664,20 +668,20 @@ export default function AdminGradingPage() {
                         onChange={(e) =>
                           handleGradeChange(r.id, 'score', parseFloat(e.target.value))
                         }
-                        className="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                        className="w-full mt-4 h-2 bg-border rounded-lg appearance-none cursor-pointer accent-primary"
                       />
                     </div>
 
                     {/* Feedback */}
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase mb-2">
+                      <label className="block text-xs font-bold text-muted-foreground uppercase mb-2">
                         Feedback & Comments
                       </label>
                       <textarea
                         value={g.feedback || ''}
                         onChange={(e) => handleGradeChange(r.id, 'feedback', e.target.value)}
                         placeholder="Add helpful feedback..."
-                        className="w-full h-32 p-4 text-sm bg-white border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 resize-none outline-none transition-all placeholder:text-slate-300"
+                        className="w-full h-32 p-4 text-sm bg-secondary border border-border rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 resize-none outline-none transition-all placeholder:text-muted-foreground"
                       />
                     </div>
 
@@ -686,8 +690,8 @@ export default function AdminGradingPage() {
                       disabled={isSaving || saved}
                       className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center transition-all ${
                         saved
-                          ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-                          : 'bg-slate-900 text-white hover:bg-slate-800 hover:shadow-lg hover:-translate-y-0.5'
+                          ? 'bg-primary/10 text-primary border border-primary/20'
+                          : 'bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5'
                       }`}
                     >
                       {saved ? (

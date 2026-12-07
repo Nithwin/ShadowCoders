@@ -46,22 +46,22 @@ export default function CodingQuestionFields({
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-semibold text-primary mb-2">
+        <label className="block text-sm font-semibold text-foreground mb-2">
           Starter Code (Optional)
         </label>
         <textarea
           rows={6}
           {...register('starterCode')}
-          className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+          className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
           placeholder="function solution() {&#10;  // Your code here&#10;}"
         />
-        <p className="mt-1 text-xs text-primary/60">
+        <p className="mt-1 text-xs text-foreground/60">
           Starter code size: {new TextEncoder().encode(starterCode).length} bytes
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-primary mb-2">
+        <label className="block text-sm font-semibold text-foreground mb-2">
           Forbidden Keywords (Optional)
         </label>
         <div className="mb-2 flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ export default function CodingQuestionFields({
                 className={`px-2.5 py-1 rounded-md text-xs border transition-colors ${
                   isSelected
                     ? 'bg-primary text-white border-primary'
-                    : 'bg-primary/5 text-primary/80 border-primary/20 hover:bg-primary/10'
+                    : 'bg-primary/5 text-foreground/80 border-primary/20 hover:bg-primary/10'
                 }`}
               >
                 {keyword}
@@ -88,23 +88,23 @@ export default function CodingQuestionFields({
           placeholder="e.g. sort, reverse, split (comma separated)"
           className="w-full"
         />
-        <p className="mt-1 text-xs text-primary/60">
+        <p className="mt-1 text-xs text-foreground/60">
           Students will be blocked from running or submitting code containing these words.
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-primary mb-2">
+        <label className="block text-sm font-semibold text-foreground mb-2">
           Language (Optional - for SQL questions)
         </label>
         <select
           {...register('language')}
-          className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
           <option value="">General Coding (All Languages)</option>
           <option value="sql">SQL (SQLite)</option>
         </select>
-        <p className="text-xs text-primary/60 mt-1">
+        <p className="text-xs text-foreground/60 mt-1">
           Select &quot;SQL&quot; if this is a SQL question. Leave as &quot;General Coding&quot; for
           regular coding questions.
         </p>
@@ -118,7 +118,7 @@ export default function CodingQuestionFields({
           <textarea
             rows={8}
             {...register('config.ddl')}
-            className="flex w-full rounded-md border border-blue-300 bg-white px-3 py-2 text-sm font-mono text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 resize-none"
+            className="flex w-full rounded-md border border-blue-300 bg-secondary px-3 py-2 text-sm font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 resize-none"
             placeholder="CREATE TABLE users (&#10;  id INTEGER PRIMARY KEY,&#10;  name TEXT NOT NULL&#10;);"
           />
           <div className="mt-2 text-xs text-blue-800">
@@ -134,7 +134,7 @@ export default function CodingQuestionFields({
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <label className="block text-sm font-semibold text-primary">
+          <label className="block text-sm font-semibold text-foreground">
             Test Cases <span className="text-red-500">*</span>
           </label>
           <Button type="button" onClick={onAppendTestcase} className="h-8 px-3 text-xs">
@@ -143,11 +143,11 @@ export default function CodingQuestionFields({
           </Button>
         </div>
         {testcaseFields.map((field, index) => (
-          <div key={field.id} className="p-3 border border-primary/20 rounded-md space-y-2">
+          <div key={field.id} className="p-3 border border-border rounded-md space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-primary">Test Case {index + 1}</span>
+              <span className="text-sm font-medium text-foreground">Test Case {index + 1}</span>
               <div className="flex items-center gap-2">
-                <label className="flex items-center gap-1 text-xs text-primary/70">
+                <label className="flex items-center gap-1 text-xs text-foreground/70">
                   <input
                     type="checkbox"
                     {...register(`testcases.${index}.isHidden`)}
@@ -170,13 +170,13 @@ export default function CodingQuestionFields({
               rows={3}
               {...register(`testcases.${index}.input`)}
               placeholder="Input"
-              className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             />
             <textarea
               rows={3}
               {...register(`testcases.${index}.expectedOutput`)}
               placeholder="Expected Output"
-              className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             />
             <Input
               type="number"

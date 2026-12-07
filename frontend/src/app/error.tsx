@@ -26,14 +26,14 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
-      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center borderBorder-gray-100">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-muted p-4">
+      <div className="bg-secondary rounded-2xl shadow-xl max-w-md w-full p-8 text-center borderBorder-gray-100">
         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
           <AlertCircle className="w-8 h-8 text-red-600" />
         </div>
 
-        <h2 className="text-2xl font-bold text-gray-900 mb-3">Something went wrong!</h2>
-        <p className="text-gray-600 mb-8">
+        <h2 className="text-2xl font-bold text-foreground mb-3">Something went wrong!</h2>
+        <p className="text-muted-foreground mb-8">
           We apologize for the inconvenience. An unexpected error has occurred in the application.
         </p>
 
@@ -56,7 +56,7 @@ export default function Error({
 
           <Link
             href="/student/dashboard"
-            className="flex items-center justify-center gap-2 w-full bg-white hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-xl border border-gray-200 transition-all hover:shadow-sm"
+            className="flex items-center justify-center gap-2 w-full bg-secondary hover:bg-muted text-foreground font-semibold py-3 px-6 rounded-xl border border-border transition-all hover:shadow-sm"
           >
             <Home className="w-4 h-4" />
             Return to Dashboard
@@ -64,7 +64,7 @@ export default function Error({
         </div>
       </div>
 
-      <p className="mt-8 text-sm text-gray-400">Error Code: {error.digest || 'UNKNOWN'}</p>
+      <p className="mt-8 text-sm text-muted-foreground">Error Code: {error.digest || 'UNKNOWN'}</p>
     </div>
   );
 }

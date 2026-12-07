@@ -120,7 +120,7 @@ export default function GenerateAiQuestionsModal({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Topic Field */}
         <div>
-          <label htmlFor="topic" className="block text-sm font-semibold text-primary mb-2">
+          <label htmlFor="topic" className="block text-sm font-semibold text-foreground mb-2">
             Topic <span className="text-red-500">*</span>
           </label>
           <Input
@@ -134,12 +134,15 @@ export default function GenerateAiQuestionsModal({
 
         {/* Counts */}
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Number of Questions
           </label>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label htmlFor="mcqCount" className="block text-xs font-medium text-primary/70 mb-1">
+              <label
+                htmlFor="mcqCount"
+                className="block text-xs font-medium text-foreground/70 mb-1"
+              >
                 MCQs
               </label>
               <Input
@@ -155,7 +158,7 @@ export default function GenerateAiQuestionsModal({
             <div>
               <label
                 htmlFor="codingCount"
-                className="block text-xs font-medium text-primary/70 mb-1"
+                className="block text-xs font-medium text-foreground/70 mb-1"
               >
                 Coding
               </label>
@@ -170,7 +173,10 @@ export default function GenerateAiQuestionsModal({
               />
             </div>
             <div>
-              <label htmlFor="sqlCount" className="block text-xs font-medium text-primary/70 mb-1">
+              <label
+                htmlFor="sqlCount"
+                className="block text-xs font-medium text-foreground/70 mb-1"
+              >
                 SQL
               </label>
               <Input
@@ -186,7 +192,7 @@ export default function GenerateAiQuestionsModal({
             <div>
               <label
                 htmlFor="essayCount"
-                className="block text-xs font-medium text-primary/70 mb-1"
+                className="block text-xs font-medium text-foreground/70 mb-1"
               >
                 Essay
               </label>
@@ -206,14 +212,17 @@ export default function GenerateAiQuestionsModal({
         {/* Difficulty and Points */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="difficulty" className="block text-sm font-semibold text-primary mb-2">
+            <label
+              htmlFor="difficulty"
+              className="block text-sm font-semibold text-foreground mb-2"
+            >
               Difficulty Level
             </label>
             <select
               id="difficulty"
               {...register('difficulty')}
               disabled={isSubmitting}
-              className="flex h-10 w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="flex h-10 w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <option value="ANY">Any Difficulty</option>
               <option value="EASY">Easy</option>
@@ -222,7 +231,7 @@ export default function GenerateAiQuestionsModal({
             </select>
           </div>
           <div>
-            <label htmlFor="points" className="block text-sm font-semibold text-primary mb-2">
+            <label htmlFor="points" className="block text-sm font-semibold text-foreground mb-2">
               Points
             </label>
             <Input
@@ -235,7 +244,7 @@ export default function GenerateAiQuestionsModal({
             />
           </div>
         </div>
-        <p className="text-xs text-primary/60">
+        <p className="text-xs text-foreground/60">
           Leave points empty to automatically assign based on difficulty (Easy=10, Medium=20,
           Hard=30).
         </p>
@@ -251,7 +260,7 @@ export default function GenerateAiQuestionsModal({
             type="button"
             onClick={() => handleModalChange(false)}
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-primary border border-primary/20 rounded-md hover:bg-primary/5"
+            className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-md hover:bg-primary/5"
           >
             Cancel
           </button>

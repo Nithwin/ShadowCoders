@@ -15,7 +15,7 @@ import LandingFooter from '@/features/landing/components/landing-footer';
  */
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 overflow-x-hidden transition-colors duration-300">
+    <div className="min-h-screen bg-secondary dark:bg-background text-foreground overflow-x-hidden transition-colors duration-300">
       <LandingNavbar />
       <HeroSection />
       <StatsSection />

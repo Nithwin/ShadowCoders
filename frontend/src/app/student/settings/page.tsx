@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Bell, Save, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Student settings page. Only notification preferences are editable; the tab
@@ -59,8 +60,8 @@ export default function StudentSettingsPage() {
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold font-alan-sans mb-2">Settings</h1>
-          <p className="text-primary/60">Manage your preferences and application settings</p>
+          <PageTitle className="mb-2">Settings</PageTitle>
+          <p className="text-foreground/60">Manage your preferences and application settings</p>
         </div>
         <button
           onClick={handleSave}
@@ -81,7 +82,7 @@ export default function StudentSettingsPage() {
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${
                 activeTab === tab.id
                   ? 'bg-primary text-secondary shadow-md'
-                  : 'hover:bg-primary/5 text-primary/70'
+                  : 'hover:bg-primary/5 text-foreground/70'
               }`}
             >
               <tab.icon className="w-5 h-5" />
@@ -92,7 +93,7 @@ export default function StudentSettingsPage() {
 
         <div className="lg:col-span-3 space-y-6">
           {activeTab === 'notifications' && (
-            <div className="bg-white/50 backdrop-blur-sm rounded-2xl p-6 border border-primary/10 shadow-sm space-y-6">
+            <div className="bg-secondary/50 backdrop-blur-sm rounded-2xl p-6 border border-border shadow-sm space-y-6">
               <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
                 <Bell className="w-5 h-5 text-orange-600" />
                 Notification Preferences
@@ -102,7 +103,7 @@ export default function StudentSettingsPage() {
                 <div className="flex items-center justify-between p-4 bg-primary/5 rounded-xl">
                   <div>
                     <h3 className="font-semibold">Email Notifications</h3>
-                    <p className="text-sm text-primary/60">
+                    <p className="text-sm text-foreground/60">
                       Receive updates about your exams and results via email
                     </p>
                   </div>
@@ -115,14 +116,14 @@ export default function StudentSettingsPage() {
                         setSettings({ ...settings, emailNotifications: e.target.checked })
                       }
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-secondary after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
 
                 <div className="flex items-center justify-between p-4 bg-primary/5 rounded-xl">
                   <div>
                     <h3 className="font-semibold">Push Notifications</h3>
-                    <p className="text-sm text-primary/60">
+                    <p className="text-sm text-foreground/60">
                       Receive push notifications for important announcements
                     </p>
                   </div>
@@ -135,7 +136,7 @@ export default function StudentSettingsPage() {
                         setSettings({ ...settings, pushNotifications: e.target.checked })
                       }
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-secondary after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
               </div>

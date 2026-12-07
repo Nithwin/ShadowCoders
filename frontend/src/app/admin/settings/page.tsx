@@ -5,6 +5,7 @@ import { Settings, Shield, Bell, Palette, Save, Moon, Sun, Monitor, Loader2 } fr
 import { api } from '@/lib/api';
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Staff settings page for appearance, exam defaults, security and notification
@@ -67,11 +68,13 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="text-primary max-w-5xl mx-auto">
+    <div className="text-foreground max-w-5xl mx-auto">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-4xl font-bold font-alan-sans mb-2">Settings</h1>
-          <p className="text-primary/70">Manage your preferences and application configuration</p>
+          <PageTitle className="mb-2">Settings</PageTitle>
+          <p className="text-foreground/70">
+            Manage your preferences and application configuration
+          </p>
         </div>
         <button
           onClick={handleSave}
@@ -86,7 +89,7 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar Tabs */}
         <div className="lg:col-span-1">
-          <div className="bg-secondary rounded-2xl shadow-lg border border-primary/10 overflow-hidden">
+          <div className="bg-secondary rounded-2xl shadow-lg border border-border overflow-hidden">
             <nav className="flex flex-col p-2">
               {tabs.map((tab) => (
                 <button
@@ -95,7 +98,7 @@ export default function SettingsPage() {
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium text-left ${
                     activeTab === tab.id
                       ? 'bg-primary text-secondary shadow-md'
-                      : 'text-primary/70 hover:bg-primary/5 hover:text-primary'
+                      : 'text-foreground/70 hover:bg-primary/5 hover:text-foreground'
                   }`}
                 >
                   <tab.icon className="w-5 h-5" />
@@ -108,7 +111,7 @@ export default function SettingsPage() {
 
         {/* Content Area */}
         <div className="lg:col-span-3">
-          <div className="bg-secondary rounded-2xl shadow-lg border border-primary/10 p-8 min-h-[500px]">
+          <div className="bg-secondary rounded-2xl shadow-lg border border-border p-8 min-h-[500px]">
             {/* General Settings */}
             {activeTab === 'general' && (
               <div className="space-y-8 animate-in fade-in duration-300">
@@ -119,10 +122,10 @@ export default function SettingsPage() {
                   </h2>
 
                   <div className="space-y-6">
-                    <div className="flex items-center justify-between p-4 rounded-xl bg-primary/5 border border-primary/10">
+                    <div className="flex items-center justify-between p-4 rounded-xl bg-primary/5 border border-border">
                       <div>
                         <h3 className="font-semibold">Compact Mode</h3>
-                        <p className="text-sm text-primary/60">
+                        <p className="text-sm text-foreground/60">
                           Reduce spacing for higher information density
                         </p>
                       </div>
@@ -135,7 +138,7 @@ export default function SettingsPage() {
                             setSettings({ ...settings, compactMode: e.target.checked })
                           }
                         />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                        <div className="w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-secondary after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
                       </label>
                     </div>
                   </div>
@@ -163,7 +166,7 @@ export default function SettingsPage() {
                             },
                           })
                         }
-                        className="w-full px-4 py-2 bg-secondary border border-primary/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                     </div>
                     <div>
@@ -182,7 +185,7 @@ export default function SettingsPage() {
                             },
                           })
                         }
-                        className="w-full px-4 py-2 bg-secondary border border-primary/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                     </div>
                   </div>
@@ -194,18 +197,18 @@ export default function SettingsPage() {
             {activeTab === 'security' && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                  <Shield className="w-6 h-6 text-green-500" />
+                  <Shield className="w-6 h-6 text-primary" />
                   Security
                 </h2>
 
-                <div className="p-6 rounded-xl bg-primary/5 border border-primary/10">
+                <div className="p-6 rounded-xl bg-primary/5 border border-border">
                   <h3 className="text-lg font-semibold mb-4">Change Password</h3>
                   <div className="space-y-4 max-w-md">
                     <div>
                       <label className="block text-sm font-medium mb-1">Current Password</label>
                       <input
                         type="password"
-                        className="w-full px-4 py-2 bg-secondary border border-primary/20 rounded-lg"
+                        className="w-full px-4 py-2 bg-secondary border border-border rounded-lg"
                         placeholder="••••••••"
                       />
                     </div>
@@ -213,7 +216,7 @@ export default function SettingsPage() {
                       <label className="block text-sm font-medium mb-1">New Password</label>
                       <input
                         type="password"
-                        className="w-full px-4 py-2 bg-secondary border border-primary/20 rounded-lg"
+                        className="w-full px-4 py-2 bg-secondary border border-border rounded-lg"
                         placeholder="••••••••"
                       />
                     </div>
@@ -221,7 +224,7 @@ export default function SettingsPage() {
                       <label className="block text-sm font-medium mb-1">Confirm New Password</label>
                       <input
                         type="password"
-                        className="w-full px-4 py-2 bg-secondary border border-primary/20 rounded-lg"
+                        className="w-full px-4 py-2 bg-secondary border border-border rounded-lg"
                         placeholder="••••••••"
                       />
                     </div>
@@ -231,15 +234,15 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-xl bg-primary/5 border border-primary/10 opacity-75">
+                <div className="p-6 rounded-xl bg-primary/5 border border-border opacity-75">
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="text-lg font-semibold mb-1">Two-Factor Authentication</h3>
-                      <p className="text-sm text-primary/60">
+                      <p className="text-sm text-foreground/60">
                         Add an extra layer of security to your account
                       </p>
                     </div>
-                    <span className="px-2 py-1 bg-primary/10 text-primary text-xs font-bold rounded uppercase">
+                    <span className="px-2 py-1 bg-primary/10 text-foreground text-xs font-bold rounded uppercase">
                       Coming Soon
                     </span>
                   </div>
@@ -272,11 +275,11 @@ export default function SettingsPage() {
                   ].map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-4 rounded-xl bg-primary/5 border border-primary/10"
+                      className="flex items-center justify-between p-4 rounded-xl bg-primary/5 border border-border"
                     >
                       <div>
                         <h3 className="font-semibold">{item.label}</h3>
-                        <p className="text-sm text-primary/60">{item.desc}</p>
+                        <p className="text-sm text-foreground/60">{item.desc}</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -287,7 +290,7 @@ export default function SettingsPage() {
                             setSettings({ ...settings, [item.key]: e.target.checked })
                           }
                         />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                        <div className="w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-secondary after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
                       </label>
                     </div>
                   ))}

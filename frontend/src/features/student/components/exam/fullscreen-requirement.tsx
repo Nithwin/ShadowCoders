@@ -21,7 +21,7 @@ export default function FullscreenRequirement({ onEnterFullscreen }: FullscreenR
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-9999 flex items-center justify-center">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 md:p-12 max-w-2xl mx-4 border-4 border-red-500">
+      <div className="bg-secondary rounded-2xl shadow-2xl p-8 md:p-12 max-w-2xl mx-4 border-4 border-red-500">
         <div className="text-center">
           <div className="mb-6 flex justify-center">
             <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center">
@@ -29,13 +29,15 @@ export default function FullscreenRequirement({ onEnterFullscreen }: FullscreenR
             </div>
           </div>
 
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Fullscreen Required</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+            Fullscreen Required
+          </h2>
 
-          <p className="text-lg text-gray-700 mb-2">
+          <p className="text-lg text-foreground mb-2">
             You must enter fullscreen mode to continue with the exam.
           </p>
 
-          <p className="text-base text-gray-600 mb-6">
+          <p className="text-base text-muted-foreground mb-6">
             The exam timer will only run when you are in fullscreen mode.
           </p>
 
@@ -75,7 +77,7 @@ export default function FullscreenRequirement({ onEnterFullscreen }: FullscreenR
             Enter Fullscreen to Start Exam
           </button>
 
-          <p className="text-sm text-gray-500 mt-6">
+          <p className="text-sm text-muted-foreground mt-6">
             Press F11 or click the button above to enter fullscreen mode
           </p>
         </div>

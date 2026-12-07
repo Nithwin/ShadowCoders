@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Loader2, Zap, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Bulk question generator that populates the adaptive pool across all
@@ -44,13 +45,9 @@ export default function GenerationPage() {
   return (
     <div className="container mx-auto p-6 max-w-3xl space-y-8">
       <div className="flex items-center gap-3">
-        <div className="p-3 bg-blue-500/10 rounded-xl">
-          <Zap className="w-8 h-8 text-blue-500" />
-        </div>
+        <Zap className="w-8 h-8 text-info" />
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            Question Generator
-          </h1>
+          <PageTitle>Question Generator</PageTitle>
           <p className="text-muted-foreground">
             Bulk generate unique coding questions using AI to populate the adaptive pool.
           </p>
@@ -108,11 +105,11 @@ export default function GenerationPage() {
       {result && (
         <div className="animate-in fade-in slide-in-from-bottom-4 space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
-              <CheckCircle2 className="w-8 h-8 text-green-600" />
+            <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg flex items-center gap-3">
+              <CheckCircle2 className="w-8 h-8 text-primary" />
               <div>
-                <p className="text-sm text-green-800 font-medium">Successfully Generated</p>
-                <p className="text-2xl font-bold text-green-700">{result.success}</p>
+                <p className="text-sm text-primary font-medium">Successfully Generated</p>
+                <p className="text-2xl font-bold text-primary">{result.success}</p>
               </div>
             </div>
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
@@ -125,8 +122,8 @@ export default function GenerationPage() {
           </div>
 
           {result.errors && result.errors.length > 0 && (
-            <div className="p-4 border rounded-lg bg-gray-50 text-sm space-y-2">
-              <p className="font-semibold text-gray-700">Error Log:</p>
+            <div className="p-4 border rounded-lg bg-muted text-sm space-y-2">
+              <p className="font-semibold text-foreground">Error Log:</p>
               <ul className="list-disc pl-5 text-red-600 font-mono">
                 {result.errors.map((e: string, i: number) => (
                   <li key={i}>{e}</li>

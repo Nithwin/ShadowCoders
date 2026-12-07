@@ -19,6 +19,7 @@ import {
 import { ResultsHero } from './_components/results-hero';
 import { LeaderboardPanel, LeaderboardToggle } from './_components/leaderboard-panel';
 import { QuestionReview } from './_components/question-review';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Results view for a single attempt. Scores are recalculated from the response
@@ -136,8 +137,8 @@ export default function ExamResultsPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-12 h-12 animate-spin text-gray-400 mb-4" />
-        <span className="text-lg font-medium text-gray-600">Loading results...</span>
+        <Loader2 className="w-12 h-12 animate-spin text-muted-foreground mb-4" />
+        <span className="text-lg font-medium text-muted-foreground">Loading results...</span>
       </div>
     );
   }
@@ -147,15 +148,13 @@ export default function ExamResultsPage() {
       <div className="max-w-6xl mx-auto py-8 px-4">
         <Link
           href="/student/exams"
-          className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-6 transition-colors group"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           Back to Exams
         </Link>
         <div className="p-8 bg-red-50 border border-red-200 rounded-xl flex items-center gap-6 text-red-800">
-          <div className="p-4 bg-red-100 rounded-full">
-            <AlertCircle className="w-8 h-8" />
-          </div>
+          <AlertCircle className="w-8 h-8" />
           <div>
             <h3 className="font-bold text-xl mb-1">Error Loading Results</h3>
             <p className="text-red-700">{error}</p>
@@ -171,12 +170,12 @@ export default function ExamResultsPage() {
   const performanceMessage = getPerformanceMessage(percentage);
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="bg-white border-b border-gray-200 shadow-sm">
+    <div className="min-h-screen bg-muted pb-16">
+      <div className="bg-secondary border-b border-border shadow-sm">
         <div className="max-w-6xl mx-auto py-8 px-6">
           <Link
             href="/student/exams"
-            className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 mb-4 transition-colors group"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground mb-4 transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             Back to Exams
@@ -184,8 +183,8 @@ export default function ExamResultsPage() {
 
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{results.exam.title}</h1>
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <PageTitle className="mb-2">{results.exam.title}</PageTitle>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock className="w-4 h-4" />
                 <span>
                   Submitted {results.submittedAt ? formatResultDate(results.submittedAt) : 'N/A'}
@@ -196,7 +195,7 @@ export default function ExamResultsPage() {
             <button
               onClick={fetchResults}
               disabled={isLoading}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 text-sm font-medium text-foreground bg-secondary border border-border rounded-lg hover:bg-muted transition-colors disabled:opacity-50 flex items-center gap-2"
             >
               <svg
                 className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`}
@@ -219,12 +218,12 @@ export default function ExamResultsPage() {
 
       <div className="max-w-6xl mx-auto px-6 mt-8">
         {results.isLocked ? (
-          <div className="flex flex-col items-center justify-center py-24 bg-white rounded-xl border border-gray-200 shadow-sm text-center">
-            <div className="bg-gray-100 p-8 rounded-full mb-8">
-              <Lock className="w-16 h-16 text-gray-400" />
+          <div className="flex flex-col items-center justify-center py-24 bg-secondary rounded-xl border border-border shadow-sm text-center">
+            <div className="bg-muted p-8 rounded-full mb-8">
+              <Lock className="w-16 h-16 text-muted-foreground" />
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Results Locked</h2>
-            <p className="text-lg text-gray-600 max-w-lg mx-auto mb-10">
+            <h2 className="text-3xl font-bold text-foreground mb-4">Results Locked</h2>
+            <p className="text-lg text-muted-foreground max-w-lg mx-auto mb-10">
               {results.message ||
                 'The results for this exam have not been released yet. Please check back later.'}
             </p>

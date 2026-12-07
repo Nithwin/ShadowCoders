@@ -74,14 +74,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       // Default error UI
       return (
         <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
-          <div className="max-w-2xl w-full bg-white rounded-xl shadow-lg border border-gray-200 p-8">
+          <div className="max-w-2xl w-full bg-secondary rounded-xl shadow-lg border border-border p-8">
             <div className="flex items-center gap-4 mb-6">
               <div className="shrink-0 w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6 text-red-600" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Something went wrong</h1>
-                <p className="text-gray-600 mt-1">An unexpected error occurred</p>
+                <h1 className="text-2xl font-bold text-foreground">Something went wrong</h1>
+                <p className="text-muted-foreground mt-1">An unexpected error occurred</p>
               </div>
             </div>
 
@@ -119,14 +119,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </Button>
               <Button
                 onClick={this.handleGoHome}
-                className="flex-1 border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                className="flex-1 border-2 border-border bg-secondary text-foreground hover:bg-muted"
               >
                 <Home className="w-4 h-4 mr-2" />
                 Go Home
               </Button>
             </div>
 
-            <p className="text-sm text-gray-500 mt-6 text-center">
+            <p className="text-sm text-muted-foreground mt-6 text-center">
               If this problem persists, please contact support.
             </p>
           </div>

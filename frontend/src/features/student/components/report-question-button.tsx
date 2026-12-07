@@ -70,7 +70,7 @@ export const ReportQuestionButton: React.FC<ReportQuestionButtonProps> = ({
       <Button
         variant="ghost"
         size="sm"
-        className="text-gray-500 hover:text-red-500"
+        className="text-muted-foreground hover:text-red-500"
         onClick={() => setOpen(true)}
       >
         <Flag className="w-4 h-4 mr-2" />
@@ -83,7 +83,7 @@ export const ReportQuestionButton: React.FC<ReportQuestionButtonProps> = ({
             <DialogTitle>Report Question Issue</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Found an issue with this question? Let us know so we can fix it. If verified, everyone
               will receive an update instantly.
             </p>

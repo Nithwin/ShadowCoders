@@ -3,6 +3,7 @@
 import { Calendar, CheckCircle2, Clock, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { type DashboardAttempt } from './dashboard-types';
+import { ChartCard } from '@/components/ui/chart-card';
 
 interface RecentActivityProps {
   attempts: DashboardAttempt[];
@@ -21,20 +22,14 @@ interface RecentActivityProps {
  */
 export function RecentActivity({ attempts, formatScore, getScorePercentage }: RecentActivityProps) {
   return (
-    <div className="bg-secondary rounded-2xl p-6 border-2 border-primary/10 shadow-xl">
-      <div className="flex items-center gap-3 mb-6 pb-4 border-b-2 border-primary/10">
-        <div className="p-2 bg-orange-500/20 rounded-lg">
-          <Clock className="w-6 h-6 text-orange-600" />
-        </div>
-        <h2 className="text-2xl font-bold text-primary">Recent Activity</h2>
-      </div>
+    <ChartCard title="Recent Activity" icon={<Clock className="h-5 w-5" />}>
       {attempts.length > 0 ? (
         <div className="space-y-3">
           {attempts.map((attempt) => {
             const percentage = getScorePercentage(attempt.score, attempt.maxScore);
             const scoreColor =
               percentage >= 80
-                ? 'from-green-500 to-emerald-600'
+                ? 'from-primary to-accent-brand'
                 : percentage >= 60
                   ? 'from-yellow-400 to-orange-500'
                   : percentage >= 40
@@ -47,10 +42,10 @@ export function RecentActivity({ attempts, formatScore, getScorePercentage }: Re
                 href={`/student/attempts/${attempt.id}/results`}
                 className="block group"
               >
-                <div className="flex items-center justify-between p-4 bg-primary/5 rounded-xl hover:bg-primary/10 border border-primary/10 hover:border-primary/20 transition-all duration-300 hover:shadow-md">
+                <div className="flex items-center justify-between p-4 bg-primary/5 rounded-xl hover:bg-primary/10 border border-border hover:border-ring transition-all duration-300 hover:shadow-md">
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-primary truncate mb-1">{attempt.exam.title}</p>
-                    <div className="flex items-center gap-2 text-sm text-primary/60">
+                    <p className="font-bold text-foreground truncate mb-1">{attempt.exam.title}</p>
+                    <div className="flex items-center gap-2 text-sm text-foreground/60">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>
                         {new Date(attempt.submittedAt || attempt.startedAt).toLocaleDateString(
@@ -67,14 +62,14 @@ export function RecentActivity({ attempts, formatScore, getScorePercentage }: Re
                   <div className="flex items-center gap-4 ml-4">
                     <div className="text-right">
                       <div className="flex items-center gap-2 mb-1">
-                        <p className="text-xl font-bold text-primary">{percentage}%</p>
+                        <p className="text-xl font-bold text-foreground">{percentage}%</p>
                         <CheckCircle2
                           className={`w-4 h-4 ${
-                            percentage >= 60 ? 'text-green-500' : 'text-orange-500'
+                            percentage >= 60 ? 'text-primary' : 'text-orange-500'
                           }`}
                         />
                       </div>
-                      <p className="text-xs text-primary/60 font-medium">
+                      <p className="text-xs text-foreground/60 font-medium">
                         {formatScore(attempt.score).toFixed(1)} /{' '}
                         {formatScore(attempt.maxScore).toFixed(1)}
                       </p>
@@ -85,7 +80,7 @@ export function RecentActivity({ attempts, formatScore, getScorePercentage }: Re
                         style={{ width: `${Math.max(percentage, 5)}%` }}
                       />
                     </div>
-                    <Eye className="w-5 h-5 text-primary/40 group-hover:text-primary transition-colors" />
+                    <Eye className="w-5 h-5 text-foreground/40 group-hover:text-foreground transition-colors" />
                   </div>
                 </div>
               </Link>
@@ -93,12 +88,12 @@ export function RecentActivity({ attempts, formatScore, getScorePercentage }: Re
           })}
         </div>
       ) : (
-        <div className="h-[300px] flex flex-col items-center justify-center text-primary/50">
-          <Clock className="w-16 h-16 mb-4 text-primary/30" />
+        <div className="h-[300px] flex flex-col items-center justify-center text-foreground/50">
+          <Clock className="w-16 h-16 mb-4 text-foreground/30" />
           <p className="text-lg font-medium">No recent activity</p>
           <p className="text-sm mt-1">Complete exams to see your activity here</p>
         </div>
       )}
-    </div>
+    </ChartCard>
   );
 }

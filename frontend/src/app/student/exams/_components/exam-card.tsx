@@ -35,57 +35,57 @@ export function ExamCard({ exam }: ExamCardProps) {
     });
 
   return (
-    <div className="group bg-secondary rounded-2xl shadow-lg hover:shadow-2xl border border-primary/10 hover:border-primary/30 transition-all duration-300 overflow-hidden hover:scale-[1.02]">
-      <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-5 border-b border-primary/10">
+    <div className="surface-card group overflow-hidden transition-colors duration-200 hover:border-ring">
+      <div className="border-b border-border bg-muted/30 p-5">
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <h3 className="text-xl font-bold text-primary truncate">{exam.title}</h3>
+              <h3 className="text-xl font-bold text-foreground truncate">{exam.title}</h3>
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
                   status.label === 'Live'
-                    ? 'bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-700 border-green-500/30'
+                    ? 'border-primary/20 bg-primary/10 text-primary'
                     : status.label === 'Upcoming'
-                      ? 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-700 border-blue-500/30'
+                      ? 'border-warning/20 bg-warning/10 text-warning'
                       : status.label === 'Completed - Can Retake'
-                        ? 'bg-gradient-to-r from-purple-500/20 to-purple-600/20 text-purple-700 border-purple-500/30'
-                        : 'bg-gradient-to-r from-gray-500/20 to-slate-500/20 text-gray-700 border-gray-500/30'
+                        ? 'border-accent-brand/20 bg-accent-brand/10 text-accent-brand'
+                        : 'border-border bg-muted text-muted-foreground'
                 }`}
               >
                 {status.icon}
                 {status.label}
               </span>
               {exam.enableProctoring && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border shadow-sm bg-gradient-to-r from-red-500/20 to-rose-500/20 text-red-700 border-red-500/30">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border border-destructive/20 bg-destructive/10 text-destructive">
                   <Eye className="w-3 h-3" />
                   AI Tracking
                 </span>
               )}
             </div>
             {exam.description && (
-              <p className="text-primary/70 text-sm line-clamp-2">{exam.description}</p>
+              <p className="text-foreground/70 text-sm line-clamp-2">{exam.description}</p>
             )}
           </div>
         </div>
       </div>
 
       <div className="p-5 space-y-4">
-        <div className="space-y-2 pt-2 border-t border-primary/10">
+        <div className="space-y-2 pt-2 border-t border-border">
           <div className="flex items-center gap-2 text-sm">
-            <Calendar className="w-4 h-4 text-primary/50" />
-            <span className="text-primary/70">Start:</span>
-            <span className="text-primary font-medium ml-auto">{formatDate(exam.startAt)}</span>
+            <Calendar className="w-4 h-4 text-foreground/50" />
+            <span className="text-foreground/70">Start:</span>
+            <span className="text-foreground font-medium ml-auto">{formatDate(exam.startAt)}</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Clock className="w-4 h-4 text-primary/50" />
-            <span className="text-primary/70">Duration:</span>
-            <span className="text-primary font-medium ml-auto">{exam.durationMins} minutes</span>
+            <Clock className="w-4 h-4 text-foreground/50" />
+            <span className="text-foreground/70">Duration:</span>
+            <span className="text-foreground font-medium ml-auto">{exam.durationMins} minutes</span>
           </div>
           {exam.maxAttempts && (
             <div className="flex items-center gap-2 text-sm">
-              <Award className="w-4 h-4 text-primary/50" />
-              <span className="text-primary/70">Max Attempts:</span>
-              <span className="text-primary font-medium ml-auto">
+              <Award className="w-4 h-4 text-foreground/50" />
+              <span className="text-foreground/70">Max Attempts:</span>
+              <span className="text-foreground font-medium ml-auto">
                 {exam.attemptCount || 0} / {exam.maxAttempts}
               </span>
             </div>
@@ -96,18 +96,18 @@ export function ExamCard({ exam }: ExamCardProps) {
           exam.latestScore !== undefined &&
           exam.latestMaxScore !== null &&
           exam.latestMaxScore !== undefined && (
-            <div className="pt-2 border-t border-primary/10">
+            <div className="pt-2 border-t border-border">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-primary/70">Latest Score</span>
-                <span className="text-lg font-bold text-primary">
+                <span className="text-sm font-semibold text-foreground/70">Latest Score</span>
+                <span className="text-lg font-bold text-foreground">
                   {exam.latestScore.toFixed(2)} / {exam.latestMaxScore.toFixed(2)}
                 </span>
               </div>
-              <div className="w-full bg-primary/10 rounded-full h-2.5 overflow-hidden shadow-inner">
+              <div className="w-full bg-primary/10 rounded-full h-2.5 overflow-hidden">
                 <div
                   className={`h-2.5 rounded-full bg-gradient-to-r ${
                     scorePercentage >= 80
-                      ? 'from-green-500 to-emerald-600'
+                      ? 'from-primary to-accent-brand'
                       : scorePercentage >= 60
                         ? 'from-yellow-400 to-orange-500'
                         : scorePercentage >= 40
@@ -118,7 +118,7 @@ export function ExamCard({ exam }: ExamCardProps) {
                 />
               </div>
               {scorePercentage <= 15 && (
-                <p className="text-xs font-semibold mt-1 text-primary/60 ml-2">
+                <p className="text-xs font-semibold mt-1 text-foreground/60 ml-2">
                   {scorePercentage}%
                 </p>
               )}
@@ -126,17 +126,17 @@ export function ExamCard({ exam }: ExamCardProps) {
           )}
       </div>
 
-      <div className="p-5 bg-primary/5 border-t border-primary/10">
+      <div className="border-t border-border bg-muted/30 p-5">
         {status.canStart ? (
           <Link href={`/student/exams/${exam.id}`} className="block">
-            <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white border-0 shadow-md hover:shadow-lg transition-all duration-300 rounded-xl py-3 font-semibold">
+            <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl py-3 font-semibold transition-colors">
               <Play className="w-5 h-5 mr-2" />
               {status.canResume ? 'Resume Exam' : status.canRetake ? 'Retake Exam' : 'Start Exam'}
             </Button>
           </Link>
         ) : exam.hasAttempt && exam.attemptId && exam.attemptStatus === 'SUBMITTED' ? (
           <Link href={`/student/attempts/${exam.attemptId}/results`} className="block">
-            <Button className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white border-0 shadow-md hover:shadow-lg transition-all duration-300 rounded-xl py-3 font-semibold">
+            <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl py-3 font-semibold transition-colors">
               <CheckCircle2 className="w-5 h-5 mr-2" />
               View Results
             </Button>
@@ -144,7 +144,7 @@ export function ExamCard({ exam }: ExamCardProps) {
         ) : (
           <Button
             disabled
-            className="w-full bg-primary/10 text-primary/50 border border-primary/20 cursor-not-allowed rounded-xl py-3 font-semibold"
+            className="w-full bg-primary/10 text-foreground/50 border border-border cursor-not-allowed rounded-xl py-3 font-semibold"
           >
             {status.label === 'Upcoming' ? (
               <>

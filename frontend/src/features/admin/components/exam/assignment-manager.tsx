@@ -150,11 +150,11 @@ export default function AssignmentManager({
   };
 
   return (
-    <div className="p-6 bg-secondary border border-primary/10 rounded-lg shadow-md">
+    <div className="p-6 bg-secondary border border-border rounded-lg shadow-md">
       <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
         <div>
-          <h2 className="text-2xl font-bold font-alan-sans text-primary">Manage Assignments</h2>
-          <p className="text-sm text-primary/70 mt-1">
+          <h2 className="text-2xl font-bold font-alan-sans text-foreground">Manage Assignments</h2>
+          <p className="text-sm text-foreground/70 mt-1">
             Assign this exam to specific students, cohorts, or all students
           </p>
         </div>
@@ -183,7 +183,7 @@ export default function AssignmentManager({
       )}
 
       {successMessage && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded-md text-green-800 mb-4">
+        <div className="p-4 bg-primary/10 border border-primary/20 rounded-md text-primary mb-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5" />
             <p className="text-sm font-medium">{successMessage}</p>
@@ -192,7 +192,7 @@ export default function AssignmentManager({
       )}
 
       {isLoading && (
-        <div className="flex justify-center items-center p-8 text-primary/70">
+        <div className="flex justify-center items-center p-8 text-foreground/70">
           <Loader2 className="w-6 h-6 animate-spin mr-3" />
           <span>Loading assignments...</span>
         </div>
@@ -209,8 +209,8 @@ export default function AssignmentManager({
         <div className="space-y-3">
           {assignments.length === 0 ? (
             <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg">
-              <p className="text-primary/60 text-lg mb-2">No assignments yet</p>
-              <p className="text-primary/50 text-sm">
+              <p className="text-foreground/60 text-lg mb-2">No assignments yet</p>
+              <p className="text-foreground/50 text-sm">
                 Create an assignment to make this exam available to students
               </p>
             </div>
@@ -218,15 +218,15 @@ export default function AssignmentManager({
             assignments.map((assignment) => (
               <div
                 key={assignment.id}
-                className="flex items-center justify-between p-4 bg-primary/5 rounded-lg border border-primary/10 hover:border-primary/20 transition-colors"
+                className="flex items-center justify-between p-4 bg-primary/5 rounded-lg border border-border hover:border-ring transition-colors"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <Users className="w-4 h-4 text-primary/60" />
-                    <p className="font-medium text-primary">{formatAssignment(assignment)}</p>
+                    <Users className="w-4 h-4 text-foreground/60" />
+                    <p className="font-medium text-foreground">{formatAssignment(assignment)}</p>
                   </div>
                   {assignment.createdAt && (
-                    <p className="text-xs text-primary/60">
+                    <p className="text-xs text-foreground/60">
                       Created: {new Date(assignment.createdAt).toLocaleString()}
                     </p>
                   )}
@@ -345,36 +345,36 @@ function CreateAssignmentModal({
     <Modal open={open} onOpenChange={onOpenChange} title="Create Assignment">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block text-sm font-semibold text-primary mb-3">
+          <label className="block text-sm font-semibold text-foreground mb-3">
             Assignment Type <span className="text-red-500">*</span>
           </label>
           <div className="space-y-2">
-            <label className="flex items-center gap-3 p-3 border border-primary/20 rounded-md cursor-pointer hover:bg-primary/5">
+            <label className="flex items-center gap-3 p-3 border border-border rounded-md cursor-pointer hover:bg-primary/5">
               <input
                 type="radio"
                 value="all"
                 checked={assignmentType === 'all'}
                 onChange={(e) => setAssignmentType(e.target.value as 'all')}
-                className="h-4 w-4 text-primary focus:ring-primary/50"
+                className="h-4 w-4 text-foreground focus:ring-primary/50"
               />
               <div>
-                <p className="font-medium text-primary">Assign to All Students</p>
-                <p className="text-xs text-primary/60">
+                <p className="font-medium text-foreground">Assign to All Students</p>
+                <p className="text-xs text-foreground/60">
                   Make this exam available to all students in the system
                 </p>
               </div>
             </label>
-            <label className="flex items-center gap-3 p-3 border border-primary/20 rounded-md cursor-pointer hover:bg-primary/5">
+            <label className="flex items-center gap-3 p-3 border border-border rounded-md cursor-pointer hover:bg-primary/5">
               <input
                 type="radio"
                 value="cohort"
                 checked={assignmentType === 'cohort'}
                 onChange={(e) => setAssignmentType(e.target.value as 'cohort')}
-                className="h-4 w-4 text-primary focus:ring-primary/50"
+                className="h-4 w-4 text-foreground focus:ring-primary/50"
               />
               <div>
-                <p className="font-medium text-primary">Assign by Cohort</p>
-                <p className="text-xs text-primary/60">
+                <p className="font-medium text-foreground">Assign by Cohort</p>
+                <p className="text-xs text-foreground/60">
                   Assign to students based on year, department, and section
                 </p>
               </div>
@@ -384,10 +384,10 @@ function CreateAssignmentModal({
 
         {/* Cohort Fields */}
         {assignmentType === 'cohort' && (
-          <div className="space-y-4 p-4 bg-primary/5 rounded-md border border-primary/20">
+          <div className="space-y-4 p-4 bg-primary/5 rounded-md border border-border">
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-semibold text-primary mb-2">Year</label>
+                <label className="block text-sm font-semibold text-foreground mb-2">Year</label>
                 <Input
                   type="number"
                   min="1"
@@ -400,21 +400,23 @@ function CreateAssignmentModal({
                 )}
               </div>
               <div>
-                <label className="block text-sm font-semibold text-primary mb-2">Department</label>
+                <label className="block text-sm font-semibold text-foreground mb-2">
+                  Department
+                </label>
                 <Input {...register('cohortDepartment')} placeholder="e.g. CSE" />
                 {errors.cohortDepartment && (
                   <p className="mt-1 text-sm text-red-500">{errors.cohortDepartment.message}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-semibold text-primary mb-2">Section</label>
+                <label className="block text-sm font-semibold text-foreground mb-2">Section</label>
                 <Input {...register('cohortSection')} placeholder="e.g. A" />
                 {errors.cohortSection && (
                   <p className="mt-1 text-sm text-red-500">{errors.cohortSection.message}</p>
                 )}
               </div>
             </div>
-            <p className="text-xs text-primary/60">
+            <p className="text-xs text-foreground/60">
               Leave fields empty to include all (e.g. Set Year=1 and leave Department empty for All
               Year 1 students)
             </p>
@@ -436,7 +438,7 @@ function CreateAssignmentModal({
         <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
-            className="!bg-white !border !border-gray-300 !text-gray-700 hover:!bg-gray-50 hover:!text-gray-900"
+            className="!bg-secondary !border !border-border !text-foreground hover:!bg-muted hover:!text-foreground"
             onClick={() => {
               onOpenChange(false);
               reset();

@@ -216,8 +216,8 @@ export default function LeetCodeExportModal({
             onClick={() => setExportMode('overview')}
             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${
               exportMode === 'overview'
-                ? 'bg-white text-primary shadow-sm'
-                : 'text-primary/60 hover:text-primary'
+                ? 'bg-secondary text-foreground shadow-sm'
+                : 'text-foreground/60 hover:text-foreground'
             }`}
           >
             📊 General Overview
@@ -226,8 +226,8 @@ export default function LeetCodeExportModal({
             onClick={() => setExportMode('contest')}
             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${
               exportMode === 'contest'
-                ? 'bg-white text-primary shadow-sm'
-                : 'text-primary/60 hover:text-primary'
+                ? 'bg-secondary text-foreground shadow-sm'
+                : 'text-foreground/60 hover:text-foreground'
             }`}
           >
             🏆 Contest Analysis
@@ -236,11 +236,11 @@ export default function LeetCodeExportModal({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-primary mb-2">Department</label>
+            <label className="block text-sm font-medium text-foreground mb-2">Department</label>
             <select
               value={exportDeptFilter}
               onChange={(e) => setExportDeptFilter(e.target.value)}
-              className="w-full px-4 py-2 bg-secondary/50 border border-primary/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full px-4 py-2 bg-secondary/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="all">All Departments</option>
               {DEPARTMENTS.map((dept) => (
@@ -251,11 +251,11 @@ export default function LeetCodeExportModal({
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-primary mb-2">Year</label>
+            <label className="block text-sm font-medium text-foreground mb-2">Year</label>
             <select
               value={exportYearFilter}
               onChange={(e) => setExportYearFilter(e.target.value)}
-              className="w-full px-4 py-2 bg-secondary/50 border border-primary/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full px-4 py-2 bg-secondary/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="all">All Years</option>
               {YEARS.map((year) => (
@@ -269,7 +269,7 @@ export default function LeetCodeExportModal({
 
         {exportMode === 'overview' ? (
           <div className="space-y-3 p-4 bg-secondary/10 rounded-xl border border-primary/5">
-            <h4 className="text-sm font-semibold text-primary mb-2">Include Columns:</h4>
+            <h4 className="text-sm font-semibold text-foreground mb-2">Include Columns:</h4>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex items-center gap-2 text-sm cursor-pointer">
                 <input
@@ -278,7 +278,7 @@ export default function LeetCodeExportModal({
                   onChange={(e) =>
                     setExportOptions({ ...exportOptions, basicInfo: e.target.checked })
                   }
-                  className="rounded text-primary"
+                  className="rounded text-foreground"
                 />
                 Basic Info
               </label>
@@ -289,7 +289,7 @@ export default function LeetCodeExportModal({
                   onChange={(e) =>
                     setExportOptions({ ...exportOptions, problemStats: e.target.checked })
                   }
-                  className="rounded text-primary"
+                  className="rounded text-foreground"
                 />
                 Problem Stats
               </label>
@@ -300,7 +300,7 @@ export default function LeetCodeExportModal({
                   onChange={(e) =>
                     setExportOptions({ ...exportOptions, contestStats: e.target.checked })
                   }
-                  className="rounded text-primary"
+                  className="rounded text-foreground"
                 />
                 Contest Stats
               </label>
@@ -311,7 +311,7 @@ export default function LeetCodeExportModal({
                   onChange={(e) =>
                     setExportOptions({ ...exportOptions, granularContest: e.target.checked })
                   }
-                  className="rounded text-primary"
+                  className="rounded text-foreground"
                 />
                 Granular Contests
               </label>
@@ -320,11 +320,13 @@ export default function LeetCodeExportModal({
         ) : (
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">Select Contest</label>
+              <label className="block text-sm font-medium text-foreground mb-2">
+                Select Contest
+              </label>
               <select
                 value={selectedContestTitle}
                 onChange={(e) => setSelectedContestTitle(e.target.value)}
-                className="w-full px-4 py-2 bg-white border border-primary/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="w-full px-4 py-2 bg-secondary border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 <option value="">-- Select a contest --</option>
                 {availableContests.map((title) => (
@@ -333,7 +335,7 @@ export default function LeetCodeExportModal({
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-primary/60 mt-2">
+              <p className="text-xs text-foreground/60 mt-2">
                 Select a specific contest to analyze student performance, including rank and Q1-Q4
                 solve status.
               </p>
@@ -344,14 +346,14 @@ export default function LeetCodeExportModal({
         <div className="flex justify-end gap-2 pt-4 border-t border-primary/10">
           <button
             onClick={() => onOpenChange(false)}
-            className="px-4 py-2 text-primary/70 hover:text-primary transition-colors"
+            className="px-4 py-2 text-foreground/70 hover:text-foreground transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={executeExport}
             disabled={exportMode === 'contest' && !selectedContestTitle}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-4 h-4" />
             Download Report

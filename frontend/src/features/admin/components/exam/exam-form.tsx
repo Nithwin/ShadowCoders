@@ -292,7 +292,7 @@ export default function ExamForm({
       />
 
       {/* Tab Content */}
-      <div className="p-6 bg-secondary border border-primary/10 rounded-lg shadow-md space-y-6">
+      <div className="p-6 bg-secondary border border-border rounded-lg shadow-md space-y-6">
         {activeTab === 'basic' && <ExamBasicInfo register={register} errors={errors} />}
 
         {activeTab === 'timing' && <ExamTiming register={register} errors={errors} watch={watch} />}
@@ -314,7 +314,7 @@ export default function ExamForm({
       </div>
 
       {successMessage && (
-        <div className="p-4 rounded-md bg-green-50 border border-green-200 text-green-800">
+        <div className="p-4 rounded-md bg-primary/10 border border-primary/20 text-primary">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5" />
             <p className="font-medium">{successMessage}</p>

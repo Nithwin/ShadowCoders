@@ -124,15 +124,13 @@ export default function ListeningQuestion({
   const remainingListens = maxListenCount ? maxListenCount - listenCount : null;
 
   return (
-    <div className="flex h-full overflow-hidden bg-gray-50">
-      <div className="border-r border-gray-300 flex flex-col overflow-hidden bg-white shadow-lg w-[45%]">
-        <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 flex-shrink-0">
+    <div className="flex h-full overflow-hidden bg-muted">
+      <div className="border-r border-border flex flex-col overflow-hidden bg-secondary shadow-lg w-[45%]">
+        <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-blue-50 to-indigo-50 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Headphones className="w-5 h-5 text-blue-600" />
-              </div>
-              <h2 className="text-xl font-bold text-gray-900">Listening Question</h2>
+              <Headphones className="w-5 h-5 text-info" />
+              <h2 className="text-xl font-bold text-foreground">Listening Question</h2>
             </div>
             <div className="px-4 py-2 bg-amber-100 text-amber-800 rounded-lg text-sm font-bold border border-amber-300 shadow-sm">
               {points} {points === 1 ? 'point' : 'points'}
@@ -140,7 +138,7 @@ export default function ListeningQuestion({
           </div>
         </div>
 
-        <div className="px-6 py-6 border-b border-gray-200 bg-white">
+        <div className="px-6 py-6 border-b border-border bg-secondary">
           <div className="flex flex-col items-center gap-4">
             <div className="w-full max-w-md">
               <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl p-6 shadow-lg">
@@ -165,7 +163,7 @@ export default function ListeningQuestion({
                   </button>
                 </div>
                 <div className="text-center space-y-2">
-                  <p className="text-sm font-semibold text-gray-700">
+                  <p className="text-sm font-semibold text-foreground">
                     {isPlaying
                       ? 'Playing...'
                       : canListen
@@ -173,7 +171,7 @@ export default function ListeningQuestion({
                         : 'No more listens available'}
                   </p>
                   {maxListenCount && (
-                    <div className="flex items-center justify-center gap-2 text-xs text-gray-600">
+                    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                       <Volume2 className="w-4 h-4" />
                       <span>
                         {remainingListens !== null && remainingListens > 0
@@ -213,14 +211,14 @@ export default function ListeningQuestion({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-white">
+        <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-secondary">
           <QuestionPrompt prompt={prompt} />
         </div>
       </div>
 
       <PanelResizeHandle />
 
-      <div className="flex flex-col overflow-hidden bg-white shadow-lg w-[55%]">
+      <div className="flex flex-col overflow-hidden bg-secondary shadow-lg w-[55%]">
         <QuestionOptions
           options={options}
           chosenOptionIds={chosenOptionIds}

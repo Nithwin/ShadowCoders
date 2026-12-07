@@ -364,11 +364,13 @@ export default function QuestionManager({ examId }: QuestionManagerProps) {
         />
       )}
 
-      <div className="p-6 bg-secondary border border-primary/10 rounded-lg shadow-md">
+      <div className="p-6 bg-secondary border border-border rounded-lg shadow-md">
         <div className="flex flex-col gap-6 mb-6">
           <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
             <div>
-              <h2 className="text-2xl font-bold font-alan-sans text-primary">Manage Questions</h2>
+              <h2 className="text-2xl font-bold font-alan-sans text-foreground">
+                Manage Questions
+              </h2>
               <QuestionStatsSummary questions={questions} />
             </div>
 
@@ -384,7 +386,7 @@ export default function QuestionManager({ examId }: QuestionManagerProps) {
               <Button
                 onClick={() => setIsManualAiModalOpen(true)}
                 disabled={isSaving}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white border-0"
+                className="bg-primary hover:bg-primary/90 text-white border-0"
               >
                 <Wand2 className="w-4 h-4 mr-2" />
                 Generate with Prompt
@@ -404,14 +406,14 @@ export default function QuestionManager({ examId }: QuestionManagerProps) {
             }`}
           >
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-primary/70">Filter:</span>
+              <span className="text-sm font-medium text-foreground/70">Filter:</span>
               <select
                 value={filterType}
                 onChange={(e) => {
                   setFilterType(e.target.value);
                   setSelectedIds(new Set());
                 }}
-                className="h-9 rounded-md border border-primary/20 bg-secondary text-sm px-3 focus:outline-none focus:ring-2 focus:ring-accent/50 text-primary"
+                className="h-9 rounded-md border border-border bg-secondary text-sm px-3 focus:outline-none focus:ring-2 focus:ring-accent/50 text-foreground"
               >
                 <option value="ALL">All Types</option>
                 <option value={QType.MCQ}>Multiple Choice</option>
@@ -427,7 +429,7 @@ export default function QuestionManager({ examId }: QuestionManagerProps) {
                 <div className="h-8 w-px bg-primary/20 mx-2" />
 
                 <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
-                  <span className="text-sm font-medium text-primary/70 hidden sm:inline">
+                  <span className="text-sm font-medium text-foreground/70 hidden sm:inline">
                     Bulk Points:
                   </span>
                   <input
@@ -436,7 +438,7 @@ export default function QuestionManager({ examId }: QuestionManagerProps) {
                     placeholder="Pts"
                     value={bulkPoints}
                     onChange={(e) => setBulkPoints(e.target.value)}
-                    className="h-9 w-24 rounded-md border border-primary/20 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 bg-white"
+                    className="h-9 w-24 rounded-md border border-border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 bg-secondary"
                   />
                   <Button
                     size="sm"

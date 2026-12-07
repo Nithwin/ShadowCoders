@@ -379,15 +379,15 @@ export default function EditQuestionModal({
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="md:col-span-3">
-                <label className="block text-sm font-semibold text-primary mb-2">
+                <label className="block text-sm font-semibold text-foreground mb-2">
                   Question Type
                 </label>
-                <div className="px-3 py-2 bg-primary/10 rounded-md text-primary font-medium w-full">
+                <div className="px-3 py-2 bg-primary/10 rounded-md text-foreground font-medium w-full">
                   {questionType}
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-primary mb-2">
+                <label className="block text-sm font-semibold text-foreground mb-2">
                   Points <span className="text-red-500">*</span>
                 </label>
                 <Input type="number" min="1" {...register('points')} placeholder="10" />
@@ -398,13 +398,13 @@ export default function EditQuestionModal({
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">
+              <label className="block text-sm font-semibold text-foreground mb-2">
                 Question Prompt <span className="text-red-500">*</span>
               </label>
               <textarea
                 {...register('prompt')}
                 rows={4}
-                className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[100px]"
+                className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[100px]"
                 placeholder="Enter the question prompt..."
               />
               {errors.prompt && (
@@ -463,7 +463,7 @@ export default function EditQuestionModal({
             type="button"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
-            className="px-6 py-2 bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20"
+            className="px-6 py-2 bg-primary/10 text-foreground hover:bg-primary/20 border border-border"
           >
             Cancel
           </Button>

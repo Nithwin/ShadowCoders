@@ -19,12 +19,9 @@ import {
   Clock,
   ArrowRight,
   Sparkles,
-  CalendarDays,
-  Zap,
-  Target,
-  GraduationCap,
 } from 'lucide-react';
 import AnimatedStatCard from '@/features/admin/components/dashboard/animated-stat-card';
+import { PageHeader } from '@/components/ui/page-header';
 import LeaderboardWidget from '@/features/admin/components/dashboard/leaderboard-widget';
 import ActivityFeed from '@/features/admin/components/dashboard/activity-feed';
 
@@ -124,7 +121,7 @@ function BentoCard({
       initial="hidden"
       animate="show"
       custom={custom}
-      className={`bg-white dark:bg-slate-900 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-[0_2px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_32px_rgba(2,6,23,0.35)] p-6 ${className}`}
+      className={`bg-secondary dark:bg-secondary rounded-3xl border border-border p-6 ${className}`}
     >
       {children}
     </motion.div>
@@ -133,14 +130,12 @@ function BentoCard({
 
 function SectionHeader({
   icon: Icon,
-  iconBg,
   iconColor,
   title,
   subtitle,
   action,
 }: {
   icon: React.ElementType;
-  iconBg: string;
   iconColor: string;
   title: string;
   subtitle: string;
@@ -149,12 +144,10 @@ function SectionHeader({
   return (
     <div className="flex items-center justify-between mb-5">
       <div className="flex items-center gap-3">
-        <div className={`p-2 rounded-xl ${iconBg}`}>
-          <Icon className={`w-[18px] h-[18px] ${iconColor}`} />
-        </div>
+        <Icon className={`h-[18px] w-[18px] ${iconColor}`} />
         <div>
-          <h2 className="text-[15px] font-semibold text-gray-900 dark:text-slate-100">{title}</h2>
-          <p className="text-[11px] text-gray-400 dark:text-slate-400 mt-0.5">{subtitle}</p>
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
+          <p className="text-[11px] text-muted-foreground mt-0.5">{subtitle}</p>
         </div>
       </div>
       {action}
@@ -220,34 +213,6 @@ export default function AdminDashboardPage() {
       .slice(0, 8);
   }, [exams]);
 
-  const insights = useMemo(() => {
-    if (!overview) return [];
-    const o = overview.overview;
-    const activeExams = exams.filter((e) => e.status === 'PUBLISHED').length;
-    const avgScore =
-      leaderboard.length > 0
-        ? Math.round(leaderboard.reduce((s, l) => s + l.averageScore, 0) / leaderboard.length)
-        : 0;
-    const completionRate =
-      o.totalStudents > 0
-        ? Math.round(
-            (o.totalSubmissions / Math.max(o.totalStudents * Math.max(exams.length, 1), 1)) * 100,
-          )
-        : 0;
-    return [
-      { label: 'Active Exams', value: activeExams, icon: Zap, accent: '#2563eb' },
-      { label: 'This Week', value: o.submissionsThisWeek, icon: CalendarDays, accent: '#0d9488' },
-      { label: 'Avg Score', value: avgScore, icon: Target, accent: '#7c3aed', suffix: '%' },
-      {
-        label: 'Completion',
-        value: completionRate,
-        icon: GraduationCap,
-        accent: '#d97706',
-        suffix: '%',
-      },
-    ];
-  }, [overview, exams, leaderboard]);
-
   const greeting = useMemo(() => {
     const h = new Date().getHours();
     if (h < 12) return 'Good morning';
@@ -262,7 +227,7 @@ export default function AdminDashboardPage() {
           <div className="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center mx-auto mb-4 animate-pulse">
             <Sparkles className="w-7 h-7 text-white" />
           </div>
-          <p className="text-gray-400 dark:text-slate-400 text-sm font-medium">
+          <p className="text-muted-foreground dark:text-muted-foreground text-sm font-medium">
             Loading dashboard...
           </p>
         </div>
@@ -283,48 +248,37 @@ export default function AdminDashboardPage() {
   const o = overview.overview;
 
   return (
-    <div className="max-w-[1600px] mx-auto space-y-5">
+    <div className="w-full space-y-5">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="relative overflow-hidden rounded-3xl bg-blue-50/80 dark:bg-slate-900 p-7 md:p-9 border border-blue-100 dark:border-slate-800 shadow-[0_2px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_32px_rgba(2,6,23,0.35)]"
+        className="rounded-3xl border border-border bg-card p-7 shadow-sm md:p-9"
       >
-        {/* subtle dot grid */}
-        <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]">
-          <div className="absolute inset-0 bg-[radial-gradient(#93c5fd33_1px,transparent_1px)] [background-size:16px_16px] dark:opacity-30 opacity-60" />
-        </div>
-        {/* soft glow */}
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-blue-200/30 dark:bg-blue-500/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-indigo-200/20 dark:bg-indigo-500/20 rounded-full blur-3xl" />
-
-        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-          <div>
-            <p className="text-blue-500 text-sm font-medium mb-1.5">{greeting}</p>
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-              Dashboard Overview
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1.5 max-w-lg leading-relaxed">
-              Monitor exams, track student performance, and manage your platform.
-            </p>
-          </div>
-          <Link
-            href="/admin/exams/new"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-500 active:scale-[0.97] transition-all duration-150 shadow-lg shadow-blue-600/25 self-start md:self-center"
-          >
-            <Plus className="w-4 h-4" />
-            Create Exam
-          </Link>
-        </div>
+        <PageHeader
+          eyebrow={greeting}
+          title="Overview"
+          description="Monitor exams, track student performance, and manage your platform."
+          className="mb-0"
+          actions={
+            <Link
+              href="/admin/exams/new"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Plus className="h-4 w-4" />
+              Create Exam
+            </Link>
+          }
+        />
       </motion.div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 2xl:gap-5">
         <AnimatedStatCard
           idx={0}
           title="Total Exams"
           value={o.totalExams}
           icon={FileText}
-          color="#2563eb"
+          color="var(--muted-foreground)"
           growth={o.examGrowth}
         />
         <AnimatedStatCard
@@ -332,7 +286,7 @@ export default function AdminDashboardPage() {
           title="Total Students"
           value={o.totalStudents}
           icon={Users}
-          color="#0d9488"
+          color="var(--muted-foreground)"
           growth={o.userGrowth}
         />
         <AnimatedStatCard
@@ -340,7 +294,7 @@ export default function AdminDashboardPage() {
           title="Submissions"
           value={o.totalSubmissions}
           icon={ClipboardCheck}
-          color="#7c3aed"
+          color="var(--muted-foreground)"
           growth={o.submissionGrowth}
         />
         <AnimatedStatCard
@@ -348,53 +302,17 @@ export default function AdminDashboardPage() {
           title="Avg Completion"
           value={Math.round(o.avgCompletionTime / 60)}
           icon={Clock}
-          color="#d97706"
+          color="var(--muted-foreground)"
           suffix="min"
         />
       </div>
 
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        custom={5}
-        className="grid grid-cols-2 md:grid-cols-4 gap-3"
-      >
-        {insights.map((item) => (
-          <div
-            key={item.label}
-            className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_24px_rgba(2,6,23,0.35)] hover:shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_14px_30px_rgba(2,6,23,0.45)] transition-shadow duration-200"
-          >
-            <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center"
-              style={{ backgroundColor: item.accent + '10' }}
-            >
-              <item.icon className="w-4 h-4" style={{ color: item.accent }} />
-            </div>
-            <div>
-              <p className="text-[11px] text-gray-400 font-medium leading-none mb-1">
-                {item.label}
-              </p>
-              <p className="text-lg font-bold text-gray-900 dark:text-slate-100 leading-none">
-                {item.value}
-                {item.suffix && (
-                  <span className="text-xs font-semibold text-gray-400 dark:text-slate-400 ml-0.5">
-                    {item.suffix}
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-        ))}
-      </motion.div>
-
-      <div className="grid grid-cols-12 gap-4 md:gap-5">
+      <div className="grid grid-cols-12 items-start gap-4 md:gap-5 2xl:gap-6">
         <div className="col-span-12 lg:col-span-8">
-          <BentoCard custom={6} className="h-full">
+          <BentoCard custom={6} className="">
             <SectionHeader
               icon={BarChart3}
-              iconBg="bg-blue-50"
-              iconColor="text-blue-600"
+              iconColor="text-muted-foreground"
               title="Submissions by Exam"
               subtitle="Total attempts per exam"
               action={
@@ -411,11 +329,10 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-4">
-          <BentoCard custom={7} className="h-full">
+          <BentoCard custom={7} className="">
             <SectionHeader
               icon={PieChart}
-              iconBg="bg-violet-50"
-              iconColor="text-violet-600"
+              iconColor="text-muted-foreground"
               title="Exam Status"
               subtitle="Distribution overview"
             />
@@ -424,11 +341,10 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-7">
-          <BentoCard custom={8} className="h-full">
+          <BentoCard custom={8} className="">
             <SectionHeader
               icon={Trophy}
-              iconBg="bg-amber-50"
-              iconColor="text-amber-600"
+              iconColor="text-muted-foreground"
               title="Top Performers"
               subtitle="Highest scoring students"
               action={
@@ -445,11 +361,10 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-5">
-          <BentoCard custom={9} className="h-full">
+          <BentoCard custom={9} className="">
             <SectionHeader
               icon={Activity}
-              iconBg="bg-teal-50"
-              iconColor="text-teal-600"
+              iconColor="text-muted-foreground"
               title="Recent Activity"
               subtitle="Latest submissions"
             />

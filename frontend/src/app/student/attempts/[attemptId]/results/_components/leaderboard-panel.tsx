@@ -17,20 +17,20 @@ interface LeaderboardToggleProps {
  */
 export function LeaderboardToggle({ showLeaderboard, onToggle }: LeaderboardToggleProps) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div className="bg-secondary rounded-xl border border-border shadow-sm overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-5 hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center justify-between p-5 hover:bg-muted transition-colors"
       >
         <div className="flex items-center gap-3">
-          <Trophy className="w-6 h-6 text-gray-600" />
+          <Trophy className="w-6 h-6 text-muted-foreground" />
           <div className="text-left">
-            <div className="font-semibold text-gray-900">Leaderboard</div>
-            <div className="text-sm text-gray-600">See rankings</div>
+            <div className="font-semibold text-foreground">Leaderboard</div>
+            <div className="text-sm text-muted-foreground">See rankings</div>
           </div>
         </div>
         <Users
-          className={`w-5 h-5 text-gray-400 transition-transform ${showLeaderboard ? 'rotate-180' : ''}`}
+          className={`w-5 h-5 text-muted-foreground transition-transform ${showLeaderboard ? 'rotate-180' : ''}`}
         />
       </button>
     </div>
@@ -70,14 +70,14 @@ interface LeaderboardPanelProps {
  */
 export function LeaderboardPanel({ leaderboard, isLoading }: LeaderboardPanelProps) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+    <div className="bg-secondary rounded-xl border border-border p-6 shadow-sm">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-gray-600" />
+        <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+          <Trophy className="w-6 h-6 text-muted-foreground" />
           Leaderboard
         </h2>
         {leaderboard.currentStudentRank && (
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-muted-foreground">
             Your Rank: <span className="font-bold">#{leaderboard.currentStudentRank}</span> of{' '}
             {leaderboard.totalParticipants}
           </div>
@@ -86,10 +86,10 @@ export function LeaderboardPanel({ leaderboard, isLoading }: LeaderboardPanelPro
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
         </div>
       ) : leaderboard.leaderboard.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">No rankings available yet.</div>
+        <div className="text-center py-8 text-muted-foreground">No rankings available yet.</div>
       ) : (
         <div className="space-y-2">
           {leaderboard.leaderboard.map((entry) => {
@@ -104,8 +104,8 @@ export function LeaderboardPanel({ leaderboard, isLoading }: LeaderboardPanelPro
                   entry.isCurrentStudent
                     ? 'bg-blue-50 border-blue-200'
                     : isTopThree
-                      ? 'bg-gray-50 border-gray-200'
-                      : 'bg-white border-gray-200'
+                      ? 'bg-muted border-border'
+                      : 'bg-secondary border-border'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -115,16 +115,16 @@ export function LeaderboardPanel({ leaderboard, isLoading }: LeaderboardPanelPro
                         entry.rank === 1
                           ? 'bg-yellow-100 text-yellow-700'
                           : entry.rank === 2
-                            ? 'bg-gray-200 text-gray-700'
+                            ? 'bg-muted text-foreground'
                             : entry.rank === 3
                               ? 'bg-orange-100 text-orange-700'
-                              : 'bg-gray-100 text-gray-600'
+                              : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       {rankEmoji || entry.rank}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-gray-900 truncate flex items-center gap-2">
+                      <div className="font-semibold text-foreground truncate flex items-center gap-2">
                         {entry.studentName || entry.studentEmail}
                         {entry.isCurrentStudent && (
                           <span className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">
@@ -133,15 +133,15 @@ export function LeaderboardPanel({ leaderboard, isLoading }: LeaderboardPanelPro
                         )}
                       </div>
                       {entry.studentRegNo && (
-                        <div className="text-sm text-gray-500">{entry.studentRegNo}</div>
+                        <div className="text-sm text-muted-foreground">{entry.studentRegNo}</div>
                       )}
                     </div>
                   </div>
                   <div className="text-right ml-4">
-                    <div className="font-bold text-gray-900">
+                    <div className="font-bold text-foreground">
                       {entry.score.toFixed(2)} / {entry.maxScore.toFixed(2)}
                     </div>
-                    <div className="text-xs text-gray-500 flex items-center gap-1 justify-end">
+                    <div className="text-xs text-muted-foreground flex items-center gap-1 justify-end">
                       <Clock className="w-3 h-3" />
                       {Math.floor(entry.timeSpentSec / 60)}m {entry.timeSpentSec % 60}s
                     </div>

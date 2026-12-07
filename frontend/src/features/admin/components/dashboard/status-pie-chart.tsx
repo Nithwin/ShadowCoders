@@ -5,9 +5,13 @@ import { PieChart as PieIcon } from 'lucide-react';
 import { useTheme } from '@/providers/theme-context';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  PUBLISHED: { label: 'Published', color: '#2563eb', bg: 'bg-blue-50 text-blue-700' },
-  DRAFT: { label: 'Draft', color: '#94a3b8', bg: 'bg-gray-100 text-gray-600' },
-  CLOSED: { label: 'Closed', color: '#7c3aed', bg: 'bg-violet-50 text-violet-700' },
+  PUBLISHED: { label: 'Published', color: 'var(--primary)', bg: 'bg-primary/10 text-primary' },
+  DRAFT: { label: 'Draft', color: 'var(--chart-neutral)', bg: 'bg-muted text-muted-foreground' },
+  CLOSED: {
+    label: 'Closed',
+    color: 'var(--accent-brand)',
+    bg: 'bg-accent-brand/10 text-accent-brand',
+  },
 };
 
 type Props = {
@@ -22,7 +26,7 @@ function CustomTooltip({ active, payload, resolvedTheme }: any) {
   const isDark = resolvedTheme === 'dark';
   return (
     <div
-      className={`text-xs rounded-lg px-3.5 py-2.5 shadow-xl border ${isDark ? 'bg-[#0f172a] text-white border-slate-700/50' : 'bg-white text-slate-800 border-slate-200'}`}
+      className={`text-xs rounded-lg px-3.5 py-2.5 shadow-xl border ${'bg-card text-foreground border-border'}`}
     >
       <p className="font-semibold">{cfg.label}</p>
       <p style={{ color: cfg.color }}>
@@ -45,8 +49,8 @@ export default function StatusPieChart({ data }: Props) {
 
   if (!data.some((d) => d.value > 0)) {
     return (
-      <div className="h-[280px] flex flex-col items-center justify-center text-gray-400 dark:text-slate-400">
-        <PieIcon className="w-10 h-10 text-gray-200 dark:text-slate-700 mb-3" />
+      <div className="h-[280px] flex flex-col items-center justify-center text-muted-foreground dark:text-muted-foreground">
+        <PieIcon className="w-10 h-10 text-gray-200 dark:text-foreground mb-3" />
         <p className="text-sm font-medium">No exams yet</p>
       </div>
     );
@@ -68,7 +72,10 @@ export default function StatusPieChart({ data }: Props) {
             stroke="none"
           >
             {data.map((entry) => (
-              <Cell key={entry.name} fill={STATUS_CONFIG[entry.name]?.color || '#94a3b8'} />
+              <Cell
+                key={entry.name}
+                fill={STATUS_CONFIG[entry.name]?.color || 'var(--muted-foreground)'}
+              />
             ))}
           </Pie>
           <Tooltip content={<CustomTooltip resolvedTheme={resolvedTheme} />} />
@@ -80,7 +87,7 @@ export default function StatusPieChart({ data }: Props) {
         {data.map((entry) => {
           const cfg = STATUS_CONFIG[entry.name] || {
             label: entry.name,
-            bg: 'bg-gray-100 text-gray-600',
+            bg: 'bg-muted text-muted-foreground',
           };
           const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
           return (

@@ -164,7 +164,7 @@ export default function ConfirmationDialog({
         />
         <Dialog.Content
           ref={contentRef}
-          className="fixed left-[50%] top-[50%] w-full max-w-md translate-x-[-50%] translate-y-[-50%] gap-0 border border-primary/20 bg-white shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-lg overflow-hidden"
+          className="fixed left-[50%] top-[50%] w-full max-w-md translate-x-[-50%] translate-y-[-50%] gap-0 border border-border bg-secondary shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-lg overflow-hidden"
           style={{
             zIndex: 1000000,
             backgroundColor: '#ffffff',
@@ -202,15 +202,15 @@ export default function ConfirmationDialog({
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div className="flex-1">
-                <Dialog.Title className="text-xl font-bold font-alan-sans text-primary mb-2">
+                <Dialog.Title className="text-xl font-bold font-alan-sans text-foreground mb-2">
                   {title}
                 </Dialog.Title>
-                <Dialog.Description className="text-sm text-primary/70 leading-relaxed">
+                <Dialog.Description className="text-sm text-foreground/70 leading-relaxed">
                   {message}
                 </Dialog.Description>
               </div>
               <Dialog.Close asChild>
-                <button className="p-1 rounded-full text-primary/70 hover:bg-primary/10 transition-colors flex-shrink-0">
+                <button className="p-1 rounded-full text-foreground/70 hover:bg-primary/10 transition-colors flex-shrink-0">
                   <X className="w-5 h-5" />
                 </button>
               </Dialog.Close>
@@ -220,7 +220,7 @@ export default function ConfirmationDialog({
           <div className="px-6 py-4 bg-primary/5 border-t border-primary/10 flex justify-end gap-3">
             <Button
               type="button"
-              className="!bg-white !border !border-gray-300 !text-gray-700 hover:!bg-gray-50"
+              className="!bg-secondary !border !border-border !text-foreground hover:!bg-muted"
               onClick={handleCancel}
             >
               {cancelText}

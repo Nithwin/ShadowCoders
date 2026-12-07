@@ -34,7 +34,7 @@ const steps = [
     num: '04',
     icon: Award,
     title: 'Earn & Climb',
-    desc: 'Earn points, climb leaderboards, and redeem rewards. Track your growth over time.',
+    desc: 'Climb leaderboards and track your growth over time.',
     accent: '#d97706',
   },
 ];
@@ -106,11 +106,11 @@ export default function HowItWorksSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-16 sm:py-20 bg-gray-50/60 dark:bg-slate-900/40">
+    <section ref={sectionRef} className="py-16 sm:py-20 bg-muted/60 dark:bg-secondary/40">
       <div className="max-w-6xl mx-auto px-6">
         <SectionHeading
           wrapperClassName="hiw-heading invisible text-center mb-16"
-          badgeClassName="inline-flex items-center text-xs font-semibold text-violet-700 dark:text-violet-200 bg-violet-50 dark:bg-slate-900 border border-violet-100 dark:border-slate-700 rounded-full px-3 py-1 mb-4"
+          badgeClassName="inline-flex items-center text-xs font-semibold text-violet-700 dark:text-violet-200 bg-violet-50 dark:bg-secondary border border-violet-100 dark:border-border rounded-full px-3 py-1 mb-4"
           badge="How it works"
           title={
             <>
@@ -136,10 +136,10 @@ export default function HowItWorksSection() {
               >
                 Step {s.num}
               </span>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-1">
-                {s.title}
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-slate-300 leading-relaxed">{s.desc}</p>
+              <h3 className="text-lg font-semibold text-foreground mb-1">{s.title}</h3>
+              <p className="text-sm text-muted-foreground dark:text-foreground leading-relaxed">
+                {s.desc}
+              </p>
             </div>
           ))}
         </div>

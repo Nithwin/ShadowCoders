@@ -20,7 +20,7 @@ import {
 
 /**
  * Student profile page. Coordinates the editable profile draft, avatar upload,
- * optional password change, and the read-only points/activity stats.
+ * optional password change, and the read-only activity stats.
  *
  * @returns The student profile page.
  */
@@ -30,7 +30,6 @@ export default function StudentProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [points, setPoints] = useState<number>(0);
   const [activityData, setActivityData] = useState<Array<{ date: string; count: number }>>([]);
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [isLoadingActivity, setIsLoadingActivity] = useState(true);
@@ -68,12 +67,10 @@ export default function StudentProfilePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [pointsRes, activityRes, statsRes] = await Promise.all([
-          api.get<{ points: number }>('/student/points'),
+        const [activityRes, statsRes] = await Promise.all([
           api.get<Array<{ date: string; count: number }>>('/student/activity'),
           api.get<ProfileStats>('/student/stats'),
         ]);
-        setPoints(pointsRes.data.points);
         setActivityData(activityRes.data);
         setStats(statsRes.data);
       } catch (err) {
@@ -213,24 +210,23 @@ export default function StudentProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-900" />
+      <div className="min-h-screen flex items-center justify-center bg-muted">
+        <Loader2 className="w-8 h-8 animate-spin text-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans pb-12">
+    <div className="min-h-screen bg-muted text-foreground font-sans pb-12">
       <div className="h-56 relative overflow-hidden bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900">
         <div className="absolute inset-0 bg-[url('/patterns/grid.svg')] opacity-20"></div>
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white opacity-[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-secondary opacity-[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-cyan-400 opacity-[0.1] rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
         <ProfileHeaderCard
           user={user}
-          points={points}
           formData={formData}
           isEditing={isEditing}
           isLoading={isLoading}

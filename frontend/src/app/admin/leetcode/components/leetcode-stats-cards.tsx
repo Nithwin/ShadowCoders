@@ -26,51 +26,43 @@ export default function LeetCodeStatsCards({ students }: LeetCodeStatsCardsProps
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div className="p-6 bg-white rounded-2xl border border-primary/10 shadow-sm">
+      <div className="p-6 bg-secondary rounded-2xl border border-border shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-blue-500/10 rounded-xl">
-            <Target className="w-6 h-6 text-blue-600" />
-          </div>
+          <Target className="w-6 h-6 text-info" />
           <div>
-            <p className="text-sm font-medium text-primary/60">Total Students</p>
-            <h3 className="text-2xl font-bold text-primary">{students.length}</h3>
+            <p className="text-sm font-medium text-foreground/60">Total Students</p>
+            <h3 className="text-2xl font-bold text-foreground">{students.length}</h3>
           </div>
         </div>
       </div>
-      <div className="p-6 bg-white rounded-2xl border border-primary/10 shadow-sm">
+      <div className="p-6 bg-secondary rounded-2xl border border-border shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-green-500/10 rounded-xl">
-            <Zap className="w-6 h-6 text-green-600" />
-          </div>
+          <Zap className="w-6 h-6 text-success" />
           <div>
-            <p className="text-sm font-medium text-primary/60">Linked Profiles</p>
-            <h3 className="text-2xl font-bold text-primary">
+            <p className="text-sm font-medium text-foreground/60">Linked Profiles</p>
+            <h3 className="text-2xl font-bold text-foreground">
               {students.filter((s) => s.leetcodeId).length}
             </h3>
           </div>
         </div>
       </div>
-      <div className="p-6 bg-white rounded-2xl border border-primary/10 shadow-sm">
+      <div className="p-6 bg-secondary rounded-2xl border border-border shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-yellow-500/10 rounded-xl">
-            <Trophy className="w-6 h-6 text-yellow-600" />
-          </div>
+          <Trophy className="w-6 h-6 text-warning" />
           <div>
-            <p className="text-sm font-medium text-primary/60">Total Solved</p>
-            <h3 className="text-2xl font-bold text-primary">
+            <p className="text-sm font-medium text-foreground/60">Total Solved</p>
+            <h3 className="text-2xl font-bold text-foreground">
               {students.reduce((acc, s) => acc + (s.leetcodeStats?.total || 0), 0).toLocaleString()}
             </h3>
           </div>
         </div>
       </div>
-      <div className="p-6 bg-white rounded-2xl border border-primary/10 shadow-sm">
+      <div className="p-6 bg-secondary rounded-2xl border border-border shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-purple-500/10 rounded-xl">
-            <Award className="w-6 h-6 text-purple-600" />
-          </div>
+          <Award className="w-6 h-6 text-primary" />
           <div>
-            <p className="text-sm font-medium text-primary/60">Avg Rating</p>
-            <h3 className="text-2xl font-bold text-primary">{averageRating}</h3>
+            <p className="text-sm font-medium text-foreground/60">Avg Rating</p>
+            <h3 className="text-2xl font-bold text-foreground">{averageRating}</h3>
           </div>
         </div>
       </div>

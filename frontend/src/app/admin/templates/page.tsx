@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2, ClipboardCopy, Globe, Lock, Search } from 'lucide-react';
 import { format } from 'date-fns';
+import { PageTitle } from '@/components/ui/page-title';
 
 interface Template {
   id: string;
@@ -79,29 +80,29 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto text-primary">
+    <div className="p-6 max-w-7xl mx-auto text-foreground">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold font-alan-sans mb-2">Exam Templates</h1>
-          <p className="text-primary/70">Manage and use templates to quickly create exams.</p>
+          <PageTitle className="mb-2">Exam Templates</PageTitle>
+          <p className="text-foreground/70">Manage and use templates to quickly create exams.</p>
         </div>
       </div>
 
       <div className="flex gap-4 mb-6">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Search templates..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-black/20 focus:ring-1 focus:ring-black/5 transition-all shadow-sm text-sm"
+            className="w-full pl-10 pr-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:border-black/20 focus:ring-1 focus:ring-black/5 transition-all shadow-sm text-sm"
           />
         </div>
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value as any)}
-          className="px-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-black/20 focus:ring-1 focus:ring-black/5 transition-all shadow-sm text-sm cursor-pointer"
+          className="px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:border-black/20 focus:ring-1 focus:ring-black/5 transition-all shadow-sm text-sm cursor-pointer"
         >
           <option value="all">All Templates</option>
           <option value="mine">My Templates</option>
@@ -118,33 +119,31 @@ export default function TemplatesPage() {
           {templates.map((template) => (
             <div
               key={template.id}
-              className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg hover:border-gray-300 transition-all duration-300 group flex flex-col h-full"
+              className="bg-secondary border border-border rounded-xl p-6 hover:shadow-lg hover:border-border transition-all duration-300 group flex flex-col h-full"
             >
               <div className="flex justify-between items-start mb-4">
-                <div className="p-2.5 bg-gray-50 rounded-lg text-black">
-                  <ClipboardCopy className="w-5 h-5" />
-                </div>
+                <ClipboardCopy className="w-5 h-5" />
                 {template.isPublic ? (
-                  <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 bg-green-50 text-green-600 border border-green-100 rounded-full">
+                  <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full">
                     <Globe className="w-3 h-3" /> Public
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 bg-gray-50 text-gray-500 border border-gray-100 rounded-full">
+                  <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 bg-muted text-muted-foreground border border-border rounded-full">
                     <Lock className="w-3 h-3" /> Private
                   </span>
                 )}
               </div>
 
-              <h3 className="text-lg font-bold mb-2 text-gray-900 group-hover:text-black transition-colors">
+              <h3 className="text-lg font-bold mb-2 text-foreground group-hover:text-foreground transition-colors">
                 {template.title}
               </h3>
-              <p className="text-sm text-gray-500 mb-6 line-clamp-2 flex-1 leading-relaxed">
+              <p className="text-sm text-muted-foreground mb-6 line-clamp-2 flex-1 leading-relaxed">
                 {template.description || 'No description provided for this template.'}
               </p>
 
-              <div className="pt-4 border-t border-gray-100 mt-auto">
-                <div className="flex items-center gap-2 text-xs text-gray-400 mb-4 font-medium">
-                  <span className="bg-gray-50 px-2 py-1 rounded text-gray-500">
+              <div className="pt-4 border-t border-border mt-auto">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 font-medium">
+                  <span className="bg-muted px-2 py-1 rounded text-muted-foreground">
                     {template.creator.name || 'Unknown'}
                   </span>
                   <span>•</span>
@@ -161,7 +160,7 @@ export default function TemplatesPage() {
                   </button>
                   <button
                     onClick={() => handleDelete(template.id)}
-                    className="p-2.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 border border-transparent hover:border-red-100"
+                    className="p-2.5 text-muted-foreground hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 border border-transparent hover:border-red-100"
                     title="Delete Template"
                   >
                     <Trash2 className="w-4 h-4" />

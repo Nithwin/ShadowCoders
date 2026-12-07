@@ -17,8 +17,8 @@ type Props = {
   data: { name: string; submissions: number }[];
 };
 
-const BAR_COLOR = '#2563eb';
-const BAR_HOVER = '#1d4ed8';
+const BAR_COLOR = 'var(--primary)';
+const BAR_HOVER = 'var(--accent-brand)';
 
 /* custom tooltip */
 function CustomTooltip({ active, payload, label, resolvedTheme }: any) {
@@ -26,7 +26,7 @@ function CustomTooltip({ active, payload, label, resolvedTheme }: any) {
   const isDark = resolvedTheme === 'dark';
   return (
     <div
-      className={`text-xs rounded-lg px-3.5 py-2.5 shadow-xl border ${isDark ? 'bg-[#0f172a] text-white border-slate-700/50' : 'bg-white text-slate-800 border-slate-200'}`}
+      className={`text-xs rounded-lg px-3.5 py-2.5 shadow-xl border ${'bg-card text-foreground border-border'}`}
     >
       <p className="font-semibold mb-1 text-[13px]">{label}</p>
       <p className="text-blue-300">
@@ -48,15 +48,16 @@ export default function SubmissionsBarChart({ data }: Props) {
 
   if (data.length === 0) {
     return (
-      <div className="h-[280px] flex flex-col items-center justify-center text-gray-400 dark:text-slate-400">
-        <BarChart3 className="w-10 h-10 text-gray-200 dark:text-slate-700 mb-3" />
+      <div className="h-[280px] flex flex-col items-center justify-center text-muted-foreground dark:text-muted-foreground">
+        <BarChart3 className="w-10 h-10 text-gray-200 dark:text-foreground mb-3" />
         <p className="text-sm font-medium">No submissions yet</p>
       </div>
     );
   }
 
-  const gridStroke = resolvedTheme === 'dark' ? '#334155' : '#e5e7eb';
-  const axisColor = resolvedTheme === 'dark' ? '#94a3b8' : '#94a3b8';
+  const gridStroke = resolvedTheme === 'dark' ? '#334155' : 'var(--border)';
+  const axisColor =
+    resolvedTheme === 'dark' ? 'var(--muted-foreground)' : 'var(--muted-foreground)';
   const cursorColor = resolvedTheme === 'dark' ? 'rgba(59,130,246,0.12)' : 'rgba(37,99,235,0.04)';
 
   return (

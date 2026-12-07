@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Form for creating a staff or student account.
@@ -86,7 +87,7 @@ export default function CreateUserPage() {
   };
 
   return (
-    <div className="text-primary max-w-3xl mx-auto">
+    <div className="text-foreground max-w-3xl mx-auto">
       <div className="flex items-center gap-4 mb-6">
         <Link
           href="/admin/users"
@@ -94,7 +95,7 @@ export default function CreateUserPage() {
         >
           <ArrowLeft className="w-6 h-6" />
         </Link>
-        <h1 className="text-3xl font-bold font-alan-sans">Create New User</h1>
+        <PageTitle>Create New User</PageTitle>
       </div>
 
       <div className="bg-secondary rounded-lg shadow-md p-6 md:p-8">
@@ -107,19 +108,19 @@ export default function CreateUserPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">Full Name</label>
+              <label className="block text-sm font-medium text-foreground/70 mb-1">Full Name</label>
               <input
                 type="text"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="John Doe (optional)"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">
+              <label className="block text-sm font-medium text-foreground/70 mb-1">
                 Email Address *
               </label>
               <input
@@ -128,13 +129,15 @@ export default function CreateUserPage() {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="john@example.com"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">Password *</label>
+              <label className="block text-sm font-medium text-foreground/70 mb-1">
+                Password *
+              </label>
               <input
                 type="password"
                 name="password"
@@ -142,18 +145,18 @@ export default function CreateUserPage() {
                 onChange={handleChange}
                 required
                 minLength={6}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="******"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">Role *</label>
+              <label className="block text-sm font-medium text-foreground/70 mb-1">Role *</label>
               <select
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
                 <option value="STUDENT">Student</option>
                 <option value="STAFF">Staff (Admin)</option>
@@ -164,10 +167,10 @@ export default function CreateUserPage() {
           {formData.role === 'STUDENT' && (
             <>
               <div className="border-t border-primary/10 pt-6 mt-6">
-                <h3 className="text-lg font-semibold mb-4 text-primary/80">Student Details</h3>
+                <h3 className="text-lg font-semibold mb-4 text-foreground/80">Student Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
                       Registration Number
                     </label>
                     <input
@@ -175,13 +178,13 @@ export default function CreateUserPage() {
                       name="reg_no"
                       value={formData.reg_no}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       placeholder="e.g., 2021CSE001"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
                       Department
                     </label>
                     <input
@@ -189,13 +192,15 @@ export default function CreateUserPage() {
                       name="department"
                       value={formData.department}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       placeholder="e.g., CSE"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">Year</label>
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
+                      Year
+                    </label>
                     <input
                       type="number"
                       name="year"
@@ -203,13 +208,13 @@ export default function CreateUserPage() {
                       onChange={handleChange}
                       min="1"
                       max="4"
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       placeholder="e.g., 3"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
                       Section
                     </label>
                     <input
@@ -217,7 +222,7 @@ export default function CreateUserPage() {
                       name="section"
                       value={formData.section}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       placeholder="e.g., A"
                     />
                   </div>

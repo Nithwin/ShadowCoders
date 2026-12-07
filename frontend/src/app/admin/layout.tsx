@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (isLoading || !user || user.role !== 'STAFF') {
     return (
-      <div className="flex-center h-screen bg-secondary dark:bg-slate-950 text-primary dark:text-slate-100">
+      <div className="flex-center h-dvh bg-background text-foreground">
         <div>Loading admin portal...</div>
       </div>
     );
@@ -35,12 +35,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div
       id="admin-root"
-      className="admin-theme flex h-screen bg-[#f4f2fb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300"
+      className="admin-theme flex h-dvh bg-background text-foreground transition-colors duration-300"
     >
       <AdminSidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AdminHeader />
-        <main className="admin-main flex-1 p-4 md:p-8 overflow-y-auto">{children}</main>
+        <main className="admin-main flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1800px] p-4 sm:p-6 lg:p-8">{children}</div>
+        </main>
       </div>
     </div>
   );

@@ -23,7 +23,7 @@ function getErrorTypeStyle(errorType: string, passed: boolean, status: string) {
     return { color: 'bg-yellow-600', label: 'Wrong Answer' };
   }
   if (errorType === 'Accepted' && passed) {
-    return { color: 'bg-emerald-600', label: 'Accepted' };
+    return { color: 'bg-primary', label: 'Accepted' };
   }
   return { color: 'bg-gray-600', label: status };
 }
@@ -56,20 +56,14 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
   return (
     <div
       className={`p-3 rounded-lg border ${
-        result.passed
-          ? 'bg-emerald-900/10 border-emerald-600/30'
-          : 'bg-red-900/10 border-red-600/30'
+        result.passed ? 'bg-primary/10 border-primary/30' : 'bg-red-900/10 border-red-600/30'
       }`}
     >
       <div className="flex items-center gap-2 mb-2 flex-wrap">
         {result.passed ? (
-          <div className="p-1.5 bg-emerald-600 rounded">
-            <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" />
-          </div>
+          <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" />
         ) : (
-          <div className="p-1.5 bg-red-600 rounded">
-            <XCircle className="w-3.5 h-3.5 text-white flex-shrink-0" />
-          </div>
+          <XCircle className="w-3.5 h-3.5 text-white flex-shrink-0" />
         )}
         <span className="font-bold text-sm text-gray-200">
           {isCustomInput ? 'Custom Input' : `Test Case ${testCaseNum}`}:{' '}
@@ -90,10 +84,10 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
       <div className="space-y-2">
         {shouldHideDetails ? (
           <div className="p-2 bg-gray-900/50 border border-gray-700 rounded-lg">
-            <div className="flex items-center gap-2 text-gray-400">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <span className="text-xs font-medium">🔒 Hidden Test Case</span>
             </div>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-muted-foreground mt-2">
               Input and output are hidden. Only pass/fail status is shown.
             </p>
           </div>
@@ -101,7 +95,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
           <>
             {isCustomInput ? (
               <div>
-                <span className="font-bold text-sm text-gray-300 mb-2 block flex items-center gap-2">
+                <span className="font-bold text-sm text-muted-foreground mb-2 block flex items-center gap-2">
                   <div className="w-2 h-2 bg-cyan-500 rounded-full"></div>
                   Custom Input:
                 </span>
@@ -112,7 +106,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
             ) : (
               result.input && (
                 <div>
-                  <span className="font-bold text-sm text-gray-300 mb-2 block flex items-center gap-2">
+                  <span className="font-bold text-sm text-muted-foreground mb-2 block flex items-center gap-2">
                     <div className="w-2 h-2 bg-cyan-500 rounded-full"></div>
                     Input:
                   </span>
@@ -125,11 +119,11 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
 
             {isCustomInput ? (
               <div>
-                <span className="font-bold text-sm text-gray-300 mb-2 block flex items-center gap-2">
+                <span className="font-bold text-sm text-muted-foreground mb-2 block flex items-center gap-2">
                   <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                   Your Output:
                 </span>
-                <pre className="mt-2 p-4 bg-[#0d0d0d] text-green-400 rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
+                <pre className="mt-2 p-4 bg-[#0d0d0d] text-primary rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
                   {result.actualOutput !== undefined &&
                   result.actualOutput !== null &&
                   result.actualOutput !== ''
@@ -141,11 +135,11 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
               result.actualOutput !== null &&
               result.actualOutput !== undefined && (
                 <div>
-                  <span className="font-bold text-sm text-gray-300 mb-2 block flex items-center gap-2">
+                  <span className="font-bold text-sm text-muted-foreground mb-2 block flex items-center gap-2">
                     <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                     Your Output:
                   </span>
-                  <pre className="mt-2 p-4 bg-[#0d0d0d] text-green-400 rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
+                  <pre className="mt-2 p-4 bg-[#0d0d0d] text-primary rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
                     {result.actualOutput || '(empty)'}
                   </pre>
                 </div>
@@ -154,7 +148,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
 
             {!isCustomInput && !result.passed && result.expectedOutput && (
               <div>
-                <span className="font-bold text-sm text-gray-300 mb-2 block flex items-center gap-2">
+                <span className="font-bold text-sm text-muted-foreground mb-2 block flex items-center gap-2">
                   <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
                   Expected Output:
                 </span>

@@ -246,14 +246,12 @@ export default function SpeakingQuestion({
   const remainingAttempts = maxReattempts !== undefined ? maxReattempts - attemptCount : null;
 
   return (
-    <div className="flex h-full flex-col bg-gray-50">
-      <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-pink-50 flex-shrink-0">
+    <div className="flex h-full flex-col bg-muted">
+      <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-purple-50 to-pink-50 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Mic className="w-5 h-5 text-purple-600" />
-            </div>
-            <h2 className="text-xl font-bold text-gray-900">Speaking Question</h2>
+            <Mic className="w-5 h-5 text-primary" />
+            <h2 className="text-xl font-bold text-foreground">Speaking Question</h2>
           </div>
           <div className="px-4 py-2 bg-amber-100 text-amber-800 rounded-lg text-sm font-bold border border-amber-300 shadow-sm">
             {points} {points === 1 ? 'point' : 'points'}
@@ -262,13 +260,13 @@ export default function SpeakingQuestion({
       </div>
 
       <div className="flex-1 flex overflow-hidden">
-        <div className="border-r border-gray-300 flex flex-col overflow-hidden bg-white shadow-lg w-[45%]">
-          <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-white">
+        <div className="border-r border-border flex flex-col overflow-hidden bg-secondary shadow-lg w-[45%]">
+          <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-secondary">
             <QuestionPrompt prompt={prompt} />
           </div>
         </div>
 
-        <div className="flex flex-col overflow-hidden bg-white shadow-lg w-[55%]">
+        <div className="flex flex-col overflow-hidden bg-secondary shadow-lg w-[55%]">
           <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="bg-gradient-to-br from-purple-50 to-pink-100 rounded-xl p-8 shadow-lg">
@@ -298,7 +296,7 @@ export default function SpeakingQuestion({
                         )}
                       </button>
                       <div className="space-y-2">
-                        <p className="text-lg font-semibold text-gray-700">
+                        <p className="text-lg font-semibold text-foreground">
                           {isRecording ? 'Recording...' : 'Click to Start Recording'}
                         </p>
                         {isRecording && (
@@ -308,7 +306,7 @@ export default function SpeakingQuestion({
                               {formatTime(recordingTime)}
                             </span>
                             {maxDurationSec && (
-                              <span className="text-sm text-gray-600">
+                              <span className="text-sm text-muted-foreground">
                                 / {formatTime(maxDurationSec)}
                               </span>
                             )}
@@ -349,7 +347,7 @@ export default function SpeakingQuestion({
                           <Trash2 className="w-6 h-6" />
                         </button>
                       </div>
-                      <p className="text-center text-sm text-gray-600">
+                      <p className="text-center text-sm text-muted-foreground">
                         {isPlaying ? 'Playing your recording...' : 'Review your recording'}
                       </p>
                     </div>
@@ -392,7 +390,7 @@ export default function SpeakingQuestion({
                         flex items-center justify-center gap-2
                         ${
                           success
-                            ? 'bg-green-600'
+                            ? 'bg-primary'
                             : isUploading
                               ? 'bg-gray-400 cursor-not-allowed'
                               : 'bg-purple-600 hover:bg-purple-700'
@@ -428,8 +426,8 @@ export default function SpeakingQuestion({
                   )}
 
                   {success && (
-                    <div className="w-full bg-green-50 border border-green-200 rounded-lg p-3">
-                      <div className="flex items-center gap-2 text-sm text-green-800">
+                    <div className="w-full bg-primary/10 border border-primary/20 rounded-lg p-3">
+                      <div className="flex items-center gap-2 text-sm text-primary">
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Your recording has been submitted successfully!</span>
                       </div>
@@ -440,7 +438,7 @@ export default function SpeakingQuestion({
             </div>
           </div>
 
-          <div className="border-t border-gray-200 bg-gray-50 px-6 py-4 flex justify-between items-center">
+          <div className="border-t border-border bg-muted px-6 py-4 flex justify-between items-center">
             <button
               type="button"
               onClick={onPrev}
@@ -449,8 +447,8 @@ export default function SpeakingQuestion({
                 px-4 py-2 rounded-lg font-medium transition-all
                 ${
                   canGoPrev
-                    ? 'bg-gray-200 hover:bg-gray-300 text-gray-800'
-                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    ? 'bg-muted hover:bg-border text-foreground'
+                    : 'bg-muted text-muted-foreground cursor-not-allowed'
                 }
               `}
             >
@@ -466,7 +464,7 @@ export default function SpeakingQuestion({
                   ${
                     canGoNext
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      : 'bg-border text-muted-foreground cursor-not-allowed'
                   }
                 `}
               >

@@ -13,15 +13,15 @@ type QuestionPromptProps = {
 const HEADING_CLASSES: Record<PromptSize, { h1: string; h2: string; h3: string; prose: string }> = {
   compact: {
     prose: 'prose prose-sm max-w-none',
-    h1: 'text-lg font-bold text-gray-900 mt-6 mb-4',
-    h2: 'text-base font-bold text-gray-900 mt-5 mb-3',
-    h3: 'text-sm font-semibold text-gray-900 mt-4 mb-2',
+    h1: 'text-lg font-bold text-foreground mt-6 mb-4',
+    h2: 'text-base font-bold text-foreground mt-5 mb-3',
+    h3: 'text-sm font-semibold text-foreground mt-4 mb-2',
   },
   default: {
     prose: 'prose prose-lg max-w-none',
-    h1: 'text-2xl font-bold text-gray-900 mt-8 mb-5',
-    h2: 'text-xl font-bold text-gray-900 mt-7 mb-4',
-    h3: 'text-lg font-semibold text-gray-900 mt-6 mb-3',
+    h1: 'text-2xl font-bold text-foreground mt-8 mb-5',
+    h2: 'text-xl font-bold text-foreground mt-7 mb-4',
+    h3: 'text-lg font-semibold text-foreground mt-6 mb-3',
   },
 };
 
@@ -53,7 +53,7 @@ function renderPromptHtml(prompt: string, size: PromptSize): string {
   html = html.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em class="italic">$1</em>');
   html = html.replace(
     /`([^`\n]+)`/g,
-    '<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800">$1</code>',
+    '<code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono text-foreground">$1</code>',
   );
   html = html.replace(/\n/g, '<br />');
   return html;
@@ -75,7 +75,7 @@ export default function QuestionPrompt({ prompt, size = 'default' }: QuestionPro
   return (
     <div className={HEADING_CLASSES[size].prose}>
       <div
-        className="text-gray-900 whitespace-pre-wrap leading-relaxed text-base font-medium"
+        className="text-foreground whitespace-pre-wrap leading-relaxed text-base font-medium"
         // Prompt markup is authored by exam administrators and follows the
         // restricted converter above, so it is treated as trusted content.
         dangerouslySetInnerHTML={{ __html: html }}

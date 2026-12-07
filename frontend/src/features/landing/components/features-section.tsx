@@ -36,7 +36,7 @@ const features = [
   {
     icon: Trophy,
     title: 'Gamified Experience',
-    desc: 'Points, rankings, redeemable rewards, and achievement badges to boost engagement.',
+    desc: 'Rankings, streaks, and achievement badges to keep learners engaged.',
     accent: '#dc2626',
   },
   {
@@ -127,7 +127,7 @@ export default function FeaturesSection() {
       <div className="max-w-6xl mx-auto px-6">
         <SectionHeading
           wrapperClassName="feat-heading invisible text-center mb-14"
-          badgeClassName="inline-flex items-center text-xs font-semibold text-blue-700 dark:text-blue-200 bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-slate-700 rounded-full px-3 py-1 mb-4"
+          badgeClassName="inline-flex items-center text-xs font-semibold text-blue-700 dark:text-blue-200 bg-blue-50 dark:bg-secondary border border-blue-100 dark:border-border rounded-full px-3 py-1 mb-4"
           badge="Features"
           title={
             <>
@@ -144,7 +144,7 @@ export default function FeaturesSection() {
           {features.map((f) => (
             <div
               key={f.title}
-              className="feat-card invisible group relative rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 hover:border-gray-300 dark:hover:border-slate-700 hover:shadow-lg hover:shadow-gray-100/80 dark:hover:shadow-black/20 transition-all duration-300"
+              className="feat-card invisible group relative rounded-2xl border border-border bg-secondary p-6 hover:border-border dark:hover:border-border hover:shadow-lg hover:shadow-gray-100/80 dark:hover:shadow-black/20 transition-all duration-300"
             >
               <div
                 className="feat-icon-bar absolute top-0 left-6 right-6 h-0.5 rounded-b origin-left"
@@ -157,10 +157,10 @@ export default function FeaturesSection() {
               >
                 <f.icon className="w-5 h-5" style={{ color: f.accent }} />
               </div>
-              <h3 className="text-base font-semibold text-gray-900 dark:text-slate-100 mb-1.5">
-                {f.title}
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-slate-300 leading-relaxed">{f.desc}</p>
+              <h3 className="text-base font-semibold text-foreground mb-1.5">{f.title}</h3>
+              <p className="text-sm text-muted-foreground dark:text-foreground leading-relaxed">
+                {f.desc}
+              </p>
             </div>
           ))}
         </div>

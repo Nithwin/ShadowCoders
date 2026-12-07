@@ -58,8 +58,8 @@ export function PerformanceChart({ responses, maxScore }: PerformanceChartProps)
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-      <h2 className="text-xl font-bold text-gray-900 mb-6">Performance Breakdown</h2>
+    <div className="bg-secondary rounded-xl border border-border shadow-sm p-6">
+      <h2 className="text-xl font-bold text-foreground mb-6">Performance Breakdown</h2>
 
       <div className="space-y-6">
         {types.map((type) => {
@@ -73,32 +73,32 @@ export function PerformanceChart({ responses, maxScore }: PerformanceChartProps)
             <div key={type}>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-gray-700">{type}</span>
-                  <span className="text-xs text-gray-500">({total} questions)</span>
+                  <span className="text-sm font-semibold text-foreground">{type}</span>
+                  <span className="text-xs text-muted-foreground">({total} questions)</span>
                 </div>
                 <div className="flex items-center gap-3 text-xs">
                   <div className="flex items-center gap-1">
-                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                    <span className="text-gray-600">{stats.correct}</span>
+                    <div className="w-3 h-3 rounded-full bg-primary"></div>
+                    <span className="text-muted-foreground">{stats.correct}</span>
                   </div>
                   {stats.partial > 0 && (
                     <div className="flex items-center gap-1">
                       <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                      <span className="text-gray-600">{stats.partial}</span>
+                      <span className="text-muted-foreground">{stats.partial}</span>
                     </div>
                   )}
                   <div className="flex items-center gap-1">
                     <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                    <span className="text-gray-600">{stats.incorrect}</span>
+                    <span className="text-muted-foreground">{stats.incorrect}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="relative h-8 bg-gray-100 rounded-full overflow-hidden">
+              <div className="relative h-8 bg-muted rounded-full overflow-hidden">
                 <div className="absolute inset-0 flex">
                   {correctPercent > 0 && (
                     <div
-                      className="bg-green-500 h-full transition-all duration-1000 ease-out"
+                      className="bg-primary h-full transition-all duration-1000 ease-out"
                       style={{ width: `${correctPercent}%` }}
                       title={`Correct: ${stats.correct}`}
                     />
@@ -124,19 +124,19 @@ export function PerformanceChart({ responses, maxScore }: PerformanceChartProps)
         })}
       </div>
 
-      <div className="mt-6 pt-6 border-t border-gray-200">
+      <div className="mt-6 pt-6 border-t border-border">
         <div className="flex items-center justify-center gap-6 text-sm">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded-full bg-green-500"></div>
-            <span className="text-gray-600">Correct</span>
+            <div className="w-4 h-4 rounded-full bg-primary"></div>
+            <span className="text-muted-foreground">Correct</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded-full bg-yellow-500"></div>
-            <span className="text-gray-600">Partial</span>
+            <span className="text-muted-foreground">Partial</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded-full bg-red-500"></div>
-            <span className="text-gray-600">Incorrect</span>
+            <span className="text-muted-foreground">Incorrect</span>
           </div>
         </div>
       </div>

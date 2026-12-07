@@ -139,7 +139,7 @@ export default function ExamTimer({
           ? 'bg-red-50 text-red-700 border-red-300 animate-pulse'
           : timeRemaining < 600
             ? 'bg-yellow-50 text-yellow-700 border-yellow-300'
-            : 'bg-green-50 text-green-700 border-green-300'
+            : 'bg-primary/10 text-primary border-primary/30'
       }`}
     >
       <Clock className="w-5 h-5" />

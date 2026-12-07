@@ -9,11 +9,11 @@ interface SchemaVisualizationProps {
 
 function TableVisualization({ table }: { table: TableData }) {
   return (
-    <div className="border border-primary/20 rounded-lg overflow-hidden bg-secondary shadow-sm">
+    <div className="border border-border rounded-lg overflow-hidden bg-secondary shadow-sm">
       <div className="bg-primary/10 px-4 py-3 border-b border-primary/20">
         <div className="flex items-center gap-2">
-          <Table2 className="w-5 h-5 text-primary/70" />
-          <h3 className="font-mono font-bold text-primary text-lg">{table.name}</h3>
+          <Table2 className="w-5 h-5 text-foreground/70" />
+          <h3 className="font-mono font-bold text-foreground text-lg">{table.name}</h3>
         </div>
       </div>
 
@@ -24,11 +24,11 @@ function TableVisualization({ table }: { table: TableData }) {
               {table.columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className="px-4 py-2 text-left text-sm font-semibold text-primary border-b border-primary/10"
+                  className="px-4 py-2 text-left text-sm font-semibold text-foreground border-b border-primary/10"
                 >
                   <div className="flex flex-col">
                     <span className="font-mono">{col.name}</span>
-                    <span className="text-xs text-primary/60 font-normal">{col.type}</span>
+                    <span className="text-xs text-foreground/60 font-normal">{col.type}</span>
                   </div>
                 </th>
               ))}
@@ -41,7 +41,7 @@ function TableVisualization({ table }: { table: TableData }) {
                   {row.map((cell, cellIdx) => (
                     <td
                       key={cellIdx}
-                      className="px-4 py-2 text-sm text-primary/80 font-mono border-b border-primary/5"
+                      className="px-4 py-2 text-sm text-foreground/80 font-mono border-b border-primary/5"
                     >
                       {cell}
                     </td>
@@ -52,7 +52,7 @@ function TableVisualization({ table }: { table: TableData }) {
               <tr>
                 <td
                   colSpan={table.columns.length}
-                  className="px-4 py-3 text-center text-sm text-primary/50 italic"
+                  className="px-4 py-3 text-center text-sm text-foreground/50 italic"
                 >
                   No sample data
                 </td>

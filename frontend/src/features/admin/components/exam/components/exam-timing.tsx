@@ -32,12 +32,10 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
       <div className="space-y-6">
         {/* Section Header */}
         <div className="flex items-center gap-3 pb-4 border-b border-primary/10">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <Clock className="w-5 h-5 text-primary" />
-          </div>
+          <Clock className="w-5 h-5 text-foreground" />
           <div>
-            <h3 className="text-lg font-semibold text-primary">Schedule & Timing</h3>
-            <p className="text-sm text-primary/60">Configure when and how long the exam runs</p>
+            <h3 className="text-lg font-semibold text-foreground">Schedule & Timing</h3>
+            <p className="text-sm text-foreground/60">Configure when and how long the exam runs</p>
           </div>
         </div>
 
@@ -46,12 +44,12 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
           <div>
             <label
               htmlFor="startAt"
-              className="block text-sm font-semibold text-primary mb-2 flex items-center gap-2"
+              className="block text-sm font-semibold text-foreground mb-2 flex items-center gap-2"
             >
               Start Time <span className="text-red-500">*</span>
               <Tooltip>
                 <TooltipTrigger type="button">
-                  <HelpCircle className="w-3.5 h-3.5 text-primary/50" />
+                  <HelpCircle className="w-3.5 h-3.5 text-foreground/50" />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>When students can begin taking the exam</p>
@@ -75,12 +73,12 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
           <div>
             <label
               htmlFor="endAt"
-              className="block text-sm font-semibold text-primary mb-2 flex items-center gap-2"
+              className="block text-sm font-semibold text-foreground mb-2 flex items-center gap-2"
             >
               End Time <span className="text-red-500">*</span>
               <Tooltip>
                 <TooltipTrigger type="button">
-                  <HelpCircle className="w-3.5 h-3.5 text-primary/50" />
+                  <HelpCircle className="w-3.5 h-3.5 text-foreground/50" />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>When the exam closes (no new attempts allowed)</p>
@@ -115,12 +113,12 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
             <div>
               <label
                 htmlFor="durationMins"
-                className="block text-sm font-semibold text-primary mb-2 flex items-center gap-2"
+                className="block text-sm font-semibold text-foreground mb-2 flex items-center gap-2"
               >
                 Overall Duration (minutes) <span className="text-red-500">*</span>
                 <Tooltip>
                   <TooltipTrigger type="button">
-                    <HelpCircle className="w-3.5 h-3.5 text-primary/50" />
+                    <HelpCircle className="w-3.5 h-3.5 text-foreground/50" />
                   </TooltipTrigger>
                   <TooltipContent>
                     <p>How long students have to complete the full exam</p>
@@ -144,10 +142,10 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
             </div>
           ) : (
             <div className="md:col-span-1">
-              <label className="block text-sm font-semibold text-primary mb-2">
+              <label className="block text-sm font-semibold text-foreground mb-2">
                 Overall Duration
               </label>
-              <div className="h-10 px-3 rounded-md border border-primary/20 bg-primary/5 text-primary/60 flex items-center text-sm">
+              <div className="h-10 px-3 rounded-md border border-border bg-primary/5 text-foreground/60 flex items-center text-sm">
                 Auto-calculated from section durations in Both mode
               </div>
               {/* Keep required form field registered with existing value for backend compatibility. */}
@@ -157,12 +155,12 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
           <div>
             <label
               htmlFor="timingMode"
-              className="block text-sm font-semibold text-primary mb-2 flex items-center gap-2"
+              className="block text-sm font-semibold text-foreground mb-2 flex items-center gap-2"
             >
               Timing Mode <span className="text-red-500">*</span>
               <Tooltip>
                 <TooltipTrigger type="button">
-                  <HelpCircle className="w-3.5 h-3.5 text-primary/50" />
+                  <HelpCircle className="w-3.5 h-3.5 text-foreground/50" />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>
@@ -176,7 +174,7 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
             <select
               id="timingMode"
               {...register('timingMode')}
-              className="flex h-10 w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="flex h-10 w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <option value={TimingMode.OVERALL_ONLY}>Overall Only</option>
               <option value={TimingMode.BOTH}>Both</option>
@@ -191,12 +189,12 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
           <div>
             <label
               htmlFor="sectionLockPolicy"
-              className="block text-sm font-semibold text-primary mb-2 flex items-center gap-2"
+              className="block text-sm font-semibold text-foreground mb-2 flex items-center gap-2"
             >
               Section Lock Policy <span className="text-red-500">*</span>
               <Tooltip>
                 <TooltipTrigger type="button">
-                  <HelpCircle className="w-3.5 h-3.5 text-primary/50" />
+                  <HelpCircle className="w-3.5 h-3.5 text-foreground/50" />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>
@@ -212,7 +210,7 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
             <select
               id="sectionLockPolicy"
               {...register('sectionLockPolicy')}
-              className="flex h-10 w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="flex h-10 w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <option value={SectionLockPolicy.NONE}>None</option>
               <option value={SectionLockPolicy.LOCK_ON_COMPLETE}>Lock on Complete</option>
@@ -229,8 +227,8 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="p-3 rounded-lg border border-primary/15 bg-primary/5">
-            <p className="text-xs font-semibold text-primary/90">Current Timing Strategy</p>
-            <p className="text-xs text-primary/70 mt-1">
+            <p className="text-xs font-semibold text-foreground/90">Current Timing Strategy</p>
+            <p className="text-xs text-foreground/70 mt-1">
               {timingMode === TimingMode.OVERALL_ONLY &&
                 'One global exam timer. Section durations are optional and informational.'}
               {timingMode === TimingMode.BOTH &&
@@ -238,8 +236,8 @@ export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
             </p>
           </div>
           <div className="p-3 rounded-lg border border-primary/15 bg-primary/5">
-            <p className="text-xs font-semibold text-primary/90">Current Lock Strategy</p>
-            <p className="text-xs text-primary/70 mt-1">
+            <p className="text-xs font-semibold text-foreground/90">Current Lock Strategy</p>
+            <p className="text-xs text-foreground/70 mt-1">
               {lockPolicy === SectionLockPolicy.NONE &&
                 'Sections are unlocked. Students can navigate freely.'}
               {lockPolicy === SectionLockPolicy.LOCK_ON_COMPLETE &&

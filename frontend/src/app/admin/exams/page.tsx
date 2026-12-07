@@ -7,6 +7,7 @@ import { Plus, Search, Edit, Trash2, Eye, Activity, RefreshCw } from 'lucide-rea
 import { ExamStatus } from '@/types';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Exam = {
   id: string;
@@ -171,14 +172,14 @@ export default function ExamManagementPage() {
   };
 
   return (
-    <div className="text-primary">
+    <div className="text-foreground">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-4xl font-bold font-alan-sans">Exam Management</h1>
+        <PageTitle>Exam Management</PageTitle>
         <div className="flex gap-2">
           <button
             onClick={() => fetchExams()}
             disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-secondary text-primary rounded-lg shadow-md hover:bg-secondary/80 transition-colors border border-primary/10"
+            className="flex items-center gap-2 px-4 py-2 bg-secondary text-foreground rounded-lg shadow-md hover:bg-secondary/80 transition-colors border border-border"
           >
             <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh
@@ -205,7 +206,7 @@ export default function ExamManagementPage() {
               className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 activeStatus === status
                   ? 'bg-secondary shadow'
-                  : 'text-primary/70 hover:bg-secondary/50 hover:text-primary'
+                  : 'text-foreground/70 hover:bg-secondary/50 hover:text-foreground'
               }`}
             >
               {status}
@@ -223,31 +224,31 @@ export default function ExamManagementPage() {
             }}
             className="w-full md:w-64 pl-10 pr-4 py-2 rounded-lg bg-primary/10 border border-transparent focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
-          <Search className="w-5 h-5 text-primary/40 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-5 h-5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
         </div>
       </div>
 
       <div className="bg-secondary rounded-lg shadow-md overflow-hidden">
-        {isLoading && <div className="p-6 text-center text-primary/70">Loading exams...</div>}
+        {isLoading && <div className="p-6 text-center text-foreground/70">Loading exams...</div>}
         {error && <div className="p-6 text-center text-red-500">{error}</div>}
         {!isLoading && !error && exams.length === 0 && (
-          <div className="p-6 text-center text-primary/60">No exams found.</div>
+          <div className="p-6 text-center text-foreground/60">No exams found.</div>
         )}
 
         {!isLoading && !error && exams.length > 0 && (
           <table className="w-full min-w-[600px]">
             <thead className="bg-primary/5 border-b border-primary/10">
               <tr>
-                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                   Title
                 </th>
-                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                   Status
                 </th>
-                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                   Start Date
                 </th>
-                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                   Actions
                 </th>
               </tr>
@@ -261,7 +262,7 @@ export default function ExamManagementPage() {
                     <td className="p-3">
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          displayStatus === 'PUBLISHED' ? 'bg-green-100 text-green-800' : ''
+                          displayStatus === 'PUBLISHED' ? 'bg-primary/10 text-primary' : ''
                         } ${displayStatus === 'DRAFT' ? 'bg-yellow-100 text-yellow-800' : ''} ${
                           displayStatus === 'CLOSED' ? 'bg-red-100 text-red-800' : ''
                         }`}
@@ -269,11 +270,11 @@ export default function ExamManagementPage() {
                         {displayStatus}
                       </span>
                     </td>
-                    <td className="p-3 text-sm text-primary/70">
+                    <td className="p-3 text-sm text-foreground/70">
                       {new Date(exam.startAt).toLocaleString()}
                     </td>
                     <td className="p-3">
-                      <div className="flex gap-2 text-primary/70">
+                      <div className="flex gap-2 text-foreground/70">
                         <Link
                           href={`/admin/exams/${exam.id}/monitor`}
                           title="Live Monitor"
@@ -291,7 +292,7 @@ export default function ExamManagementPage() {
                         <Link
                           href={`/admin/exams/${exam.id}/edit`}
                           title="Edit Exam"
-                          className="p-1.5 hover:text-green-600"
+                          className="p-1.5 hover:text-primary"
                         >
                           <Edit className="w-4 h-4" />
                         </Link>
@@ -314,7 +315,7 @@ export default function ExamManagementPage() {
 
       {meta && meta.totalPages > 1 && (
         <div className="flex justify-between items-center mt-4">
-          <span className="text-sm text-primary/70">
+          <span className="text-sm text-foreground/70">
             Showing page {meta.page} of {meta.totalPages} ({meta.totalCount} total exams)
           </span>
           <div className="flex gap-2">

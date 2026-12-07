@@ -53,7 +53,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
     }
     return {
       label: 'Completed',
-      color: 'bg-gray-100 text-gray-800',
+      color: 'bg-muted text-foreground',
       icon: <CheckCircle2 className="w-4 h-4" />,
       canStart: false,
       canRetake: false,
@@ -72,7 +72,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
   if (isWithinTimeWindow) {
     return {
       label: 'Live',
-      color: 'bg-green-100 text-green-800',
+      color: 'bg-primary/10 text-primary',
       icon: <Play className="w-4 h-4" />,
       canStart: true,
       canRetake: false,
@@ -80,7 +80,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
   }
   return {
     label: 'Completed',
-    color: 'bg-gray-100 text-gray-800',
+    color: 'bg-muted text-foreground',
     icon: <CheckCircle2 className="w-4 h-4" />,
     canStart: false,
     canRetake: false,

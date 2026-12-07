@@ -143,7 +143,7 @@ export default function CodeEditor({
             <div className="flex items-center justify-center h-full bg-[#1e1e1e]">
               <div className="text-center">
                 <Loader2 className="w-8 h-8 animate-spin text-blue-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-400">Loading code editor...</p>
+                <p className="text-sm text-muted-foreground">Loading code editor...</p>
               </div>
             </div>
           }

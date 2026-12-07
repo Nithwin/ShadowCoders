@@ -21,18 +21,16 @@ export function ExamBasicInfo({ register, errors }: ExamBasicInfoProps) {
     <div className="space-y-6">
       {/* Section Header */}
       <div className="flex items-center gap-3 pb-4 border-b border-primary/10">
-        <div className="p-2 bg-primary/10 rounded-lg">
-          <FileText className="w-5 h-5 text-primary" />
-        </div>
+        <FileText className="w-5 h-5 text-foreground" />
         <div>
-          <h3 className="text-lg font-semibold text-primary">Basic Information</h3>
-          <p className="text-sm text-primary/60">Set the exam title and description</p>
+          <h3 className="text-lg font-semibold text-foreground">Basic Information</h3>
+          <p className="text-sm text-foreground/60">Set the exam title and description</p>
         </div>
       </div>
 
       {/* Title */}
       <div>
-        <label htmlFor="title" className="block text-sm font-semibold text-primary mb-2">
+        <label htmlFor="title" className="block text-sm font-semibold text-foreground mb-2">
           Exam Title <span className="text-red-500">*</span>
         </label>
         <Input
@@ -47,21 +45,21 @@ export function ExamBasicInfo({ register, errors }: ExamBasicInfoProps) {
             {errors.title.message}
           </p>
         )}
-        <p className="mt-1.5 text-xs text-primary/60">
+        <p className="mt-1.5 text-xs text-foreground/60">
           Choose a clear, descriptive title that students will recognize
         </p>
       </div>
 
       {/* Description */}
       <div>
-        <label htmlFor="description" className="block text-sm font-semibold text-primary mb-2">
+        <label htmlFor="description" className="block text-sm font-semibold text-foreground mb-2">
           Description
         </label>
         <textarea
           id="description"
           rows={4}
           {...register('description')}
-          className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+          className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
           placeholder="Optional exam description or instructions for students"
         />
         {errors.description && (
@@ -70,7 +68,7 @@ export function ExamBasicInfo({ register, errors }: ExamBasicInfoProps) {
             {errors.description.message}
           </p>
         )}
-        <p className="mt-1.5 text-xs text-primary/60">
+        <p className="mt-1.5 text-xs text-foreground/60">
           Add instructions, topics covered, or any important information for students
         </p>
       </div>

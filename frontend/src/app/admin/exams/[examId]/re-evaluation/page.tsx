@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Attempt = {
   id: string;
@@ -196,13 +197,13 @@ export default function BulkReEvaluationPage() {
   };
 
   return (
-    <div className="text-primary min-h-screen bg-gradient-to-br from-background via-background to-primary/5 p-8">
+    <div className="text-foreground min-h-screen bg-background p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <Link
             href={`/admin/exams/${examId}/submissions`}
-            className="inline-flex items-center gap-2 text-sm text-primary/70 hover:text-primary mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Submissions
@@ -210,8 +211,8 @@ export default function BulkReEvaluationPage() {
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 className="text-4xl font-bold font-alan-sans mb-2">Bulk Re-evaluation</h1>
-              <p className="text-primary/70">
+              <PageTitle className="mb-2">Bulk Re-evaluation</PageTitle>
+              <p className="text-foreground/70">
                 Sequentially re-grade student attempts to fix scoring issues.
               </p>
             </div>
@@ -221,7 +222,7 @@ export default function BulkReEvaluationPage() {
                 <>
                   <Button
                     onClick={() => startReEvaluation(true)}
-                    className="bg-secondary border-2 border-primary/20 hover:border-primary/40 text-primary px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300"
+                    className="bg-secondary border border-border hover:border-primary/40 text-foreground px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300"
                     disabled={isProcessing}
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -254,7 +255,7 @@ export default function BulkReEvaluationPage() {
 
         {/* Progress Bar */}
         {attempts.length > 0 && (
-          <div className="mb-6 bg-secondary rounded-full h-4 overflow-hidden border border-primary/10">
+          <div className="mb-6 bg-secondary rounded-full h-4 overflow-hidden border border-border">
             <div
               className="h-full bg-purple-600 transition-all duration-300"
               style={{ width: `${(processedCount / attempts.length) * 100}%` }}
@@ -263,20 +264,20 @@ export default function BulkReEvaluationPage() {
         )}
 
         {/* Table */}
-        <div className="bg-secondary rounded-xl shadow-lg border border-primary/10 overflow-hidden">
+        <div className="bg-secondary rounded-xl shadow-lg border border-border overflow-hidden">
           {isLoading ? (
             <div className="p-12 flex justify-center">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <Loader2 className="w-8 h-8 animate-spin text-foreground" />
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-primary/5 border-b border-primary/10">
                   <tr>
-                    <th className="p-4 font-semibold text-primary/70">Student</th>
-                    <th className="p-4 font-semibold text-primary/70">Current Score</th>
-                    <th className="p-4 font-semibold text-primary/70">Status</th>
-                    <th className="p-4 font-semibold text-primary/70">New Score</th>
+                    <th className="p-4 font-semibold text-foreground/70">Student</th>
+                    <th className="p-4 font-semibold text-foreground/70">Current Score</th>
+                    <th className="p-4 font-semibold text-foreground/70">Status</th>
+                    <th className="p-4 font-semibold text-foreground/70">New Score</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary/5">
@@ -286,8 +287,8 @@ export default function BulkReEvaluationPage() {
                     return (
                       <tr key={attempt.id} className="hover:bg-primary/5 transition-colors">
                         <td className="p-4">
-                          <p className="font-bold text-primary">{attempt.student.name}</p>
-                          <p className="text-sm text-primary/60">{attempt.student.email}</p>
+                          <p className="font-bold text-foreground">{attempt.student.name}</p>
+                          <p className="text-sm text-foreground/60">{attempt.student.email}</p>
                         </td>
                         <td className="p-4 font-medium">
                           {attempt.score !== null ? Math.round(Number(attempt.score)) : '-'} /{' '}
@@ -295,7 +296,7 @@ export default function BulkReEvaluationPage() {
                         </td>
                         <td className="p-4">
                           {state.status === 'PENDING' && (
-                            <span className="inline-flex items-center text-primary/40 text-sm">
+                            <span className="inline-flex items-center text-foreground/40 text-sm">
                               <AlertCircle className="w-4 h-4 mr-1" /> Pending
                             </span>
                           )}
@@ -305,7 +306,7 @@ export default function BulkReEvaluationPage() {
                             </span>
                           )}
                           {state.status === 'DONE' && (
-                            <span className="inline-flex items-center text-green-600 text-sm font-semibold">
+                            <span className="inline-flex items-center text-primary text-sm font-semibold">
                               <CheckCircle2 className="w-4 h-4 mr-1" /> Done
                             </span>
                           )}
@@ -318,7 +319,7 @@ export default function BulkReEvaluationPage() {
                         <td className="p-4">
                           {state.newScore !== null ? (
                             <span
-                              className={`font-bold ${Math.round(state.newScore) !== Math.round(Number(attempt.score || 0)) ? 'text-purple-600' : 'text-primary'}`}
+                              className={`font-bold ${Math.round(state.newScore) !== Math.round(Number(attempt.score || 0)) ? 'text-purple-600' : 'text-foreground'}`}
                             >
                               {Math.round(state.newScore)}
                             </span>
@@ -328,7 +329,7 @@ export default function BulkReEvaluationPage() {
                           {state.newScore !== null &&
                             Math.round(state.newScore) !==
                               Math.round(Number(attempt.score || 0)) && (
-                              <span className="text-xs text-primary/40 ml-2">
+                              <span className="text-xs text-foreground/40 ml-2">
                                 (was {Math.round(Number(attempt.score || 0))})
                               </span>
                             )}

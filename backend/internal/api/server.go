@@ -96,11 +96,6 @@ func (s *Server) apiRoutes(r chiRouter) {
 		r.Post("/student/attempts/{attemptId}/submit", s.submitAttempt)
 		r.Post("/student/attempts/{attemptId}/run-code", s.runAttemptCode)
 
-		r.Get("/student/points", s.getMyPoints)
-		r.Get("/student/points/history", s.getMyPointsHistory)
-		r.Get("/student/redeem/items", s.listAvailableRedeemItems)
-		r.Post("/student/redeem/orders", s.createRedeemOrder)
-		r.Get("/student/redeem/orders", s.listMyRedeemOrders)
 		r.Get("/student/analytics/insights", s.studentInsights)
 		r.Get("/student/activity", s.studentActivity)
 		r.Get("/student/stats", s.studentStats)
@@ -180,17 +175,6 @@ func (s *Server) apiRoutes(r chiRouter) {
 			r.Post("/leetcode/sync", s.leetcodeSync)
 			r.Get("/leetcode/stats", s.leetcodeStats)
 
-			r.Post("/admin/points/adjust", s.adjustPoints)
-			r.Post("/admin/points/add-by-email", s.addPointsByEmail)
-			r.Post("/admin/exams/{examId}/award-points", s.awardExamPoints)
-
-			r.Get("/admin/redeem/items", s.listAllRedeemItems)
-			r.Post("/admin/redeem/items", s.createRedeemItem)
-			r.Put("/admin/redeem/items/{id}", s.updateRedeemItem)
-			r.Get("/admin/redeem/orders", s.listAllRedeemOrders)
-			r.Get("/admin/redeem/orders/{id}", s.getRedeemOrder)
-			r.Put("/admin/redeem/orders/{id}", s.updateRedeemOrder)
-
 			r.Get("/reports", s.listReports)
 			r.Patch("/reports/{reportId}/status", s.updateReportStatus)
 
@@ -201,7 +185,6 @@ func (s *Server) apiRoutes(r chiRouter) {
 			r.Delete("/admin/rubrics/{rubricId}", s.deleteRubric)
 
 			r.Post("/admin/assets", s.createAdminAsset)
-			r.Get("/admin/system/resources", s.systemResources)
 		})
 	})
 }

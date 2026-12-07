@@ -9,6 +9,7 @@ import LeetCodeStatsCards from './components/leetcode-stats-cards';
 import LeetCodeFilters from './components/leetcode-filters';
 import LeetCodeTable from './components/leetcode-table';
 import LeetCodeExportModal from './components/leetcode-export-modal';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Admin dashboard for tracking student LeetCode profiles, syncing stats and
@@ -102,8 +103,8 @@ export default function LeetCodeDashboard() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">LeetCode Dashboard</h1>
-          <p className="text-primary/60 mt-1">Track and analyze student LeetCode performance</p>
+          <PageTitle>LeetCode Dashboard</PageTitle>
+          <p className="text-foreground/60 mt-1">Track and analyze student LeetCode performance</p>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -116,7 +117,7 @@ export default function LeetCodeDashboard() {
           </button>
           <button
             onClick={() => setShowExportModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-600/20"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary/90 transition-all shadow-lg"
           >
             <FileSpreadsheet className="w-4 h-4" />
             Export Excel

@@ -24,33 +24,33 @@ export function ExamPagination({ meta, currentPage, onPageChange }: ExamPaginati
 
   return (
     <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mt-8 pt-6 border-t border-primary/10">
-      <div className="flex items-center gap-2 text-sm text-primary/70">
-        <TrendingUp className="w-4 h-4 text-primary/50" />
+      <div className="flex items-center gap-2 text-sm text-foreground/70">
+        <TrendingUp className="w-4 h-4 text-foreground/50" />
         <span className="font-medium">
-          Showing page <span className="font-bold text-primary">{meta.page}</span> of{' '}
-          <span className="font-bold text-primary">{meta.totalPages}</span>
+          Showing page <span className="font-bold text-foreground">{meta.page}</span> of{' '}
+          <span className="font-bold text-foreground">{meta.totalPages}</span>
         </span>
-        <span className="text-primary/50">•</span>
-        <span className="text-primary/60">{meta.totalCount} total exams</span>
+        <span className="text-foreground/50">•</span>
+        <span className="text-foreground/60">{meta.totalCount} total exams</span>
       </div>
       <div className="flex items-center gap-2">
         <Button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="flex items-center gap-2 px-4 py-2 bg-secondary border-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5 text-primary rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+          className="flex items-center gap-2 px-4 py-2 bg-secondary border border-border hover:border-primary/40 hover:bg-primary/5 text-foreground rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
         >
           <ChevronLeft className="w-4 h-4" />
           Previous
         </Button>
-        <div className="px-4 py-2 bg-primary/10 rounded-xl border-2 border-primary/20">
-          <span className="text-sm font-bold text-primary">
+        <div className="px-4 py-2 bg-primary/10 rounded-xl border border-border">
+          <span className="text-sm font-bold text-foreground">
             {currentPage} / {meta.totalPages}
           </span>
         </div>
         <Button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === (meta?.totalPages || 1)}
-          className="flex items-center gap-2 px-4 py-2 bg-secondary border-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5 text-primary rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+          className="flex items-center gap-2 px-4 py-2 bg-secondary border border-border hover:border-primary/40 hover:bg-primary/5 text-foreground rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
         >
           Next
           <ChevronRight className="w-4 h-4" />

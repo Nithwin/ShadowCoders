@@ -30,8 +30,8 @@ export default function ExamTabs({ activeTab, onTabChange }: ExamTabsProps) {
           onClick={() => onTabChange(tab.id)}
           className={`py-3 px-6 font-medium text-sm transition-colors whitespace-nowrap ${
             activeTab === tab.id
-              ? 'border-b-2 border-primary text-primary'
-              : 'text-primary/60 hover:text-primary/80'
+              ? 'border-b-2 border-primary text-foreground'
+              : 'text-foreground/60 hover:text-foreground/80'
           }`}
         >
           {tab.label}

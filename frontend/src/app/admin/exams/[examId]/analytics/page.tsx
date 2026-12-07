@@ -34,6 +34,7 @@ import {
   ComposedChart,
 } from 'recharts';
 import Link from 'next/link';
+import { PageTitle } from '@/components/ui/page-title';
 
 type AnalyticsData = {
   statistics: {
@@ -191,8 +192,8 @@ export default function ExamAnalyticsPage() {
     return (
       <div className="flex-center min-h-screen bg-gradient-to-br from-primary/5 via-secondary to-primary/5">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-primary/70">Loading analytics...</p>
+          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
+          <p className="text-foreground/70">Loading analytics...</p>
         </div>
       </div>
     );
@@ -233,17 +234,15 @@ export default function ExamAnalyticsPage() {
         <div className="mb-6">
           <Link
             href={`/admin/exams/${examId}/submissions`}
-            className="inline-flex items-center gap-2 text-primary/70 hover:text-primary mb-4 transition-colors"
+            className="inline-flex items-center gap-2 text-foreground/70 hover:text-foreground mb-4 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Submissions
           </Link>
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-4xl font-bold font-alan-sans mb-2 text-primary">
-                Analytics Dashboard
-              </h1>
-              <p className="text-xl text-primary/70">{stats.exam.title}</p>
+              <PageTitle className="mb-2">Analytics Dashboard</PageTitle>
+              <p className="text-xl text-foreground/70">{stats.exam.title}</p>
             </div>
             <button
               onClick={() => {
@@ -259,66 +258,60 @@ export default function ExamAnalyticsPage() {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/5 rounded-xl p-6 border border-blue-500/20">
+          <div className="surface-card rounded-xl p-6">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-2 bg-blue-500/20 rounded-lg">
-                <Users className="w-6 h-6 text-blue-500" />
-              </div>
+              <Users className="w-6 h-6 text-muted-foreground" />
             </div>
-            <h3 className="text-3xl font-bold text-primary mb-1">{stats.submittedAttempts}</h3>
-            <p className="text-sm text-primary/60">Submissions</p>
-            <p className="text-xs text-primary/50 mt-1">{stats.totalAttempts} total attempts</p>
+            <h3 className="text-3xl font-bold text-foreground mb-1">{stats.submittedAttempts}</h3>
+            <p className="text-sm text-foreground/60">Submissions</p>
+            <p className="text-xs text-foreground/50 mt-1">{stats.totalAttempts} total attempts</p>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500/10 to-green-600/5 rounded-xl p-6 border border-green-500/20">
+          <div className="surface-card rounded-xl p-6">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-2 bg-green-500/20 rounded-lg">
-                <Award className="w-6 h-6 text-green-500" />
-              </div>
+              <Award className="w-6 h-6 text-muted-foreground" />
             </div>
-            <h3 className="text-3xl font-bold text-primary mb-1">
+            <h3 className="text-3xl font-bold text-foreground mb-1">
               {stats.averagePercentage.toFixed(1)}%
             </h3>
-            <p className="text-sm text-primary/60">Average Score</p>
-            <p className="text-xs text-primary/50 mt-1">
+            <p className="text-sm text-foreground/60">Average Score</p>
+            <p className="text-xs text-foreground/50 mt-1">
               {stats.averageScore.toFixed(2)} / {stats.highestScore.toFixed(2)}
             </p>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500/10 to-purple-600/5 rounded-xl p-6 border border-purple-500/20">
+          <div className="surface-card rounded-xl p-6">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-2 bg-purple-500/20 rounded-lg">
-                <Target className="w-6 h-6 text-purple-500" />
-              </div>
+              <Target className="w-6 h-6 text-muted-foreground" />
             </div>
-            <h3 className="text-3xl font-bold text-primary mb-1">
+            <h3 className="text-3xl font-bold text-foreground mb-1">
               {stats.completionRate.toFixed(1)}%
             </h3>
-            <p className="text-sm text-primary/60">Completion Rate</p>
-            <p className="text-xs text-primary/50 mt-1">{stats.totalQuestions} questions</p>
+            <p className="text-sm text-foreground/60">Completion Rate</p>
+            <p className="text-xs text-foreground/50 mt-1">{stats.totalQuestions} questions</p>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500/10 to-orange-600/5 rounded-xl p-6 border border-orange-500/20">
+          <div className="surface-card rounded-xl p-6">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-2 bg-orange-500/20 rounded-lg">
-                <Clock className="w-6 h-6 text-orange-500" />
-              </div>
+              <Clock className="w-6 h-6 text-muted-foreground" />
             </div>
-            <h3 className="text-3xl font-bold text-primary mb-1">
+            <h3 className="text-3xl font-bold text-foreground mb-1">
               {formatTime(stats.averageTimeSpent)}
             </h3>
-            <p className="text-sm text-primary/60">Avg Time Spent</p>
-            <p className="text-xs text-primary/50 mt-1">{stats.exam.durationMins} min duration</p>
+            <p className="text-sm text-foreground/60">Avg Time Spent</p>
+            <p className="text-xs text-foreground/50 mt-1">
+              {stats.exam.durationMins} min duration
+            </p>
           </div>
         </div>
 
         {/* Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {/* Performance Trends */}
-          <div className="bg-secondary rounded-xl p-6 border border-primary/10 shadow-md">
+          <div className="bg-secondary rounded-xl p-6 border border-border shadow-md">
             <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              <h2 className="text-xl font-semibold text-primary">Performance Trends</h2>
+              <TrendingUp className="w-5 h-5 text-foreground" />
+              <h2 className="text-xl font-semibold text-foreground">Performance Trends</h2>
             </div>
             {performanceTrendsData.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
@@ -352,17 +345,17 @@ export default function ExamAnalyticsPage() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-[300px] flex items-center justify-center text-primary/50">
+              <div className="h-[300px] flex items-center justify-center text-foreground/50">
                 <p>No performance data available</p>
               </div>
             )}
           </div>
 
           {/* Question Difficulty & Discrimination */}
-          <div className="bg-secondary rounded-xl p-6 border border-primary/10 shadow-md">
+          <div className="bg-secondary rounded-xl p-6 border border-border shadow-md">
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-5 h-5 text-primary" />
-              <h2 className="text-xl font-semibold text-primary">
+              <BarChart3 className="w-5 h-5 text-foreground" />
+              <h2 className="text-xl font-semibold text-foreground">
                 Question Difficulty & Discrimination
               </h2>
             </div>
@@ -412,7 +405,7 @@ export default function ExamAnalyticsPage() {
                 </ComposedChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-[300px] flex items-center justify-center text-primary/50">
+              <div className="h-[300px] flex items-center justify-center text-foreground/50">
                 <p>No question data available</p>
               </div>
             )}
@@ -420,10 +413,10 @@ export default function ExamAnalyticsPage() {
         </div>
 
         {/* Time Spent Analysis */}
-        <div className="bg-secondary rounded-xl p-6 border border-primary/10 shadow-md mb-6">
+        <div className="bg-secondary rounded-xl p-6 border border-border shadow-md mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <Clock className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-semibold text-primary">Time Spent per Question</h2>
+            <Clock className="w-5 h-5 text-foreground" />
+            <h2 className="text-xl font-semibold text-foreground">Time Spent per Question</h2>
           </div>
           {timeSpentData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
@@ -446,41 +439,41 @@ export default function ExamAnalyticsPage() {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[300px] flex items-center justify-center text-primary/50">
+            <div className="h-[300px] flex items-center justify-center text-foreground/50">
               <p>No time data available</p>
             </div>
           )}
         </div>
 
         {/* Question Performance Table */}
-        <div className="bg-secondary rounded-xl p-6 border border-primary/10 shadow-md">
+        <div className="bg-secondary rounded-xl p-6 border border-border shadow-md">
           <div className="flex items-center gap-2 mb-4">
-            <FileText className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-semibold text-primary">Question Performance Details</h2>
+            <FileText className="w-5 h-5 text-foreground" />
+            <h2 className="text-xl font-semibold text-foreground">Question Performance Details</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
               <thead>
                 <tr className="border-b border-primary/10">
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Question
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Type
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Difficulty
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Discrimination
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Pass Rate
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Avg Score
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-primary/60">
+                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Avg Time
                   </th>
                 </tr>
@@ -490,12 +483,12 @@ export default function ExamAnalyticsPage() {
                   <tr key={q.questionId} className="hover:bg-primary/5">
                     <td className="p-3">
                       <div className="font-medium">Q{q.questionOrder}</div>
-                      <div className="text-xs text-primary/50 truncate max-w-xs">
+                      <div className="text-xs text-foreground/50 truncate max-w-xs">
                         {q.questionPrompt}
                       </div>
                     </td>
                     <td className="p-3">
-                      <span className="px-2 py-1 rounded-full text-xs bg-primary/10 text-primary">
+                      <span className="px-2 py-1 rounded-full text-xs bg-primary/10 text-foreground">
                         {q.questionType}
                       </span>
                     </td>
@@ -506,7 +499,7 @@ export default function ExamAnalyticsPage() {
                             <div
                               className={`h-full ${
                                 q.difficulty > 0.7
-                                  ? 'bg-green-500'
+                                  ? 'bg-primary'
                                   : q.difficulty > 0.4
                                     ? 'bg-yellow-500'
                                     : 'bg-red-500'
@@ -514,12 +507,12 @@ export default function ExamAnalyticsPage() {
                               style={{ width: `${q.difficulty * 100}%` }}
                             />
                           </div>
-                          <span className="text-xs text-primary/70 w-12 text-right">
+                          <span className="text-xs text-foreground/70 w-12 text-right">
                             {(q.difficulty * 100).toFixed(0)}%
                           </span>
                         </div>
                       ) : (
-                        <span className="text-xs text-primary/50">N/A</span>
+                        <span className="text-xs text-foreground/50">N/A</span>
                       )}
                     </td>
                     <td className="p-3">
@@ -527,7 +520,7 @@ export default function ExamAnalyticsPage() {
                         <span
                           className={`text-xs font-medium ${
                             q.discriminationIndex > 0.3
-                              ? 'text-green-600'
+                              ? 'text-primary'
                               : q.discriminationIndex > 0.1
                                 ? 'text-yellow-600'
                                 : 'text-red-600'
@@ -536,7 +529,7 @@ export default function ExamAnalyticsPage() {
                           {q.discriminationIndex.toFixed(3)}
                         </span>
                       ) : (
-                        <span className="text-xs text-primary/50">N/A</span>
+                        <span className="text-xs text-foreground/50">N/A</span>
                       )}
                     </td>
                     <td className="p-3">
@@ -544,18 +537,18 @@ export default function ExamAnalyticsPage() {
                         <div className="flex-1 bg-primary/10 rounded-full h-2 overflow-hidden">
                           <div className="h-full bg-blue-500" style={{ width: `${q.passRate}%` }} />
                         </div>
-                        <span className="text-xs text-primary/70 w-12 text-right">
+                        <span className="text-xs text-foreground/70 w-12 text-right">
                           {q.passRate.toFixed(0)}%
                         </span>
                       </div>
                     </td>
                     <td className="p-3">
-                      <span className="text-sm text-primary">
+                      <span className="text-sm text-foreground">
                         {q.averageScore.toFixed(2)} / {q.totalPoints}
                       </span>
                     </td>
                     <td className="p-3">
-                      <span className="text-xs text-primary/70">
+                      <span className="text-xs text-foreground/70">
                         {formatTime(q.averageTimeSpent)}
                       </span>
                     </td>

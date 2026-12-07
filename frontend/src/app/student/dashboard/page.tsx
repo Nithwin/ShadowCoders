@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { api } from '@/lib/api';
 import { Loader2, XCircle } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
 import { DashboardStatsCards } from './_components/dashboard-stats';
 import { ScoreTrendChart } from './_components/score-trend-chart';
 import { GradeDistributionChart } from './_components/grade-distribution-chart';
@@ -182,10 +183,10 @@ export default function StudentDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-lg font-medium text-primary/70">Loading dashboard...</p>
+          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
+          <p className="text-lg font-medium text-foreground/70">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -193,7 +194,7 @@ export default function StudentDashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 text-primary">
+      <div className="min-h-screen bg-background text-foreground">
         <div className="p-6 bg-red-50 border-2 border-red-200 rounded-xl text-red-800 shadow-lg">
           <div className="flex items-center gap-2">
             <XCircle className="w-5 h-5" />
@@ -205,15 +206,10 @@ export default function StudentDashboard() {
   }
 
   return (
-    <div className="text-primary min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-      <div className="mb-8">
-        <div className="mb-6">
-          <h1 className="text-5xl font-bold font-alan-sans mb-3 bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            My Dashboard
-          </h1>
-          <p className="text-lg text-primary/70 font-medium">Track your performance and progress</p>
-        </div>
+    <div className="w-full text-foreground">
+      <PageHeader title="Overview" description="Track your performance and progress" />
 
+      <div className="mb-8">
         <DashboardStatsCards stats={stats} />
       </div>
 

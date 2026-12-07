@@ -100,7 +100,7 @@ export function CircularProgress({
           <span className="text-5xl font-bold transition-all duration-300" style={{ color }}>
             {Math.round(displayPercentage)}%
           </span>
-          <span className="text-sm text-gray-500 mt-1">Score</span>
+          <span className="text-sm text-muted-foreground mt-1">Score</span>
         </div>
       )}
     </div>

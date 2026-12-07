@@ -6,9 +6,10 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
- * Form for editing an existing user's profile, role, points and student
+ * Form for editing an existing user's profile, role and student
  * details.
  *
  * @returns The edit-user page.
@@ -34,7 +35,6 @@ export default function EditUserPage() {
     section: '',
     leetcodeId: '',
     githubUrl: '',
-    points: '',
     pictureUrl: '',
   });
 
@@ -58,7 +58,6 @@ export default function EditUserPage() {
         section: user.section || '',
         leetcodeId: user.leetcodeId || '',
         githubUrl: user.githubUrl || '',
-        points: user.points ? String(user.points) : '0',
         pictureUrl: user.pictureUrl || '',
       });
     } catch (err) {
@@ -93,8 +92,6 @@ export default function EditUserPage() {
       payload.leetcodeId = formData.leetcodeId?.trim() || null;
       payload.githubUrl = formData.githubUrl?.trim() || null;
 
-      payload.points = formData.points ? parseInt(formData.points) : 0;
-
       payload.pictureUrl = formData.pictureUrl?.trim() || null;
 
       if (formData.role === 'STUDENT') {
@@ -121,11 +118,11 @@ export default function EditUserPage() {
   };
 
   if (isLoading) {
-    return <div className="p-8 text-center text-primary/70">Loading user details...</div>;
+    return <div className="p-8 text-center text-foreground/70">Loading user details...</div>;
   }
 
   return (
-    <div className="text-primary max-w-3xl mx-auto">
+    <div className="text-foreground max-w-3xl mx-auto">
       <div className="flex items-center gap-4 mb-6">
         <Link
           href="/admin/users"
@@ -133,7 +130,7 @@ export default function EditUserPage() {
         >
           <ArrowLeft className="w-6 h-6" />
         </Link>
-        <h1 className="text-3xl font-bold font-alan-sans">Edit User</h1>
+        <PageTitle>Edit User</PageTitle>
       </div>
 
       <div className="bg-secondary rounded-lg shadow-md p-6 md:p-8">
@@ -146,19 +143,19 @@ export default function EditUserPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">Full Name</label>
+              <label className="block text-sm font-medium text-foreground/70 mb-1">Full Name</label>
               <input
                 type="text"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="Optional"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">
+              <label className="block text-sm font-medium text-foreground/70 mb-1">
                 Email Address (Read-only)
               </label>
               <input
@@ -166,12 +163,12 @@ export default function EditUserPage() {
                 name="email"
                 value={formData.email}
                 readOnly
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50 opacity-60 cursor-not-allowed"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50 opacity-60 cursor-not-allowed"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">
+              <label className="block text-sm font-medium text-foreground/70 mb-1">
                 New Password (Optional)
               </label>
               <input
@@ -180,18 +177,18 @@ export default function EditUserPage() {
                 value={formData.password}
                 onChange={handleChange}
                 minLength={6}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="Leave blank to keep current"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">Role *</label>
+              <label className="block text-sm font-medium text-foreground/70 mb-1">Role *</label>
               <select
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
                 <option value="STUDENT">Student</option>
                 <option value="STAFF">Staff (Admin)</option>
@@ -199,19 +196,21 @@ export default function EditUserPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">LeetCode ID</label>
+              <label className="block text-sm font-medium text-foreground/70 mb-1">
+                LeetCode ID
+              </label>
               <input
                 type="text"
                 name="leetcodeId"
                 value={formData.leetcodeId}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="e.g., username123"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">
+              <label className="block text-sm font-medium text-foreground/70 mb-1">
                 GitHub ID / Username
               </label>
               <input
@@ -219,26 +218,13 @@ export default function EditUserPage() {
                 name="githubUrl"
                 value={formData.githubUrl}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="e.g. octocat"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">Points</label>
-              <input
-                type="number"
-                name="points"
-                value={formData.points}
-                onChange={handleChange}
-                min="0"
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
-                placeholder="0"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-primary/70 mb-1">
+              <label className="block text-sm font-medium text-foreground/70 mb-1">
                 Profile Picture URL
               </label>
               <input
@@ -246,7 +232,7 @@ export default function EditUserPage() {
                 name="pictureUrl"
                 value={formData.pictureUrl}
                 onChange={handleChange}
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="https://example.com/picture.jpg"
               />
             </div>
@@ -255,10 +241,10 @@ export default function EditUserPage() {
           {formData.role === 'STUDENT' && (
             <>
               <div className="border-t border-primary/10 pt-6 mt-6">
-                <h3 className="text-lg font-semibold mb-4 text-primary/80">Student Details</h3>
+                <h3 className="text-lg font-semibold mb-4 text-foreground/80">Student Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
                       Registration Number
                     </label>
                     <input
@@ -266,12 +252,12 @@ export default function EditUserPage() {
                       name="reg_no"
                       value={formData.reg_no}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
                       Department
                     </label>
                     <input
@@ -279,12 +265,14 @@ export default function EditUserPage() {
                       name="department"
                       value={formData.department}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">Year</label>
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
+                      Year
+                    </label>
                     <input
                       type="number"
                       name="year"
@@ -292,12 +280,12 @@ export default function EditUserPage() {
                       onChange={handleChange}
                       min="1"
                       max="4"
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-primary/70 mb-1">
+                    <label className="block text-sm font-medium text-foreground/70 mb-1">
                       Section
                     </label>
                     <input
@@ -305,7 +293,7 @@ export default function EditUserPage() {
                       name="section"
                       value={formData.section}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
                 </div>
@@ -326,7 +314,7 @@ export default function EditUserPage() {
         </form>
 
         <div id="github-details" className="mt-8 border-t border-primary/10 pt-6 scroll-mt-24">
-          <div className="p-4 rounded-lg border border-primary/10 bg-primary/5 text-sm text-primary/70">
+          <div className="p-4 rounded-lg border border-border bg-primary/5 text-sm text-foreground/70">
             GitHub stats fetching is disabled. Only GitHub ID/URL is stored for each user.
           </div>
         </div>

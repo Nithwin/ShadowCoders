@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useToastNotification } from '@/providers/toast-context';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { type Exam } from '@/types';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Student = {
   id: string;
@@ -256,11 +257,11 @@ export default function ReattemptsPage() {
   const selectedExam = exams.find((e) => e.id === selectedExamId);
 
   return (
-    <div className="text-primary">
+    <div className="text-foreground">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-4xl font-bold font-alan-sans mb-2">Enable Reattempt</h1>
-          <p className="text-primary/70">
+          <PageTitle className="mb-2">Enable Reattempt</PageTitle>
+          <p className="text-foreground/70">
             Reset submitted attempts to allow students to retake exams.
           </p>
         </div>
@@ -272,7 +273,7 @@ export default function ReattemptsPage() {
             }
           }}
           disabled={isLoadingExams || isLoadingStudents}
-          className="flex items-center gap-2 bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
+          className="flex items-center gap-2 bg-primary/10 text-foreground border border-border hover:bg-primary/20"
         >
           <RefreshCw
             className={`w-4 h-4 ${isLoadingExams || isLoadingStudents ? 'animate-spin' : ''}`}
@@ -283,9 +284,9 @@ export default function ReattemptsPage() {
 
       {/* Exam Selection */}
       <div className="bg-secondary rounded-lg shadow-md p-6 mb-6">
-        <label className="block text-sm font-medium text-primary mb-2">Select Exam</label>
+        <label className="block text-sm font-medium text-foreground mb-2">Select Exam</label>
         {isLoadingExams ? (
-          <div className="flex items-center gap-2 text-primary/70">
+          <div className="flex items-center gap-2 text-foreground/70">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>Loading exams...</span>
           </div>
@@ -298,7 +299,7 @@ export default function ReattemptsPage() {
               setResetAll(false);
               setResumeAll(false);
             }}
-            className="w-full md:w-96 px-4 py-2 rounded-lg bg-primary/10 border border-transparent focus:outline-none focus:ring-2 focus:ring-primary/50 text-primary"
+            className="w-full md:w-96 px-4 py-2 rounded-lg bg-primary/10 border border-transparent focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
           >
             <option value="">-- Select an exam --</option>
             {exams.map((exam) => (
@@ -309,7 +310,7 @@ export default function ReattemptsPage() {
           </select>
         )}
         {selectedExam && (
-          <p className="mt-2 text-sm text-primary/60">
+          <p className="mt-2 text-sm text-foreground/60">
             Selected: <span className="font-medium">{selectedExam.title}</span>
           </p>
         )}
@@ -357,13 +358,13 @@ export default function ReattemptsPage() {
           </div>
 
           {isLoadingStudents ? (
-            <div className="flex items-center justify-center py-8 text-primary/70">
+            <div className="flex items-center justify-center py-8 text-foreground/70">
               <Loader2 className="w-6 h-6 animate-spin mr-2" />
               <span>Loading students...</span>
             </div>
           ) : students.length === 0 ? (
-            <div className="text-center py-8 text-primary/60">
-              <AlertCircle className="w-12 h-12 mx-auto mb-2 text-primary/40" />
+            <div className="text-center py-8 text-foreground/60">
+              <AlertCircle className="w-12 h-12 mx-auto mb-2 text-foreground/40" />
               <p>No students with submitted attempts found for this exam.</p>
             </div>
           ) : (
@@ -377,19 +378,19 @@ export default function ReattemptsPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 rounded-lg bg-primary/10 border border-transparent focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
-                <Search className="w-5 h-5 text-primary/40 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-5 h-5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
 
               {/* Students List */}
               {!resetAll && !resumeAll && (
                 <>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm text-primary/70">
+                    <span className="text-sm text-foreground/70">
                       {filteredStudents.length} student(s) found
                     </span>
                     <Button
                       onClick={handleSelectAll}
-                      className="text-sm bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
+                      className="text-sm bg-primary/10 text-foreground border border-border hover:bg-primary/20"
                     >
                       {selectedStudents.size === filteredStudents.length
                         ? 'Deselect All'
@@ -397,9 +398,9 @@ export default function ReattemptsPage() {
                     </Button>
                   </div>
 
-                  <div className="max-h-96 overflow-y-auto border border-primary/10 rounded-lg">
+                  <div className="max-h-96 overflow-y-auto border border-border rounded-lg">
                     {filteredStudents.length === 0 ? (
-                      <div className="p-4 text-center text-primary/60">
+                      <div className="p-4 text-center text-foreground/60">
                         No students match your search.
                       </div>
                     ) : (
@@ -416,10 +417,10 @@ export default function ReattemptsPage() {
                               className="w-4 h-4 rounded"
                             />
                             <div className="flex-1">
-                              <p className="font-medium text-primary">{student.name}</p>
-                              <p className="text-sm text-primary/60">{student.email}</p>
+                              <p className="font-medium text-foreground">{student.name}</p>
+                              <p className="text-sm text-foreground/60">{student.email}</p>
                               {student.reg_no && (
-                                <p className="text-xs text-primary/50">Reg: {student.reg_no}</p>
+                                <p className="text-xs text-foreground/50">Reg: {student.reg_no}</p>
                               )}
                             </div>
                           </label>

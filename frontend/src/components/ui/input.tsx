@@ -20,9 +20,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={`
-          flex h-10 w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary
+          flex h-10 w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground
           file:border-0 file:bg-transparent file:text-sm file:font-medium 
-          placeholder:text-primary/50
+          placeholder:text-foreground/50
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50
           disabled:cursor-not-allowed disabled:opacity-50
           ${className}

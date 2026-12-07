@@ -150,10 +150,10 @@ export default function QuestionNavigation({
   };
 
   return (
-    <div className="w-28 bg-white border-r border-gray-300 p-2 flex flex-col flex-shrink-0 shadow-lg">
+    <div className="w-28 bg-secondary border-r border-border p-2 flex flex-col flex-shrink-0 shadow-lg">
       {showQuestionNumbers && questionsToShow.length > 0 && (
         <div className="flex-1 overflow-y-auto">
-          <h4 className="text-[10px] font-bold text-gray-700 uppercase tracking-wide mb-2 text-center">
+          <h4 className="text-[10px] font-bold text-foreground uppercase tracking-wide mb-2 text-center">
             {currentSectionType === QType.MCQ
               ? 'MCQ Qs'
               : currentSectionType === QType.CODING || currentSectionType === QType.SQL
@@ -218,10 +218,10 @@ export default function QuestionNavigation({
                       isCurrent
                         ? 'bg-blue-600 text-white border-2 border-blue-700 scale-110 shadow-md ring-1 ring-blue-300'
                         : isCompleted
-                          ? 'bg-green-500 text-white border-2 border-green-600 hover:bg-green-600 hover:scale-105 hover:shadow-sm'
+                          ? 'bg-primary text-white border-2 border-primary/60 hover:bg-primary hover:scale-105 hover:shadow-sm'
                           : isPartiallyCompleted
                             ? 'bg-orange-100 text-orange-600 border-2 border-orange-300 hover:bg-orange-200 hover:scale-105'
-                            : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 hover:scale-105'
+                            : 'bg-secondary text-foreground border border-border hover:bg-muted hover:border-gray-400 hover:scale-105'
                     }
                   `}
                   title={`Question ${displayNumber}: ${q.type === QType.MCQ ? 'MCQ' : q.type === QType.CODING ? 'Coding' : 'Essay'}`}

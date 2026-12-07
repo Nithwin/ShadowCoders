@@ -89,14 +89,14 @@ export function ExamFormTabs({
                   border-b-2 whitespace-nowrap
                   ${
                     isActive
-                      ? 'border-primary text-primary bg-primary/5'
-                      : 'border-transparent text-primary/60 hover:text-primary hover:bg-primary/5'
+                      ? 'border-primary text-foreground bg-primary/5'
+                      : 'border-transparent text-foreground/60 hover:text-foreground hover:bg-primary/5'
                   }
                 `}
                 aria-current={isActive ? 'page' : undefined}
               >
                 <Icon
-                  className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-primary/60 group-hover:text-primary'}`}
+                  className={`w-4 h-4 ${isActive ? 'text-foreground' : 'text-foreground/60 group-hover:text-foreground'}`}
                 />
                 <span>{tab.label}</span>
 
@@ -105,7 +105,7 @@ export function ExamFormTabs({
                   <AlertCircle className="w-4 h-4 text-red-500" aria-label="Has errors" />
                 )}
                 {isCompleted && !isActive && !hasError && (
-                  <CheckCircle2 className="w-4 h-4 text-green-500" aria-label="Completed" />
+                  <CheckCircle2 className="w-4 h-4 text-primary" aria-label="Completed" />
                 )}
                 {!isCompleted && isVisited && !isActive && !hasError && (
                   <div
@@ -119,7 +119,7 @@ export function ExamFormTabs({
                 <span
                   className={`
                   ml-1 text-xs px-1.5 py-0.5 rounded-full
-                  ${isActive ? 'bg-primary text-secondary' : 'bg-primary/10 text-primary/60'}
+                  ${isActive ? 'bg-primary text-secondary' : 'bg-primary/10 text-foreground/60'}
                 `}
                 >
                   {index + 1}
@@ -132,7 +132,7 @@ export function ExamFormTabs({
 
       {/* Tab Description */}
       <div className="mt-4 px-1">
-        <p className="text-sm text-primary/70">
+        <p className="text-sm text-foreground/70">
           {tabs.find((t) => t.id === activeTab)?.description}
         </p>
       </div>
