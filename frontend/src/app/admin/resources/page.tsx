@@ -93,6 +93,12 @@ function getUsageBgColor(usage: number): string {
   return 'bg-green-500';
 }
 
+/**
+ * Read-only server resource dashboard showing CPU, memory, disk, network and
+ * uptime metrics fetched on demand.
+ *
+ * @returns The resource monitoring page.
+ */
 export default function ResourceMonitoringPage() {
   useAuth();
   const [resources, setResources] = useState<SystemResources | null>(null);

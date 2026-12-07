@@ -38,6 +38,12 @@ type ReEvalState = {
   message?: string;
 };
 
+/**
+ * Sequentially re-grades every attempt for an exam. Scores can first be
+ * calculated in a dry run and then persisted.
+ *
+ * @returns The bulk re-evaluation page.
+ */
 export default function BulkReEvaluationPage() {
   const params = useParams();
   const examId = params?.examId as string;
@@ -50,7 +56,6 @@ export default function BulkReEvaluationPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processedCount, setProcessedCount] = useState(0);
 
-  // Ref to control the loop
   const shouldStopRef = useRef(false);
 
   useEffect(() => {
@@ -62,12 +67,10 @@ export default function BulkReEvaluationPage() {
   const fetchAttempts = async () => {
     try {
       setIsLoading(true);
-      // Fetch ALL attempts (high pageSize)
       const res = await api.get(`/admin/attempts/exam/${examId}?pageSize=1000`);
       const data = res.data.data || [];
       setAttempts(data);
 
-      // Initialize states
       const initialStates: Record<string, ReEvalState> = {};
       data.forEach((a: Attempt) => {
         initialStates[a.id] = { status: 'PENDING', newScore: null };
@@ -91,7 +94,6 @@ export default function BulkReEvaluationPage() {
     setIsProcessing(true);
     setProcessedCount(0);
 
-    // Use toast to indicate mode
     if (dryRun) {
       toast.info('Starting dry-run calculation (DB will NOT be updated)...');
       setPendingUpdates({}); // Reset pending updates on new calc
@@ -108,7 +110,6 @@ export default function BulkReEvaluationPage() {
 
       const attemptId = attemptIds[i];
 
-      // Update state to PROCESSING
       setReEvalStates((prev) => ({
         ...prev,
         [attemptId]: { ...prev[attemptId], status: 'PROCESSING' },
@@ -117,10 +118,8 @@ export default function BulkReEvaluationPage() {
       try {
         let res: any;
         if (dryRun) {
-          // Calculate Phase: Call with dryRun=true
           res = await api.post(`/admin/attempts/${attemptId}/re-evaluate`, { dryRun: true });
 
-          // Store the result for later saving
           if (res.data.responseUpdates) {
             setPendingUpdates((prev) => ({
               ...prev,
@@ -141,7 +140,6 @@ export default function BulkReEvaluationPage() {
             },
           }));
         } else {
-          // Save Phase: Use stored data if available
           const storedUpdate = pendingUpdates[attemptId];
           if (storedUpdate) {
             await api.post(`/admin/attempts/${attemptId}/apply-reevaluation`, storedUpdate);
@@ -155,10 +153,7 @@ export default function BulkReEvaluationPage() {
               },
             }));
           } else {
-            // Fallback: If no stored update (user didn't run calc first? or reload), maybe force re-eval?
-            // Ideally we force user to Calc first. But let's allow direct save via re-eval if needed?
             // For now, let's assume they MUST have run calc. If not, we skip or error.
-            // Or we just run the old re-evaluate with dryRun=false (slow path).
             await api.post(`/admin/attempts/${attemptId}/re-evaluate`, { dryRun: false });
 
             setReEvalStates((prev) => ({
@@ -172,7 +167,6 @@ export default function BulkReEvaluationPage() {
           }
         }
       } catch (err: any) {
-        // Update state to ERROR
         setReEvalStates((prev) => ({
           ...prev,
           [attemptId]: {
@@ -185,7 +179,6 @@ export default function BulkReEvaluationPage() {
 
       setProcessedCount((prev) => prev + 1);
 
-      // Small delay
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
 

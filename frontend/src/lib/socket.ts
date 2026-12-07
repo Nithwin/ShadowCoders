@@ -2,34 +2,29 @@ import { io, type Socket } from 'socket.io-client';
 
 // Get socket URL with proper protocol handling (ws for HTTP, wss for HTTPS)
 function getSocketUrl(): string {
-  // Check environment variables first
   const envUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
   if (envUrl) {
     // Always strip /api suffix for socket connection
     return envUrl.replace(/\/api\/?$/, '');
   }
 
-  // In browser, auto-detect from current location
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
     const protocol = window.location.protocol;
 
-    // If accessing via LAN IP (not localhost), use the same IP for socket
     if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
       // Use the same hostname but port 4000 for backend
       const socketUrl = `${protocol}//${hostname}:4000`;
-      if (process.env.NODE_ENV === 'development') {
-      }
       return socketUrl;
     }
   }
 
-  // Default to localhost
   return 'http://localhost:4000';
 }
 
 const SOCKET_URL = getSocketUrl();
 
+/** Real-time activity snapshot for one student attempt. */
 export interface ExamActivity {
   examId: string;
   attemptId: string;
@@ -45,6 +40,7 @@ export interface ExamActivity {
   currentSection?: string;
 }
 
+/** Aggregated monitoring statistics for an exam. */
 export interface ExamStats {
   totalStudents: number;
   activeStudents: number;
@@ -89,20 +85,12 @@ class SocketService {
     this.socket = socket;
 
     socket.on('connect', () => {
-      if (process.env.NODE_ENV === 'development') {
-      }
       this.reconnectAttempts = 0;
-      // Notify all reconnect callbacks
       this.reconnectCallbacks.forEach((cb) => cb());
     });
 
     socket.on('disconnect', (reason: string) => {
-      // Suppress "transport close" errors - these are normal during page navigation/reload
-      const isTransportClose = reason === 'transport close';
-
-      if (process.env.NODE_ENV === 'development' && !isTransportClose) {
-      }
-      // Notify disconnect callbacks
+      // A "transport close" is normal during page navigation or reload.
       this.disconnectCallbacks.forEach((cb) => cb());
 
       // If disconnect was not intentional, attempt to reconnect
@@ -113,14 +101,10 @@ class SocketService {
     });
 
     socket.on('reconnect', (attemptNumber: number) => {
-      if (process.env.NODE_ENV === 'development') {
-      }
       this.reconnectAttempts = 0;
     });
 
     socket.on('reconnect_attempt', (attemptNumber: number) => {
-      if (process.env.NODE_ENV === 'development') {
-      }
       this.reconnectAttempts = attemptNumber;
     });
 
@@ -209,4 +193,11 @@ class SocketService {
   }
 }
 
+/**
+ * Shared Socket.IO client used for monitoring, notifications, and violation
+ * alerts.
+ *
+ * The connection is currently disabled while the backend migration is
+ * completed, so `connect` returns `null` and callers must handle that case.
+ */
 export const socketService = new SocketService();

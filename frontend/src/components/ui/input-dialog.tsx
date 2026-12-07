@@ -6,6 +6,7 @@ import { AlertTriangle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
+/** Props accepted by the InputDialog component. */
 interface InputDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -21,6 +22,13 @@ interface InputDialogProps {
   onCancel?: () => void;
 }
 
+/**
+ * Renders a modal text prompt, optionally requiring an exact confirmation
+ * value before submit is enabled.
+ *
+ * @param props - Open state, copy, required value, and confirm/cancel callbacks.
+ * @returns The input dialog.
+ */
 export default function InputDialog({
   open,
   onOpenChange,

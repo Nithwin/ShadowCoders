@@ -6,6 +6,12 @@ import { api } from '@/lib/api';
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
 
+/**
+ * Staff settings page for appearance, exam defaults, security and notification
+ * preferences.
+ *
+ * @returns The settings page.
+ */
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('general');
   const [isLoading, setIsLoading] = useState(false);
@@ -29,7 +35,6 @@ export default function SettingsPage() {
         const { data } = await api.get('/settings');
         if (data && Object.keys(data).length > 0) {
           setSettings((prev) => ({ ...prev, ...data }));
-          // Sync theme context with fetched settings
           if (data.theme) {
             setAppTheme(data.theme);
           }
@@ -45,7 +50,6 @@ export default function SettingsPage() {
     setIsLoading(true);
     try {
       await api.put('/settings', settings);
-      // Update theme immediately if changed
       setAppTheme(settings.theme as any);
       showToast('Settings saved successfully!', 'success');
     } catch (error) {

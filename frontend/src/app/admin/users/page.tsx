@@ -33,6 +33,12 @@ type User = {
   points?: number;
 };
 
+/**
+ * User directory with server-side filters/sorting and client-side search, plus
+ * actions to edit or delete users.
+ *
+ * @returns The user management page.
+ */
 export default function UserManagementPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -40,7 +46,6 @@ export default function UserManagementPage() {
   const { confirm } = useConfirmationDialog();
   const toast = useToastNotification();
 
-  // Filters & Sort State
   const [roleFilter, setRoleFilter] = useState<string>('');
   const [deptFilter, setDeptFilter] = useState<string>('');
   const [yearFilter, setYearFilter] = useState<string>('');
@@ -48,14 +53,7 @@ export default function UserManagementPage() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [githubFilter, setGithubFilter] = useState<'all' | 'linked' | 'unlinked'>('all');
 
-  // Search is still client-side or can be server-side if backend supports 'q' param (we didn't add 'q' yet, so keep client-side or add 'q' to backend later)
-  // Actually, let's keep search client-side for now as per previous implementation,
-  // OR we can rely on the backend filters we just added.
-  // The user asked for sort/filter options.
-  // Let's use server-side for filters/sort, and client-side for text search on the returned list
-  // (or ideally server-side search, but we didn't implement 'q' in backend service yet).
-  // Wait, the previous implementation had client-side search. I will keep it client-side on the fetched results for now,
-  // but fetch results based on filters.
+  // Filters and sorting are server-side; free-text search stays client-side.
   const [search, setSearch] = useState('');
 
   useEffect(() => {
@@ -113,7 +111,6 @@ export default function UserManagementPage() {
     }
   };
 
-  // Client-side search filtering on top of server-side filtered results
   const filteredUsers = users.filter((user) => {
     const hasGithub = Boolean(user.githubUrl?.trim());
 

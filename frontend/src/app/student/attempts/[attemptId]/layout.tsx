@@ -4,8 +4,14 @@ import { useAuth } from '@/providers/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-// This layout ensures the exam page doesn't show the sidebar
-// It overrides the parent student layout
+/**
+ * Full-screen shell for exam attempts. It mirrors the auth/role gate from the
+ * student layout but deliberately omits the sidebar and header.
+ *
+ * @param props - Component props.
+ * @param props.children - Attempt route content.
+ * @returns The bare attempt content once access is confirmed.
+ */
 export default function ExamAttemptLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
@@ -21,7 +27,6 @@ export default function ExamAttemptLayout({ children }: { children: React.ReactN
     }
   }, [user, isLoading, router]);
 
-  // Show loading state
   if (isLoading || !user || user.role === 'STAFF') {
     return (
       <div className="flex-center h-screen bg-secondary">
@@ -30,6 +35,5 @@ export default function ExamAttemptLayout({ children }: { children: React.ReactN
     );
   }
 
-  // Return children without sidebar/header - full screen exam mode
   return <>{children}</>;
 }

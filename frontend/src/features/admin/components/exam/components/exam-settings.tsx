@@ -20,6 +20,19 @@ interface ExamSettingsProps {
   showNegativeMarking?: boolean;
 }
 
+/**
+ * Settings fields for randomization, result release, negative marking and
+ * allowed languages.
+ *
+ * @param props - Component props.
+ * @param props.register - React Hook Form register function.
+ * @param props.errors - Current form errors.
+ * @param props.watch - React Hook Form watch function.
+ * @param props.setValue - React Hook Form setValue function.
+ * @param props.showRandomize - Whether to show randomization options.
+ * @param props.showNegativeMarking - Whether to show negative marking.
+ * @returns The settings field group.
+ */
 export function ExamSettings({
   register,
   errors,

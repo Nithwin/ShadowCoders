@@ -2,10 +2,25 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { getApiBaseUrl } from '@/lib/api';
 
+/**
+ * Merges conditional class names and resolves conflicting Tailwind utilities.
+ *
+ * @param inputs - Class values accepted by `clsx`.
+ * @returns The merged class string.
+ */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * Resolves a possibly-relative image path against the backend host.
+ *
+ * Absolute URLs and data URIs are returned unchanged. Relative paths are
+ * prefixed with the API origin (the base URL without its `/api` suffix).
+ *
+ * @param url - Image path from the API.
+ * @returns An absolute URL, or `undefined` when no path was provided.
+ */
 export function getAbsoluteImageUrl(url: string | null | undefined): string | undefined {
   if (!url) return undefined;
   if (url.startsWith('http') || url.startsWith('data:')) return url;
@@ -20,12 +35,14 @@ export function getAbsoluteImageUrl(url: string | null | undefined): string | un
 }
 
 /**
- * Robust copy to clipboard function that handles non-secure contexts (HTTP)
- * where navigator.clipboard might be undefined.
+ * Copies text to the clipboard, falling back to `execCommand` in non-secure
+ * contexts where the async Clipboard API is unavailable.
+ *
+ * @param text - Text to place on the clipboard.
+ * @returns `true` when the copy succeeded, otherwise `false`.
  */
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
-    // 1. Try modern API first (if available and secure context)
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
       return true;
@@ -33,12 +50,11 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 
     throw new Error('Clipboard API unavailable');
   } catch (err) {
-    // 2. Fallback to execCommand (deprecated but required for HTTP)
+    // execCommand is deprecated but still works in non-secure contexts.
     try {
       const textArea = document.createElement('textarea');
       textArea.value = text;
 
-      // Ensure it's not visible but part of DOM
       textArea.style.position = 'fixed';
       textArea.style.left = '-9999px';
       textArea.style.top = '0';

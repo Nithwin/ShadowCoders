@@ -12,7 +12,6 @@ import { buildSystemPrompt } from '@/lib/ai-prompt';
 import { copyToClipboard } from '@/lib/utils';
 import { useToastNotification } from '@/providers/toast-context';
 
-// Reusing the same schema for params
 const manualGenerationSchema = z.object({
   topic: z.string().min(3, 'A topic is required'),
   mcqCount: z.coerce.number().int().min(0).default(0),
@@ -29,6 +28,16 @@ interface ManualAiGenerationModalProps {
   onQuestionsGenerated: (questions: Array<Record<string, unknown>>) => Promise<void>;
 }
 
+/**
+ * Builds an AI prompt from generation parameters, then parses and saves the
+ * pasted JSON response.
+ *
+ * @param props - Component props.
+ * @param props.open - Whether the modal is visible.
+ * @param props.onOpenChange - Called when visibility changes.
+ * @param props.onQuestionsGenerated - Persists parsed questions.
+ * @returns The manual AI generation modal.
+ */
 export default function ManualAiGenerationModal({
   open,
   onOpenChange,
@@ -120,19 +129,15 @@ export default function ManualAiGenerationModal({
     try {
       let cleanedResponse = pastedJson.trim();
 
-      // Remove Markdown code blocks if present
       if (cleanedResponse.startsWith('```')) {
         const lines = cleanedResponse.split('\n');
-        // Remove first line (```json or ```)
         lines.shift();
-        // Remove last line (```)
         if (lines.length > 0 && lines[lines.length - 1].trim() === '```') {
           lines.pop();
         }
         cleanedResponse = lines.join('\n').trim();
       }
 
-      // Locate JSON object if surrounded by text
       const start = cleanedResponse.indexOf('{');
       const end = cleanedResponse.lastIndexOf('}');
       if (start !== -1 && end > start) {
@@ -149,10 +154,8 @@ export default function ManualAiGenerationModal({
         throw new Error('No questions found in the JSON.');
       }
 
-      // Send to parent for saving (DB persistence)
       await onQuestionsGenerated(parsed.questions);
 
-      // Close modal on success
       handleModalChange(false);
     } catch (err: any) {
       console.error(err);

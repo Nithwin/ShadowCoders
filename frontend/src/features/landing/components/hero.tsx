@@ -9,6 +9,12 @@ import Link from 'next/link';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Legacy full-screen landing hero with a scroll-pinned video and a two-stage
+ * text reveal. Kept as a standalone export for alternate landing layouts.
+ *
+ * @returns The scroll-driven hero section.
+ */
 const Hero = () => {
   const videoRef = useRef(null);
   const sectionRef = useRef(null);
@@ -33,7 +39,6 @@ const Hero = () => {
     const section = sectionRef.current;
     if (!video || !section) return;
 
-    // Hide next text initially
     gsap.set('.next', { opacity: 0, y: 20 });
 
     const tl = gsap.timeline({
@@ -50,10 +55,8 @@ const Hero = () => {
     const videoDuration = 8;
     const fadeOutOffset = 4; // seconds before video ends
 
-    // Animate video
     tl.to(video, { currentTime: videoDuration, duration: videoDuration });
 
-    // Fade out first text a few seconds before video ends
     tl.fromTo(
       '.text-anime',
       { opacity: 1, y: 0 },
@@ -61,7 +64,7 @@ const Hero = () => {
       `-=${fadeOutOffset}`,
     );
 
-    // Fade in next text 1 second after first fades
+    // Offset the second reveal so it starts one second after the first fade-out.
     tl.fromTo(
       '.next',
       { opacity: 0, y: 20 },

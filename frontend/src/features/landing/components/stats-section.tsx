@@ -13,12 +13,17 @@ const stats = [
   { label: 'Uptime', value: 99.9, suffix: '%' },
 ];
 
+/**
+ * Landing stats strip. Counts each metric up from zero the first time the
+ * section enters the viewport.
+ *
+ * @returns The animated statistics section.
+ */
 export default function StatsSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      /* container slides up + fades in */
       gsap.fromTo(
         '.stats-container',
         { autoAlpha: 0, y: 40 },
@@ -35,7 +40,6 @@ export default function StatsSection() {
         },
       );
 
-      /* each stat item staggers in with scale bounce */
       gsap.fromTo(
         '.stat-item',
         { autoAlpha: 0, y: 24, scale: 0.9 },
@@ -54,7 +58,6 @@ export default function StatsSection() {
         },
       );
 
-      /* counter animation - numbers count up from 0 */
       const counters = gsap.utils.toArray<HTMLElement>('.stat-number');
       counters.forEach((el) => {
         const target = parseFloat(el.dataset.value || '0');

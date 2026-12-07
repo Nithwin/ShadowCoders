@@ -16,6 +16,13 @@ type ActivityFeedProps = {
   data: ActivityEntry[];
 };
 
+/**
+ * Recent submissions feed for the dashboard.
+ *
+ * @param props - Component props.
+ * @param props.data - Recent activity entries to render.
+ * @returns The activity feed, or an empty state when no entries exist.
+ */
 export default function ActivityFeed({ data }: ActivityFeedProps) {
   const getScoreBadge = (pct: number) => {
     if (pct >= 90)

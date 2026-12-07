@@ -16,6 +16,17 @@ interface ExamSecurityProps {
   setValue: UseFormSetValue<ExamFormInput>;
 }
 
+/**
+ * Security fields for attempt limits, tab-switch monitoring and camera
+ * proctoring.
+ *
+ * @param props - Component props.
+ * @param props.register - React Hook Form register function.
+ * @param props.errors - Current form errors.
+ * @param props.watch - React Hook Form watch function.
+ * @param props.setValue - React Hook Form setValue function.
+ * @returns The security field group.
+ */
 export function ExamSecurity({ register, errors, watch, setValue }: ExamSecurityProps) {
   const enableProctoring = watch?.('enableProctoring');
   const maxTabSwitches = watch?.('maxTabSwitches');

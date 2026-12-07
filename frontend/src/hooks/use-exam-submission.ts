@@ -4,6 +4,21 @@ import { type Attempt, type Question } from '@/types/exam';
 import { api } from '@/lib/api';
 import { socketService } from '@/lib/socket';
 
+/**
+ * Submits an exam attempt, handling confirmation, already-submitted races,
+ * fullscreen teardown, socket notifications, and redirect to results.
+ *
+ * @param attempt - Attempt being submitted.
+ * @param questions - Questions in the attempt.
+ * @param answers - Current answer map.
+ * @param attemptId - Attempt identifier.
+ * @param clearLocalStorage - Clears cached answers after submission.
+ * @param exitFullscreenRef - Ref to the fullscreen exit helper.
+ * @param isFullscreenRef - Ref indicating whether fullscreen is active.
+ * @param confirmSubmit - Optional confirmation prompt for manual submissions.
+ * @param emitActivityUpdate - Optional socket activity emitter.
+ * @returns Submission state, the last error, and the submit handler.
+ */
 export function useExamSubmission(
   attempt: Attempt | null,
   questions: Question[],

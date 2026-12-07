@@ -5,13 +5,18 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
 import { QType } from '@/types';
-import { Loader2, Save, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import Modal from '@/components/ui/modal';
 import { api } from '@/lib/api';
+import {
+  EditCodingFields,
+  EditEssayFields,
+  EditMcqFields,
+  normalizeKeywordList,
+} from './edit-question-modal/edit-question-fields';
 
-// Schema for MCQ question
 const mcqQuestionSchema = z.object({
   type: z.literal(QType.MCQ),
   prompt: z.string().min(1, 'Prompt is required'),
@@ -35,7 +40,6 @@ const mcqQuestionSchema = z.object({
   correctOptionIds: z.array(z.string()).min(1, 'At least one correct answer required'),
 });
 
-// Schema for Coding question
 const codingQuestionSchema = z.object({
   type: z.literal(QType.CODING),
   prompt: z.string().min(1, 'Prompt is required'),
@@ -66,7 +70,6 @@ const codingQuestionSchema = z.object({
     .min(1, 'At least one test case required'),
 });
 
-// Schema for Essay question
 const essayQuestionSchema = z.object({
   type: z.literal(QType.ESSAY),
   prompt: z.string().min(1, 'Prompt is required'),
@@ -89,7 +92,6 @@ const essayQuestionSchema = z.object({
     .pipe(z.number().int().positive().optional()),
 });
 
-// Combined schema
 const questionSchema = z.discriminatedUnion('type', [
   mcqQuestionSchema,
   codingQuestionSchema,
@@ -97,25 +99,6 @@ const questionSchema = z.discriminatedUnion('type', [
 ]);
 
 type QuestionFormData = z.input<typeof questionSchema>;
-
-const RESTRICTED_KEYWORD_OPTIONS = [
-  'sort',
-  'reverse',
-  'split',
-  'eval',
-  'exec',
-  'system',
-  'subprocess',
-  'fetch',
-  'axios',
-  'requests',
-];
-
-const normalizeKeywordList = (value?: string) =>
-  (value || '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
 
 interface EditQuestionModalProps {
   question: {
@@ -133,13 +116,23 @@ interface EditQuestionModalProps {
     }>;
     starterCode?: string | null;
     wordLimit?: number | null;
-    config?: any; // For SQL DDL and other question-specific config
+    config?: any;
   };
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
 }
 
+/**
+ * Modal for editing an existing MCQ, coding or essay question.
+ *
+ * @param props - Component props.
+ * @param props.question - Question being edited.
+ * @param props.open - Whether the modal is visible.
+ * @param props.onOpenChange - Called when visibility changes.
+ * @param props.onSuccess - Called after the question is saved.
+ * @returns The edit-question modal.
+ */
 export default function EditQuestionModal({
   question,
   open,
@@ -228,10 +221,8 @@ export default function EditQuestionModal({
     });
   };
 
-  // Reset form when question changes
   useEffect(() => {
     if (open && question) {
-      // Parse testcases if they're stored as JSON string
       let testcases = question.testcases || [];
       if (typeof testcases === 'string') {
         try {
@@ -242,12 +233,10 @@ export default function EditQuestionModal({
         }
       }
 
-      // Ensure testcases is an array
       if (!Array.isArray(testcases)) {
         testcases = [];
       }
 
-      // Format testcases to ensure they have all required fields
       testcases = testcases.map((tc: Record<string, unknown>) => ({
         input: String(tc.input || ''),
         expectedOutput: String(tc.expectedOutput || ''),
@@ -255,28 +244,21 @@ export default function EditQuestionModal({
         timeoutMs: tc.timeoutMs ? Number(tc.timeoutMs) : 2000,
       }));
 
-      // Safely handle options and correctOptionIds
       const options = Array.isArray(question.options) ? question.options : [];
       const correctOptionIds = Array.isArray(question.correctOptionIds)
         ? question.correctOptionIds
         : [];
 
-      // Debug log for MCQ data
-      if (question.type === QType.MCQ) {
-      }
-
       reset({
         type: question.type as QType.MCQ | QType.CODING | QType.ESSAY,
         prompt: question.prompt || '',
         points: question.points,
-        // Always include these keys for MCQ to ensure form state is correct
         ...(question.type === QType.MCQ && {
           options: options,
           correctOptionIds: correctOptionIds,
         }),
         ...(question.type === QType.CODING && {
           starterCode: question.starterCode || '',
-
           testcases: testcases,
           config: question.config || {},
         }),
@@ -293,23 +275,19 @@ export default function EditQuestionModal({
     setApiError(null);
 
     try {
-      // Parse and validate the data through the schema to get the transformed output
       const validatedData = questionSchema.parse(data);
 
-      // Prepare the update data
       const updateData: Record<string, unknown> = {
         prompt: validatedData.prompt,
         points: validatedData.points,
       };
 
-      // Add type-specific fields
       if (validatedData.type === QType.MCQ) {
         updateData.options = validatedData.options || [];
         updateData.correctOptionIds = validatedData.correctOptionIds || [];
       } else if (validatedData.type === QType.CODING) {
         updateData.starterCode = validatedData.starterCode || null;
 
-        // Handle config (DDL and Forbidden Keywords)
         const config: Record<string, string> = {};
         if (validatedData.config?.ddl?.trim()) {
           config.ddl = validatedData.config.ddl.trim();
@@ -319,13 +297,11 @@ export default function EditQuestionModal({
         }
         updateData.config = config;
 
-        // Ensure testcases are properly formatted
         if (
           validatedData.testcases &&
           Array.isArray(validatedData.testcases) &&
           validatedData.testcases.length > 0
         ) {
-          // Filter out empty testcases and format them
           updateData.testcases = validatedData.testcases
             .filter(
               (tc) =>
@@ -367,14 +343,13 @@ export default function EditQuestionModal({
         }
       }
 
-      const response = await api.put(`/admin/questions/${question.id}`, updateData);
+      await api.put(`/admin/questions/${question.id}`, updateData);
 
       onSuccess();
       onOpenChange(false);
     } catch (err: any) {
       console.error('Error updating question:', err);
 
-      // Safely extract error message
       let errorMessage = 'Failed to update question. Please try again.';
 
       if (err.response?.data?.error?.message) {
@@ -402,7 +377,6 @@ export default function EditQuestionModal({
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col h-full">
         <div className="flex-1 overflow-y-auto pr-2 pb-20">
           <div className="space-y-6">
-            {/* Top Row: Type & Points */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="md:col-span-3">
                 <label className="block text-sm font-semibold text-primary mb-2">
@@ -423,7 +397,6 @@ export default function EditQuestionModal({
               </div>
             </div>
 
-            {/* Prompt */}
             <div>
               <label className="block text-sm font-semibold text-primary mb-2">
                 Question Prompt <span className="text-red-500">*</span>
@@ -439,265 +412,42 @@ export default function EditQuestionModal({
               )}
             </div>
 
-            {/* MCQ Specific Fields */}
             {questionType === QType.MCQ && (
-              <div className="space-y-4 border rounded-lg p-4 border-primary/10 bg-primary/5">
-                <div>
-                  <div className="flex justify-between items-center mb-3">
-                    <label className="block text-sm font-semibold text-primary">
-                      Options <span className="text-red-500">*</span>
-                      <span className="ml-2 text-xs font-normal text-primary/60">
-                        ({optionFields.length} option{optionFields.length !== 1 ? 's' : ''})
-                      </span>
-                    </label>
-                    <Button
-                      type="button"
-                      onClick={() =>
-                        appendOption({
-                          id: `opt${Date.now()}`,
-                          text: '',
-                        })
-                      }
-                      disabled={optionFields.length >= 8}
-                      className="text-xs px-3 py-1.5"
-                    >
-                      <Plus className="w-3 h-3 mr-1" />
-                      Add Option
-                    </Button>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {optionFields.map((field, index) => {
-                      const currentOption = watch(`options.${index}`);
-                      const optionId = currentOption?.id || field.id;
-
-                      return (
-                        <div
-                          key={field.id}
-                          className="flex gap-2 items-start p-3 border border-primary/20 rounded-lg bg-white/50 hover:border-primary/30 transition-colors"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <Input
-                              {...register(`options.${index}.text`)}
-                              placeholder={`Option ${index + 1}`}
-                              className="w-full"
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleCorrectOption(optionId)}
-                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
-                              correctOptionIds.includes(optionId)
-                                ? 'bg-green-600 text-white hover:bg-green-700'
-                                : 'bg-primary/10 text-primary hover:bg-primary/20'
-                            }`}
-                          >
-                            {correctOptionIds.includes(optionId) ? '✓ Correct' : 'Mark Correct'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removeOption(index)}
-                            disabled={optionFields.length <= 2}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
-                            title={
-                              optionFields.length <= 2
-                                ? 'Minimum 2 options required'
-                                : 'Remove option'
-                            }
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {'options' in errors && errors.options && (
-                    <p className="mt-2 text-sm text-red-500">{errors.options.message}</p>
-                  )}
-                  {'correctOptionIds' in errors && errors.correctOptionIds && (
-                    <p className="mt-2 text-sm text-red-500">{errors.correctOptionIds.message}</p>
-                  )}
-                </div>
-              </div>
+              <EditMcqFields
+                register={register}
+                errors={errors}
+                watch={watch}
+                optionFields={optionFields}
+                correctOptionIds={correctOptionIds}
+                onToggleCorrect={toggleCorrectOption}
+                onAppendOption={() => appendOption({ id: `opt${Date.now()}`, text: '' })}
+                onRemoveOption={removeOption}
+              />
             )}
 
-            {/* Coding Specific Fields - SPLIT LAYOUT */}
             {questionType === QType.CODING && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-primary/10 pt-6">
-                {/* Left Column: Code Config */}
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-semibold text-primary mb-2">
-                      Starter Code (Optional)
-                    </label>
-                    <textarea
-                      {...register('starterCode')}
-                      rows={12}
-                      className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[250px]"
-                      placeholder="function solution() {&#10;  // Your code here&#10;}"
-                    />
-                    <p className="mt-1 text-xs text-primary/60">
-                      Starter code size: {new TextEncoder().encode(watchedStarterCode).length} bytes
-                    </p>
-                  </div>
-
-                  {/* Forbidden Keywords */}
-                  <div>
-                    <label className="block text-sm font-semibold text-primary mb-2">
-                      Forbidden Keywords (Optional)
-                    </label>
-                    <div className="mb-2 flex flex-wrap gap-2">
-                      {RESTRICTED_KEYWORD_OPTIONS.map((keyword) => {
-                        const isSelected = selectedForbiddenKeywords.has(keyword.toLowerCase());
-                        return (
-                          <button
-                            key={keyword}
-                            type="button"
-                            onClick={() => toggleForbiddenKeyword(keyword)}
-                            className={`px-2.5 py-1 rounded-md text-xs border transition-colors ${
-                              isSelected
-                                ? 'bg-primary text-white border-primary'
-                                : 'bg-primary/5 text-primary/80 border-primary/20 hover:bg-primary/10'
-                            }`}
-                          >
-                            {keyword}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <Input
-                      {...register('config.forbiddenKeywords')}
-                      placeholder="e.g. sort, reverse, split (comma separated)"
-                      className="w-full"
-                    />
-                    <p className="mt-1 text-xs text-primary/60">
-                      Students will be blocked from running or submitting code containing these
-                      words.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Column: Test Cases */}
-                <div className="space-y-4 flex flex-col h-full">
-                  <div className="flex justify-between items-center">
-                    <label className="block text-sm font-semibold text-primary">
-                      Test Cases <span className="text-red-500">*</span>
-                      <span className="ml-2 text-xs font-normal text-primary/60">
-                        ({testcaseFields.length} test case{testcaseFields.length !== 1 ? 's' : ''})
-                      </span>
-                    </label>
-                    <Button
-                      type="button"
-                      onClick={() =>
-                        appendTestcase({
-                          input: '',
-                          expectedOutput: '',
-                          isHidden: false,
-                          timeoutMs: 2000,
-                        })
-                      }
-                      className="text-xs px-3 py-1.5"
-                    >
-                      <Plus className="w-3 h-3 mr-1" />
-                      Add Test Case
-                    </Button>
-                  </div>
-
-                  <div className="flex-1 overflow-y-auto max-h-[600px] custom-scrollbar pr-2 space-y-4 bg-primary/5 p-4 rounded-lg border border-primary/10">
-                    {testcaseFields.map((field, index) => (
-                      <div
-                        key={field.id}
-                        className="border border-primary/20 rounded-lg p-4 bg-white shadow-sm space-y-3 hover:border-primary/30 transition-colors"
-                      >
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-semibold text-primary">
-                            Test Case {index + 1}
-                            {watch(`testcases.${index}.isHidden`) && (
-                              <span className="ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs font-medium">
-                                Hidden
-                              </span>
-                            )}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => removeTestcase(index)}
-                            className="p-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
-                            title="Remove test case"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-1 gap-3">
-                          <div>
-                            <label className="block text-xs font-medium text-primary/70 mb-1.5">
-                              Input
-                            </label>
-                            <textarea
-                              {...register(`testcases.${index}.input`)}
-                              rows={3}
-                              className="flex w-full rounded-md border border-primary/20 bg-secondary px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
-                              placeholder="Enter input (e.g., '5\n10')"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-medium text-primary/70 mb-1.5">
-                              Expected Output
-                            </label>
-                            <textarea
-                              {...register(`testcases.${index}.expectedOutput`)}
-                              rows={3}
-                              className="flex w-full rounded-md border border-primary/20 bg-secondary px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
-                              placeholder="Enter expected output"
-                            />
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-primary/5">
-                          <label className="flex items-center gap-2 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              {...register(`testcases.${index}.isHidden`)}
-                              className="h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50 cursor-pointer"
-                            />
-                            <span className="text-sm text-primary/80">Hidden test case</span>
-                          </label>
-                          <div className="flex items-center gap-2">
-                            <label className="text-xs text-primary/70 whitespace-nowrap">
-                              Timeout (ms):
-                            </label>
-                            <Input
-                              type="number"
-                              {...register(`testcases.${index}.timeoutMs`, { valueAsNumber: true })}
-                              className="w-24 h-8 text-xs"
-                              min="1000"
-                              step="1000"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                    {testcaseFields.length === 0 && (
-                      <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg text-primary/60 text-sm">
-                        No test cases yet. Click &quot;Add Test Case&quot; to add one.
-                      </div>
-                    )}
-                  </div>
-                  {'testcases' in errors && errors.testcases && (
-                    <p className="mt-2 text-sm text-red-500">{errors.testcases.message}</p>
-                  )}
-                </div>
-              </div>
+              <EditCodingFields
+                register={register}
+                errors={errors}
+                watch={watch}
+                starterCode={watchedStarterCode}
+                selectedForbiddenKeywords={selectedForbiddenKeywords}
+                testcaseFields={testcaseFields}
+                onToggleForbiddenKeyword={toggleForbiddenKeyword}
+                onAppendTestcase={() =>
+                  appendTestcase({
+                    input: '',
+                    expectedOutput: '',
+                    isHidden: false,
+                    timeoutMs: 2000,
+                  })
+                }
+                onRemoveTestcase={removeTestcase}
+              />
             )}
 
-            {/* Essay Specific Fields */}
             {questionType === QType.ESSAY && (
-              <div>
-                <label className="block text-sm font-semibold text-primary mb-2">
-                  Word Limit (Optional)
-                </label>
-                <Input type="number" min="1" {...register('wordLimit')} placeholder="e.g. 500" />
-                {'wordLimit' in errors && errors.wordLimit && (
-                  <p className="mt-1 text-sm text-red-500">{errors.wordLimit.message}</p>
-                )}
-              </div>
+              <EditEssayFields register={register} errors={errors} />
             )}
 
             {apiError && (
@@ -708,7 +458,6 @@ export default function EditQuestionModal({
           </div>
         </div>
 
-        {/* Footer Actions - Fixed at bottom */}
         <div className="flex justify-end gap-3 pt-4 border-t border-primary/10 bg-secondary flex-shrink-0 z-10">
           <Button
             type="button"

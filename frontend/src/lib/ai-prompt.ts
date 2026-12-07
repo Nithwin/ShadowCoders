@@ -1,3 +1,11 @@
+/**
+ * Builds the system prompt that instructs the AI to return exam questions in
+ * the JSON shape expected by the import pipeline.
+ *
+ * @param input - Topic, per-type question counts, difficulty, points, and
+ * programming language.
+ * @returns The complete prompt string.
+ */
 export const buildSystemPrompt = (input: {
   topic: string;
   mcqCount: number;

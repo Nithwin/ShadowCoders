@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+/** Props accepted by the CircularProgress component. */
 interface CircularProgressProps {
   percentage: number;
   size?: number;
@@ -11,6 +12,12 @@ interface CircularProgressProps {
   animate?: boolean;
 }
 
+/**
+ * Renders an animated circular score gauge whose color reflects the percentage.
+ *
+ * @param props - Percentage, dimensions, label visibility, and animation flag.
+ * @returns The circular progress element.
+ */
 export function CircularProgress({
   percentage,
   size = 200,

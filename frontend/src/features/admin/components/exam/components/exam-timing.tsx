@@ -11,6 +11,15 @@ interface ExamTimingProps {
   watch: UseFormWatch<ExamFormInput>;
 }
 
+/**
+ * Timing fields for the exam schedule, duration and section lock policy.
+ *
+ * @param props - Component props.
+ * @param props.register - React Hook Form register function.
+ * @param props.errors - Current form errors.
+ * @param props.watch - React Hook Form watch function.
+ * @returns The timing field group.
+ */
 export function ExamTiming({ register, errors, watch }: ExamTimingProps) {
   const startAtVal = watch('startAt');
   const endAtVal = watch('endAt');

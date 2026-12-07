@@ -21,6 +21,12 @@ import { Button } from '@/components/ui/button';
 import { QType } from '@/types';
 import { useToastNotification } from '@/providers/toast-context';
 
+/**
+ * Submission detail page showing the student's score, submission status and
+ * every response with per-question marks and verdicts.
+ *
+ * @returns The submission detail page.
+ */
 export default function SubmissionDetailsPage() {
   const params = useParams();
   const examId = params?.examId as string;

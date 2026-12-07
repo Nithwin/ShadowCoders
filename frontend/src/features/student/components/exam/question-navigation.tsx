@@ -13,7 +13,7 @@ interface Section {
   id: string;
   title: string;
   order: number;
-  questionIds: string[];
+  questionIds?: string[];
 }
 
 interface QuestionNavigationProps {
@@ -37,6 +37,24 @@ interface QuestionNavigationProps {
   filteredQuestions?: Question[];
 }
 
+/**
+ * Sidebar with numbered shortcuts for the current section. Completion state is
+ * derived from the saved answer: green when fully answered, orange for coding
+ * answers that exist but have not passed every test case.
+ *
+ * @param props - Component props.
+ * @param props.questions - All questions in the attempt.
+ * @param props.sections - Sections available for resolving the active section.
+ * @param props.currentQuestionIndex - Index of the visible question.
+ * @param props.answers - Answers keyed by question ID, used for completion state.
+ * @param props.onQuestionClick - Jumps to a question by its index in `questions`.
+ * @param props.onSectionClick - Optional section selection callback.
+ * @param props.showQuestionNumbers - Hides the number grid when false.
+ * @param props.currentQuestionType - Known type of the active section.
+ * @param props.currentSectionId - Active section ID.
+ * @param props.filteredQuestions - Pre-filtered questions, when the caller already resolved them.
+ * @returns The question number sidebar.
+ */
 export default function QuestionNavigation({
   questions,
   sections,
@@ -49,26 +67,24 @@ export default function QuestionNavigation({
   currentSectionId,
   filteredQuestions,
 }: QuestionNavigationProps) {
-  // Get the current section's type to filter questions
-  // First try to get from currentQuestionType prop, then from current section
+  // Resolve the section type from whichever source the API populated: the
+  // passed-in prop, the section's question IDs, each question's sectionId, or
+  // finally the section title.
   const currentSection = currentSectionId
     ? sections?.find((s) => s.id === currentSectionId)
     : undefined;
 
-  // Determine section type using multiple methods
   let currentSectionType: QType | undefined = currentQuestionType as QType | undefined;
 
   if (!currentSectionType && currentSection) {
-    // Try to get type from questions in this section
-    // Method 1: Use sectionQuestions relationship
     if (currentSection.questionIds && currentSection.questionIds.length > 0) {
-      const sectionQuestion = questions.find((q) => currentSection.questionIds.includes(q.id));
+      const questionIds = currentSection.questionIds;
+      const sectionQuestion = questions.find((q) => questionIds.includes(q.id));
       if (sectionQuestion) {
         currentSectionType = sectionQuestion.type;
       }
     }
 
-    // Method 2: Try filtering by sectionId
     if (!currentSectionType) {
       const sectionQuestion = questions.find((q) => q.sectionId === currentSectionId);
       if (sectionQuestion) {
@@ -76,7 +92,6 @@ export default function QuestionNavigation({
       }
     }
 
-    // Method 3: Infer from section title
     if (!currentSectionType) {
       const sectionTitle = currentSection.title.toLowerCase();
       if (sectionTitle.includes('coding') || sectionTitle.includes('code')) {
@@ -99,22 +114,20 @@ export default function QuestionNavigation({
     }
   }
 
-  // Filter questions to show only those matching the current section
-  // Use the same fallback logic as the section change handler
+  // Mirror the section switcher's fallback order so the sidebar always shows
+  // the same questions as the active section.
   let questionsToShow: Question[] = [];
 
   if (currentSectionId && currentSection) {
-    // Method 1: Use sectionQuestions relationship (questionIds)
     if (currentSection.questionIds && currentSection.questionIds.length > 0) {
-      questionsToShow = questions.filter((q) => currentSection.questionIds.includes(q.id));
+      const questionIds = currentSection.questionIds;
+      questionsToShow = questions.filter((q) => questionIds.includes(q.id));
     }
 
-    // Method 2: Filter by sectionId property
     if (questionsToShow.length === 0) {
       questionsToShow = questions.filter((q) => q.sectionId === currentSectionId);
     }
 
-    // Method 3: Filter by question type based on section title
     if (questionsToShow.length === 0 && currentSectionType) {
       if (currentSectionType === QType.CODING || currentSectionType === QType.SQL) {
         questionsToShow = questions.filter((q) => q.type === QType.CODING || q.type === QType.SQL);
@@ -123,25 +136,21 @@ export default function QuestionNavigation({
       }
     }
   } else if (currentSectionType) {
-    // If no section selected, filter by type only
     if (currentSectionType === QType.CODING || currentSectionType === QType.SQL) {
       questionsToShow = questions.filter((q) => q.type === QType.CODING || q.type === QType.SQL);
     } else {
       questionsToShow = questions.filter((q) => q.type === currentSectionType);
     }
   } else {
-    // Show all questions if no section or type
     questionsToShow = questions;
   }
 
-  // Map filtered questions to their original indices for navigation
   const getOriginalIndex = (question: Question) => {
     return questions.findIndex((q) => q.id === question.id);
   };
 
   return (
     <div className="w-28 bg-white border-r border-gray-300 p-2 flex flex-col flex-shrink-0 shadow-lg">
-      {/* Question Number Navigation - Show only questions of current section type */}
       {showQuestionNumbers && questionsToShow.length > 0 && (
         <div className="flex-1 overflow-y-auto">
           <h4 className="text-[10px] font-bold text-gray-700 uppercase tracking-wide mb-2 text-center">
@@ -163,7 +172,6 @@ export default function QuestionNavigation({
               const isMCQ = q.type === QType.MCQ;
               const isCoding = q.type === QType.CODING || q.type === QType.SQL;
 
-              // Check completion status
               let isCompleted = false;
               let isPartiallyCompleted = false;
 
@@ -174,9 +182,7 @@ export default function QuestionNavigation({
                   answer.chosenOptionIds.length > 0
                 );
               } else if (isCoding) {
-                // Coding question logic:
-                // Green (Completed) ONLY if all test cases passed
-                // Orange (Partially Completed) if code exists but not all passed
+                // Coding is only "completed" once every test case passes.
                 const hasCode = !!(answer && answer.code && answer.code.trim().length > 0);
                 const passed = (answer as any)?.passed;
                 const total = (answer as any)?.total;
@@ -190,7 +196,7 @@ export default function QuestionNavigation({
                   ) {
                     isCompleted = true;
                   } else {
-                    isPartiallyCompleted = true; // Code written but not 100% passed
+                    isPartiallyCompleted = true;
                   }
                 }
               } else if (q.type === QType.ESSAY) {

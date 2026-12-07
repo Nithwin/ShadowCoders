@@ -8,13 +8,21 @@ import StudentHeader from '@/features/student/components/student-header';
 import LeetCodeIdPrompt from '@/features/student/components/leet-code-id-prompt';
 import GlobalPreloader from '@/features/student/components/global-preloader';
 
+/**
+ * Shell for the student portal. It enforces authentication and role access,
+ * and hides the sidebar/header for full-screen attempts while keeping the
+ * results page inside the normal layout.
+ *
+ * @param props - Component props.
+ * @param props.children - Route content.
+ * @returns The student shell or the full-screen attempt content.
+ */
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  // Check if current route is an attempts route (no sidebar needed)
-  // BUT exclude the results page, which should have the standard layout
+  // Results pages keep the normal layout even though they live under attempts.
   const isAttemptsRoute =
     pathname?.startsWith('/student/attempts') && !pathname?.includes('/results');
 
@@ -29,7 +37,6 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
     }
   }, [user, isLoading, router]);
 
-  // Show loading state
   if (isLoading || !user || user.role === 'STAFF') {
     return (
       <div className="flex-center h-screen bg-secondary">
@@ -38,12 +45,10 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
     );
   }
 
-  // For attempts routes, don't show sidebar or header (full screen exam mode)
   if (isAttemptsRoute) {
     return <>{children}</>;
   }
 
-  // If loading is done and user is STUDENT, render the layout with sidebar
   return (
     <>
       <div className="flex h-screen bg-[#f4f2fb] text-slate-900">
@@ -53,10 +58,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           <main className="flex-1 p-4 md:p-8 overflow-y-auto">{children}</main>
         </div>
       </div>
-      {/* LeetCode ID Prompt Popup - Only shows for students without LeetCode ID */}
       <LeetCodeIdPrompt />
-
-      {/* Global Asset Preloader - Caches Wasm runtimes in background */}
       <GlobalPreloader />
     </>
   );

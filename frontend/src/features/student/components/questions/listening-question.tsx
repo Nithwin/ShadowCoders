@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { CheckCircle2, Headphones, Play, Pause, Volume2, AlertCircle } from 'lucide-react';
+import { Headphones, Play, Pause, Volume2, AlertCircle } from 'lucide-react';
+import QuestionPrompt from '@/features/student/components/questions/question-prompt';
+import QuestionOptions from '@/features/student/components/questions/question-options';
+import PanelResizeHandle from '@/features/student/components/questions/panel-resize-handle';
 
 type Option = {
   id: string;
@@ -19,6 +22,19 @@ type ListeningQuestionProps = {
   onChange: (answer: { chosenOptionIds: string[] }) => void;
 };
 
+/**
+ * Renders a listening question with a play-limited audio player, prompt, and
+ * single-select answer list.
+ *
+ * @param props - Component props.
+ * @param props.audioUrl - Resolved URL of the audio asset.
+ * @param props.maxListenCount - Maximum number of plays allowed, when limited.
+ * @param props.prompt - Question prompt text.
+ * @param props.options - Answer options in display order.
+ * @param props.answer - Previously selected options restored on mount.
+ * @param props.onChange - Called with the newly selected option.
+ * @returns The listening question UI.
+ */
 export default function ListeningQuestion({
   questionId,
   prompt,
@@ -37,9 +53,7 @@ export default function ListeningQuestion({
   const chosenOptionIds = answer?.chosenOptionIds || [];
 
   useEffect(() => {
-    // Initialize audio element
     if (audioRef.current) {
-      // Clean up previous audio
       audioRef.current.pause();
       audioRef.current = null;
     }
@@ -57,10 +71,10 @@ export default function ListeningQuestion({
         setIsPlaying(false);
       });
       audioRef.current.addEventListener('loadstart', () => {
-        setError(null); // Clear error when loading starts
+        setError(null);
       });
       audioRef.current.addEventListener('canplay', () => {
-        setError(null); // Clear error when audio can play
+        setError(null);
       });
     }
 
@@ -88,7 +102,6 @@ export default function ListeningQuestion({
       audioRef.current.currentTime = 0;
       setIsPlaying(false);
     } else {
-      // Start playing from beginning
       audioRef.current.currentTime = 0;
       audioRef.current.play().catch((err) => {
         console.error('Error playing audio:', err);
@@ -112,9 +125,7 @@ export default function ListeningQuestion({
 
   return (
     <div className="flex h-full overflow-hidden bg-gray-50">
-      {/* Left Panel - Audio Player & Prompt */}
       <div className="border-r border-gray-300 flex flex-col overflow-hidden bg-white shadow-lg w-[45%]">
-        {/* Header */}
         <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -129,7 +140,6 @@ export default function ListeningQuestion({
           </div>
         </div>
 
-        {/* Audio Player */}
         <div className="px-6 py-6 border-b border-gray-200 bg-white">
           <div className="flex flex-col items-center gap-4">
             <div className="w-full max-w-md">
@@ -203,132 +213,19 @@ export default function ListeningQuestion({
           </div>
         </div>
 
-        {/* Prompt - Scrollable */}
         <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-white">
-          <div className="prose prose-lg max-w-none">
-            <div
-              className="text-gray-900 whitespace-pre-wrap leading-relaxed text-base font-medium"
-              dangerouslySetInnerHTML={{
-                __html: (() => {
-                  let html = prompt;
-                  const lines = html.split('\n');
-                  const processedLines = lines.map((line) => {
-                    if (/^###\s+(.+)$/.test(line)) {
-                      return line.replace(
-                        /^###\s+(.+)$/,
-                        '<h3 class="text-lg font-semibold text-gray-900 mt-6 mb-3">$1</h3>',
-                      );
-                    }
-                    if (/^##\s+(.+)$/.test(line)) {
-                      return line.replace(
-                        /^##\s+(.+)$/,
-                        '<h2 class="text-xl font-bold text-gray-900 mt-7 mb-4">$1</h2>',
-                      );
-                    }
-                    if (/^#\s+(.+)$/.test(line)) {
-                      return line.replace(
-                        /^#\s+(.+)$/,
-                        '<h1 class="text-2xl font-bold text-gray-900 mt-8 mb-5">$1</h1>',
-                      );
-                    }
-                    return line;
-                  });
-                  html = processedLines.join('\n');
-                  html = html.replace(/\*\*(.*?)\*\*/g, (match, content) => {
-                    if (match.includes('<') || match.includes('>')) return match;
-                    return `<strong class="font-bold">${content}</strong>`;
-                  });
-                  html = html.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em class="italic">$1</em>');
-                  html = html.replace(
-                    /`([^`\n]+)`/g,
-                    '<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800">$1</code>',
-                  );
-                  html = html.replace(/\n/g, '<br />');
-                  return html;
-                })(),
-              }}
-            />
-          </div>
+          <QuestionPrompt prompt={prompt} />
         </div>
       </div>
 
-      {/* Resize Handle */}
-      <div className="w-1 bg-gray-300 hover:bg-blue-500 cursor-col-resize flex-shrink-0 transition-colors relative group">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-1 h-12 bg-gray-400 group-hover:bg-blue-500 rounded-full transition-colors" />
-        </div>
-      </div>
+      <PanelResizeHandle />
 
-      {/* Right Panel - Options */}
       <div className="flex flex-col overflow-hidden bg-white shadow-lg w-[55%]">
-        {/* Options Header */}
-        <div className="bg-gradient-to-r from-gray-50 to-white px-6 py-5 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-blue-100 rounded-lg">
-              <CheckCircle2 className="w-4 h-4 text-blue-600" />
-            </div>
-            <span className="text-sm font-bold text-gray-900">Select Your Answer</span>
-          </div>
-          {chosenOptionIds.length > 0 ? (
-            <span className="text-sm font-semibold text-green-600 flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-lg border border-green-200">
-              <CheckCircle2 className="w-4 h-4" />
-              Answer Selected
-            </span>
-          ) : (
-            <span className="text-sm font-semibold text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
-              No answer selected
-            </span>
-          )}
-        </div>
-
-        {/* Options List - Scrollable */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 custom-scrollbar">
-          <div className="space-y-3">
-            {options.map((option, index) => {
-              const isSelected = chosenOptionIds.includes(option.id);
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => selectOption(option.id)}
-                  className={`
-                    w-full flex items-start justify-start p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 text-left
-                    ${
-                      isSelected
-                        ? 'border-blue-500 bg-blue-50 shadow-md ring-2 ring-blue-200 hover:bg-blue-100'
-                        : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50 hover:shadow-sm bg-white'
-                    }
-                  `}
-                >
-                  <div
-                    className={`
-                    flex items-center justify-center w-7 h-7 rounded-full border-2 mr-4 flex-shrink-0 transition-all mt-0.5
-                    ${
-                      isSelected
-                        ? 'bg-blue-600 border-blue-600 shadow-sm'
-                        : 'border-gray-300 bg-white'
-                    }
-                  `}
-                  >
-                    {isSelected && <div className="w-3.5 h-3.5 bg-white rounded-full" />}
-                  </div>
-                  <div className="flex-1 pt-0.5">
-                    <span
-                      className={`font-medium text-base leading-relaxed ${
-                        isSelected ? 'text-gray-900' : 'text-gray-700'
-                      }`}
-                    >
-                      <span className="font-bold text-blue-600 mr-3 text-lg">
-                        {String.fromCharCode(65 + index)}.
-                      </span>
-                      {option.text}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <QuestionOptions
+          options={options}
+          chosenOptionIds={chosenOptionIds}
+          onSelect={selectOption}
+        />
       </div>
     </div>
   );

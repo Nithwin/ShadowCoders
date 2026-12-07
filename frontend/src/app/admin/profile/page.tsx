@@ -31,6 +31,12 @@ import { getAbsoluteImageUrl } from '@/lib/utils';
 import { useToast } from '@/providers/toast-context';
 import ActivityHeatmap from '@/features/profile/components/activity-heatmap';
 
+/**
+ * Staff profile page for updating personal details, avatar and password, and
+ * viewing activity statistics.
+ *
+ * @returns The admin profile page.
+ */
 export default function AdminProfilePage() {
   const { user, updateUser } = useAuth();
   const { showToast } = useToast();
@@ -79,14 +85,12 @@ export default function AdminProfilePage() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // 1. Show preview immediately
       const reader = new FileReader();
       reader.onloadend = () => {
         setFormData((prev) => ({ ...prev, pictureUrl: reader.result as string }));
       };
       reader.readAsDataURL(file);
 
-      // 2. Upload to server
       const formData = new FormData();
       formData.append('picture', file);
 
@@ -98,9 +102,7 @@ export default function AdminProfilePage() {
           },
         });
 
-        // Update local state with returned URL
         setFormData((prev) => ({ ...prev, pictureUrl: data.pictureUrl }));
-        // Also update global auth user
         await updateUser({ pictureUrl: data.pictureUrl });
         showToast('Profile picture updated!', 'success');
       } catch (err: any) {
@@ -116,14 +118,12 @@ export default function AdminProfilePage() {
     setIsLoading(true);
     setError(null);
     try {
-      // 1. Update basic profile info
       await updateUser({
         name: formData.name || null,
         reg_no: formData.reg_no || null,
         pictureUrl: formData.pictureUrl || null,
       });
 
-      // 2. Update password if provided
       if (passwordData.newPassword) {
         if (passwordData.newPassword !== passwordData.confirmPassword) {
           throw new Error("New passwords don't match");
@@ -140,7 +140,6 @@ export default function AdminProfilePage() {
 
       setIsEditing(false);
       showToast('Profile updated successfully', 'success');
-      // Clear password fields
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Failed to update profile';

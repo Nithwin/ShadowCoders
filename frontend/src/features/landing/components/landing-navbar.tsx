@@ -6,6 +6,12 @@ import Link from 'next/link';
 import { ArrowRight, Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/providers/theme-context';
 
+/**
+ * Landing page navigation bar. Becomes translucent and shadowed once the page
+ * is scrolled, and exposes the theme toggle plus sign-in/get-started links.
+ *
+ * @returns The fixed landing navbar.
+ */
 export default function LandingNavbar() {
   const [scrolled, setScrolled] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();

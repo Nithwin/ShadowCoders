@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Camera, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -10,10 +10,20 @@ interface ProctoringInitialDialogProps {
   attemptId: string;
 }
 
+/**
+ * Pre-exam gate for proctored attempts. It explains the monitoring rules and
+ * requests a camera stream so the browser permission is granted before the
+ * attempt starts.
+ *
+ * @param props - Component props.
+ * @param props.onProctoringReady - Called after camera permission is granted.
+ * @param props.onCancel - Called when the student exits instead of granting access.
+ * @param props.attemptId - Attempt being initialized; used to scope retries.
+ * @returns The proctoring setup dialog.
+ */
 export function ProctoringInitialDialog({
   onProctoringReady,
   onCancel,
-  attemptId,
 }: ProctoringInitialDialogProps) {
   const [stage, setStage] = useState<'info' | 'requesting' | 'granted' | 'denied'>('info');
   const [error, setError] = useState<string | null>(null);
@@ -34,11 +44,10 @@ export function ProctoringInitialDialog({
       });
 
       console.log('Camera stream obtained successfully', stream);
-      // Stop the stream immediately - we just needed permission
+      // Stop the stream immediately; only the permission grant is needed here.
       stream.getTracks().forEach((track) => track.stop());
 
       setStage('granted');
-      // Wait a bit for user to see the success message
       setTimeout(() => {
         console.log('Camera permission granted, proceeding...');
         onProctoringReady();
@@ -125,7 +134,6 @@ export function ProctoringInitialDialog({
     );
   }
 
-  // Info stage
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-primary/10">

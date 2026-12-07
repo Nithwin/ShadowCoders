@@ -9,6 +9,12 @@ import { getAbsoluteImageUrl } from '@/lib/utils';
 import NotificationDropdown from '@/components/ui/notification-dropdown';
 import { useTheme } from '@/providers/theme-context';
 
+/**
+ * Top bar for the admin shell with theme toggle, notifications and the account
+ * dropdown.
+ *
+ * @returns The admin header.
+ */
 export default function AdminHeader() {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);

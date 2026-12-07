@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle2, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 
+/** Supported toast severity styles. */
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
 interface ToastProps {
@@ -12,12 +13,17 @@ interface ToastProps {
   onClose?: () => void;
 }
 
+/**
+ * Renders a single dismissible toast that auto-closes after a duration.
+ *
+ * @param props - Toast content, type, duration, and close callback.
+ * @returns The toast element, or `null` once dismissed.
+ */
 export function Toast({ message, type = 'info', duration = 5000, onClose }: ToastProps) {
   const [isVisible, setIsVisible] = useState(true);
 
   const onCloseRef = useRef(onClose);
 
-  // Update ref whenever onClose changes
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
@@ -26,7 +32,6 @@ export function Toast({ message, type = 'info', duration = 5000, onClose }: Toas
     if (duration > 0) {
       const timer = setTimeout(() => {
         setIsVisible(false);
-        // Use the ref to call the latest onClose function
         setTimeout(() => onCloseRef.current?.(), 300); // Wait for animation
       }, duration);
       return () => clearTimeout(timer);
@@ -89,11 +94,18 @@ export function Toast({ message, type = 'info', duration = 5000, onClose }: Toas
   );
 }
 
+/** Props accepted by the ToastContainer component. */
 interface ToastContainerProps {
   toasts: Array<{ id: string; message: string; type: ToastType }>;
   onRemove: (id: string) => void;
 }
 
+/**
+ * Stacks active toasts in the top-right corner.
+ *
+ * @param props - Toasts to render and their remove callback.
+ * @returns The toast stack.
+ */
 export function ToastContainer({ toasts, onRemove }: ToastContainerProps) {
   return (
     <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2">

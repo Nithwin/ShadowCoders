@@ -1,16 +1,26 @@
 import { type Question, type Attempt } from '@/types/exam';
 import { getCurrentSectionType, getFilteredQuestions } from '@/utils/exam-question-utils';
+import {
+  getQuestionsInSection,
+  isQuestionAnswered,
+  type AnswerMap,
+} from '@/utils/exam-answer-utils';
 
-type AnswerMap = Record<
-  string,
-  {
-    chosenOptionIds?: string[];
-    code?: string;
-    textAnswer?: string;
-    [key: string]: unknown;
-  }
->;
-
+/**
+ * Provides next/previous navigation and section-lock enforcement for an exam.
+ *
+ * Section locking only applies when the exam uses `LOCK_ON_COMPLETE` or
+ * `LINEAR_NO_BACKTRACK`; students can only advance one section at a time and
+ * only after completing the current section.
+ *
+ * @param questions - Questions in display order.
+ * @param currentQuestionIndex - Index of the current question.
+ * @param setCurrentQuestionIndex - Setter for the current question index.
+ * @param selectedSectionId - Section selected by the student, if any.
+ * @param attempt - Attempt being taken.
+ * @param answers - Current answer map used for completion checks.
+ * @returns Handlers for keyboard-style navigation and direct question clicks.
+ */
 export function useQuestionNavigation(
   questions: Question[],
   currentQuestionIndex: number,
@@ -40,31 +50,12 @@ export function useQuestionNavigation(
 
     if (targetSectionIndex === currentSectionIndex) return true;
 
-    // Restrict jumping to immediate next section only.
     if (targetSectionIndex !== currentSectionIndex + 1) {
       return false;
     }
 
-    const currentSectionQuestionIds =
-      currentSection.sectionQuestions?.map((sq) => sq.questionId) || [];
-    const currentSectionQuestions =
-      currentSectionQuestionIds.length > 0
-        ? questions.filter((q) => currentSectionQuestionIds.includes(q.id))
-        : questions.filter((q) => q.sectionId === currentSection.id);
-
-    const isAnswered = (question: Question) => {
-      const answer = answers[question.id];
-      if (!answer) return false;
-      if (question.type === 'MCQ')
-        return Array.isArray(answer.chosenOptionIds) && answer.chosenOptionIds.length > 0;
-      if (question.type === 'CODING' || question.type === 'SQL')
-        return typeof answer.code === 'string' && answer.code.trim().length > 0;
-      if (question.type === 'ESSAY')
-        return typeof answer.textAnswer === 'string' && answer.textAnswer.trim().length > 0;
-      return false;
-    };
-
-    return currentSectionQuestions.every((q) => isAnswered(q));
+    const currentSectionQuestions = getQuestionsInSection(questions, currentSection);
+    return currentSectionQuestions.every((q) => isQuestionAnswered(q, answers[q.id]));
   };
 
   const navigateQuestion = (direction: 'next' | 'prev') => {

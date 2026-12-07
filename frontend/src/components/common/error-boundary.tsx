@@ -5,6 +5,7 @@ import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Logger from '@/lib/logger';
 
+/** Props accepted by the ErrorBoundary component. */
 interface ErrorBoundaryProps {
   children: ReactNode;
   fallback?: ReactNode;
@@ -17,6 +18,13 @@ interface ErrorBoundaryState {
   errorInfo: React.ErrorInfo | null;
 }
 
+/**
+ * Catches render errors, logs them, and offers recovery actions.
+ *
+ * @param props - Subtree to protect, an optional fallback, and an error
+ * callback.
+ * @returns The protected subtree, the fallback, or the default error screen.
+ */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);

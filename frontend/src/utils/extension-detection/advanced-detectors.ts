@@ -4,7 +4,9 @@
  */
 
 /**
- * Sets up a listener for CSP violations that might indicate extension activity
+ * Listens for CSP violations caused by extension-injected resources.
+ *
+ * @param callback - Called with the blocked extension URL when one is detected.
  */
 export function setupCSPViolationListener(callback: (extensionUrl: string) => void): void {
   if (typeof document === 'undefined') return;
@@ -19,8 +21,10 @@ export function setupCSPViolationListener(callback: (extensionUrl: string) => vo
 }
 
 /**
- * Detects if DevTools is open by checking window dimensions
- * This is a "heartbeat" check for developer tools
+ * Detects an open developer tools panel by comparing outer and inner window
+ * dimensions.
+ *
+ * @returns `true` when the viewport is significantly smaller than the window.
  */
 export function detectDevTools(): boolean {
   if (typeof window === 'undefined') return false;
@@ -39,7 +43,9 @@ export function detectDevTools(): boolean {
 }
 
 /**
- * Analyzes stack traces for extension-injected scripts
+ * Looks for extension URLs in a generated stack trace.
+ *
+ * @returns `true` when the stack contains a browser extension origin.
  */
 export function detectViaStackTrace(): boolean {
   try {
@@ -53,7 +59,9 @@ export function detectViaStackTrace(): boolean {
 }
 
 /**
- * Checks Resource Timing API for extension requests
+ * Checks Resource Timing entries for extension-origin requests.
+ *
+ * @returns `true` when a loaded resource came from a browser extension.
  */
 export function checkResourceTiming(): boolean {
   if (typeof performance === 'undefined' || !performance.getEntriesByType) return false;
@@ -71,7 +79,9 @@ export function checkResourceTiming(): boolean {
 }
 
 /**
- * Scans stylesheets for extension-injected CSS
+ * Scans document stylesheets for extension-injected CSS.
+ *
+ * @returns `true` when a stylesheet's href uses an extension protocol.
  */
 export function checkStylesheets(): boolean {
   if (typeof document === 'undefined') return false;
@@ -98,8 +108,11 @@ export function checkStylesheets(): boolean {
 }
 
 /**
- * Uses chrome.management API to get all installed extensions
- * This is the most reliable method but requires permissions
+ * Enumerates installed extensions through the privileged `chrome.management`
+ * API when the browser exposes it.
+ *
+ * @returns Names of enabled extensions, or an empty array when the API is
+ * unavailable.
  */
 export async function getChromeExtensions(): Promise<string[]> {
   const chrome = typeof window !== 'undefined' ? (window as any).chrome : undefined;

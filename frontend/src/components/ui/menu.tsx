@@ -1,11 +1,18 @@
 'use client';
 import React, { type SVGProps } from 'react';
 
+/** Props for the animated sword menu icon. */
 interface SwordProps extends SVGProps<SVGSVGElement> {
   isOpen: boolean;
   setOpen: () => void;
 }
 
+/**
+ * Sword-shaped menu icon that splits open when the menu is active.
+ *
+ * @param props - Open state, toggle handler, and SVG props.
+ * @returns The clickable menu icon.
+ */
 const SwordMenu = ({ isOpen, setOpen, className, ...props }: SwordProps) => {
   return (
     <svg

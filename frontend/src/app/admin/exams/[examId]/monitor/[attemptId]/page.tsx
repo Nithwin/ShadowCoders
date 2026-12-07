@@ -54,6 +54,12 @@ interface Attempt {
   };
 }
 
+/**
+ * Read-only tracking view for one active student attempt. Polls every five
+ * seconds to show the latest answers and progress.
+ *
+ * @returns The student tracking detail page.
+ */
 export default function StudentTrackingDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -70,10 +76,8 @@ export default function StudentTrackingDetailPage() {
       setIsLoading(true);
       setError(null);
 
-      // Fetch attempt details
       const attemptRes = await api.get<Attempt>(`/admin/attempts/${attemptId}`);
 
-      // Check if attempt is active (IN_PROGRESS)
       if (attemptRes.data.status !== 'IN_PROGRESS') {
         setError(
           'This student is not currently active. Details can only be viewed for active exam attempts.',
@@ -86,7 +90,6 @@ export default function StudentTrackingDetailPage() {
       setIsActive(true);
       setAttempt(attemptRes.data);
 
-      // Fetch all exam questions
       try {
         const questionsRes = await api.get<Question[]>(`/admin/exams/${examId}/questions`);
         setQuestions(questionsRes.data || []);
@@ -112,7 +115,6 @@ export default function StudentTrackingDetailPage() {
           'Attempt not found. The student may have deleted their attempt or it was removed.',
         );
         setIsActive(false);
-        // Don't log 404 errors - they're expected when attempts don't exist
       } else {
         // Only log non-404 errors in development
         if (process.env.NODE_ENV === 'development') {
@@ -128,9 +130,7 @@ export default function StudentTrackingDetailPage() {
   useEffect(() => {
     if (attemptId && examId) {
       fetchAttemptDetails();
-      // Refresh every 5 seconds to get latest answers (only if attempt is active and no error)
       const interval = setInterval(() => {
-        // Only refresh if attempt is still active and no error occurred
         if (isActive && !error) {
           fetchAttemptDetails();
         }

@@ -3,14 +3,19 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card'; // Assuming Card exists or using div
 import { Loader2, Zap, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { api } from '@/lib/api'; // Assuming generic api wrapper
+import { api } from '@/lib/api';
 import { toast } from 'sonner';
 
+/**
+ * Bulk question generator that populates the adaptive pool across all
+ * difficulty levels for a topic.
+ *
+ * @returns The question generation page.
+ */
 export default function GenerationPage() {
   const [topic, setTopic] = useState('');
-  const [count, setCount] = useState(5); // per difficulty
+  const [count, setCount] = useState(5);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
 
@@ -20,7 +25,6 @@ export default function GenerationPage() {
     setLoading(true);
     setResult(null);
     try {
-      // Assuming api.post is available
       const res = await api.post('/generation/pool/bulk', {
         topic,
         count: Number(count),

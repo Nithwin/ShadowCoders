@@ -11,6 +11,12 @@ import ExamForm, {
 import { TimingMode, SectionLockPolicy } from '@/types';
 import { useEffect, useState } from 'react';
 
+/**
+ * Creates a new exam, either blank or from a selected template, then redirects
+ * to the section builder for the new exam.
+ *
+ * @returns The create-exam page.
+ */
 export default function CreateExamPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -145,8 +151,6 @@ export default function CreateExamPage() {
         submitLabel={templateId ? 'Create Exam from Template' : 'Save and Continue'}
         showRandomize={true}
         showNegativeMarking={true}
-        // If using a template, some fields might be read-only or hidden if you want to enforce template settings
-        // For now, we allow editing everything
       />
     </div>
   );

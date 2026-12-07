@@ -8,6 +8,16 @@ interface FullscreenWarningProps {
   maxTabSwitches?: number | null;
 }
 
+/**
+ * Sticky banner that reports how many fullscreen exits remain before the
+ * attempt is auto-submitted.
+ *
+ * @param props - Component props.
+ * @param props.warningCount - Number of exits recorded so far.
+ * @param props.show - Whether the banner should be visible.
+ * @param props.maxTabSwitches - Configured warning limit; defaults to 3 when unset.
+ * @returns The warning banner, or `null` while hidden.
+ */
 export default function FullscreenWarning({
   warningCount,
   show,

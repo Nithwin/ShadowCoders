@@ -6,6 +6,13 @@ type Props = {
   data: { name: string; value: number }[];
 };
 
+/**
+ * Vertical bar chart for performance values.
+ *
+ * @param props - Component props.
+ * @param props.data - Named values to plot.
+ * @returns The chart, or an empty state when all values are zero.
+ */
 export default function PerformanceBarChart({ data }: Props) {
   if (!data.some((d) => d.value > 0)) {
     return (

@@ -7,6 +7,12 @@ interface Toast {
   type: ToastType;
 }
 
+/**
+ * Manages a local list of toast notifications.
+ *
+ * @returns The active toasts plus helpers for showing, removing, and filtering
+ * by toast type.
+ */
 export function useToast() {
   const [toasts, setToasts] = useState<Toast[]>([]);
 

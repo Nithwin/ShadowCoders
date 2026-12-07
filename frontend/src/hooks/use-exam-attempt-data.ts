@@ -6,16 +6,25 @@ import {
   mergeAnswersFromResponses,
 } from '@/utils/exam-data-utils';
 import { formatAnswerForStorage } from '@/utils/answer-formatting';
-import { QType } from '@/types';
+import { getExamStorageKey, readExamAnswers } from '@/utils/exam-storage';
 
-const STORAGE_KEY_PREFIX = 'exam_attempt_';
-
+/**
+ * Loads an attempt, its questions, and any locally cached answers.
+ *
+ * When the attempt is in progress, questions are fetched individually so the
+ * randomized order is preserved. Cached answers are merged with server
+ * responses, with server answers taking precedence.
+ *
+ * @param attemptId - Attempt identifier, or `undefined` before it is known.
+ * @returns Attempt data, questions, loading/error state, the storage key, and a
+ * helper for normalizing answers before persisting them.
+ */
 export function useExamAttemptData(attemptId: string | undefined) {
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const storageKey = attemptId ? `${STORAGE_KEY_PREFIX}${attemptId}` : '';
+  const storageKey = getExamStorageKey(attemptId);
 
   useEffect(() => {
     if (!attemptId) return;
@@ -30,21 +39,7 @@ export function useExamAttemptData(attemptId: string | undefined) {
         if (cancelled) return null;
         setAttempt(attemptData);
 
-        // Load from localStorage
-        const savedAnswers: Record<string, { [key: string]: unknown }> = {};
-        try {
-          const key = `${STORAGE_KEY_PREFIX}${attemptId}`;
-          const saved = localStorage.getItem(key);
-          if (saved) {
-            Object.assign(savedAnswers, JSON.parse(saved));
-          }
-        } catch (err) {
-          if (process.env.NODE_ENV === 'development') {
-            console.error('Error loading from localStorage:', err);
-          }
-        }
-
-        // Merge with server responses
+        const savedAnswers = readExamAnswers(getExamStorageKey(attemptId));
         const mergedAnswers = mergeAnswersFromResponses(savedAnswers, attemptData.responses);
 
         let fetchedQuestions: Question[] = [];
@@ -78,6 +73,13 @@ export function useExamAttemptData(attemptId: string | undefined) {
     };
   }, [attemptId]);
 
+  /**
+   * Normalizes stored answers into the shape expected for the given questions.
+   *
+   * @param fetchedQuestions - Questions to normalize answers for.
+   * @param existingAnswers - Raw answer map from local or server state.
+   * @returns Answers keyed by question id.
+   */
   const formatAnswersForStorage = (
     fetchedQuestions: Question[],
     existingAnswers: Record<string, { [key: string]: unknown }>,
@@ -104,6 +106,6 @@ export function useExamAttemptData(attemptId: string | undefined) {
     error,
     formatAnswersForStorage,
     storageKey,
-    setQuestions, // Expose setter for socket updates
+    setQuestions,
   };
 }

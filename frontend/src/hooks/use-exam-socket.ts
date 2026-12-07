@@ -2,12 +2,22 @@ import { useEffect, useRef, useCallback } from 'react';
 import { socketService, type ExamActivity } from '@/lib/socket';
 import { useAuth } from '@/providers/auth-context';
 
+/** Options for the student exam socket connection. */
 export interface UseExamSocketOptions {
   examId: string;
   attemptId: string;
   onStatsUpdate?: (stats: { totalStudents: number }) => void;
 }
 
+/**
+ * Joins a student's exam room and emits periodic activity heartbeats.
+ *
+ * @param options - Exam/attempt ids and an optional stats callback.
+ * @param options.examId - Exam being taken.
+ * @param options.attemptId - Attempt being taken.
+ * @param options.onStatsUpdate - Called when the server broadcasts exam stats.
+ * @returns Activity and disconnect helpers plus the current connection state.
+ */
 export const useExamSocket = (options: UseExamSocketOptions) => {
   const { examId, attemptId, onStatsUpdate } = options;
   const { accessToken } = useAuth();
@@ -17,7 +27,6 @@ export const useExamSocket = (options: UseExamSocketOptions) => {
   useEffect(() => {
     if (!accessToken || !examId || !attemptId) return;
 
-    // Connect to socket
     const socket = socketService.connect(accessToken);
     socketRef.current = socket;
     if (!socket) return;
@@ -25,24 +34,18 @@ export const useExamSocket = (options: UseExamSocketOptions) => {
     // Join exam room
     socket.emit('join-exam', { examId, attemptId });
 
-    // Listen for exam stats
     socket.on('exam-stats', (stats: { totalStudents: number }) => {
       onStatsUpdate?.(stats);
     });
 
-    // Listen for heartbeat acknowledgment
-    socket.on('heartbeat-ack', () => {
-      // Heartbeat received
-    });
+    socket.on('heartbeat-ack', () => {});
 
-    // Set up heartbeat
     heartbeatIntervalRef.current = setInterval(() => {
       if (socket.connected) {
         socket.emit('heartbeat');
       }
     }, 30000); // Every 30 seconds
 
-    // Cleanup
     return () => {
       if (heartbeatIntervalRef.current) {
         clearInterval(heartbeatIntervalRef.current);

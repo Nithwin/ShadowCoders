@@ -44,6 +44,35 @@ interface ExamHeaderProps {
   isFullscreen?: boolean;
 }
 
+/**
+ * Sticky exam chrome: answered-progress bar, exam title, section switcher,
+ * countdown, and the submit/fullscreen actions. Section buttons are labelled by
+ * the question type they contain so different sections stay distinguishable.
+ *
+ * @param props - Component props.
+ * @param props.examTitle - Exam title shown in the header.
+ * @param props.currentQuestionIndex - Zero-based index of the visible question.
+ * @param props.totalQuestions - Total number of questions in the attempt.
+ * @param props.answeredCount - Number of questions answered so far.
+ * @param props.durationMins - Exam duration used by the timer.
+ * @param props.startedAt - ISO start time used by the timer.
+ * @param props.status - Attempt status; the timer only runs while in progress.
+ * @param props.isSubmitting - Disables submit and shows the submitting state.
+ * @param props.onEnterFullscreen - Requests fullscreen from the browser.
+ * @param props.onSubmitExam - Submits the attempt.
+ * @param props.onTimeUp - Called when the countdown expires.
+ * @param props.currentQuestionType - Type of the visible question, used to enable essay shortcuts.
+ * @param props.essayQuestions - Essay questions available for quick navigation.
+ * @param props.onEssayQuestionClick - Jumps to an essay question.
+ * @param props.essayAnswers - Current essay answers keyed by question ID.
+ * @param props.sections - Exam sections shown in the switcher.
+ * @param props.currentSectionId - Active section ID.
+ * @param props.onSectionChange - Switches to another section.
+ * @param props.questions - All questions, used to resolve section contents and types.
+ * @param props.answers - Current answers keyed by question ID.
+ * @param props.isFullscreen - Raises the header above fullscreen overlays.
+ * @returns The exam header.
+ */
 export default function ExamHeader({
   examTitle,
   currentQuestionIndex,
@@ -73,15 +102,13 @@ export default function ExamHeader({
       ? essayQuestions.findIndex((eq) => eq.index === currentQuestionIndex)
       : -1;
 
-  // Get current section info
   const currentSectionQuestions = questions.filter((q) => q.sectionId === currentSectionId);
   const currentSectionType =
     currentSectionQuestions.length > 0 ? currentSectionQuestions[0].type : null;
 
-  // Get sorted sections (don't mutate the original array)
+  // Sort a copy so the caller's section array is not mutated.
   const sortedSections = [...sections].sort((a, b) => a.order - b.order);
 
-  // Determine the dropdown value - ensure it's always a valid section ID
   const dropdownValue =
     currentSectionId || (sortedSections.length > 0 ? sortedSections[0]?.id : '') || '';
 
@@ -89,7 +116,6 @@ export default function ExamHeader({
     <div
       className={`bg-white border-b border-gray-200 shadow-md sticky top-0 flex-shrink-0 ${isFullscreen ? 'z-[100]' : 'z-40'}`}
     >
-      {/* Progress Bar at Top - Make it thinner */}
       <div className="bg-gray-100 border-b border-gray-200">
         <div className="max-w-[1920px] mx-auto px-4 py-1">
           <div className="flex items-center gap-3">
@@ -106,10 +132,8 @@ export default function ExamHeader({
         </div>
       </div>
 
-      {/* Main Header Content - Reduced/Compact */}
       <div className="max-w-[1920px] mx-auto px-4 py-2">
         <div className="flex flex-col gap-2">
-          {/* Top Row: Title and Question Info */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-lg md:text-xl font-bold text-gray-900">{examTitle}</h1>
@@ -122,19 +146,16 @@ export default function ExamHeader({
                   {sortedSections
                     .filter((section) => {
                       // Only show sections that have at least one question
-                      // Method 1: Check if questionIds are provided
                       if (section.questionIds && section.questionIds.length > 0) {
                         const sectionQuestions = questions.filter((q) =>
                           section.questionIds!.includes(q.id),
                         );
                         return sectionQuestions.length > 0;
                       }
-                      // Method 2: Filter by sectionId property
                       const sectionQuestions = questions.filter((q) => q.sectionId === section.id);
                       return sectionQuestions.length > 0;
                     })
                     .map((section) => {
-                      // Get questions for this section using the same logic as filter
                       let sectionQuestions: typeof questions = [];
                       if (section.questionIds && section.questionIds.length > 0) {
                         sectionQuestions = questions.filter((q) =>
@@ -157,7 +178,6 @@ export default function ExamHeader({
                                 : section.title;
                       const isActive = currentSectionId === section.id;
 
-                      // Color scheme based on section type
                       const getButtonStyles = () => {
                         if (isActive) {
                           if (sectionType === QType.MCQ) {
@@ -196,10 +216,6 @@ export default function ExamHeader({
               )}
             </div>
 
-            {/* Center: Timer - Make it tighter if needed, but ExamTimer component handles its own size mostly. 
-                We can constrain its container or pass props if ExamTimer accepts size props. 
-                Assuming ExamTimer is reasonably sized or we'll adjust it separately. 
-            */}
             <div className="flex-1 flex justify-center">
               <div className="scale-90 origin-center">
                 <ExamTimer
@@ -212,7 +228,6 @@ export default function ExamHeader({
               </div>
             </div>
 
-            {/* Right: Actions */}
             <div className="flex items-center gap-2 flex-wrap">
               {!isFullscreen && (
                 <button

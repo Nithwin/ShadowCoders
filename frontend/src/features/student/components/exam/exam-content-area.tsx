@@ -27,10 +27,29 @@ interface ExamContentAreaProps {
   onAnswerChange: (questionId: string, answer: AnswerData) => void;
   onNavigateQuestion: (direction: 'next' | 'prev') => void;
   onSubmitExam: () => void;
-  allowedLanguages?: string[] | null; // Allowed programming languages from exam
+  allowedLanguages?: string[] | null;
   reportButton?: React.ReactNode;
 }
 
+/**
+ * Dispatches the visible question to its type-specific renderer and owns the
+ * shared navigation footer. It also normalizes persisted answers (for example
+ * essay text stored as `text`) into the shapes each question component expects.
+ *
+ * @param props - Component props.
+ * @param props.currentQuestion - Question to render.
+ * @param props.questions - All questions in the attempt, used for next/previous state.
+ * @param props.currentQuestionIndex - Zero-based index of the visible question.
+ * @param props.answers - Current answers keyed by question ID.
+ * @param props.attemptId - Attempt ID forwarded to uploads and test runs.
+ * @param props.isSubmitting - Disables navigation while the attempt is submitted.
+ * @param props.onAnswerChange - Persists an answer for a question.
+ * @param props.onNavigateQuestion - Moves to the next or previous question.
+ * @param props.onSubmitExam - Submits the attempt from a question's own footer.
+ * @param props.allowedLanguages - Languages the exam permits for coding questions.
+ * @param props.reportButton - Optional report action rendered in the question UI.
+ * @returns The question renderer and navigation footer.
+ */
 export default function ExamContentArea({
   currentQuestion,
   questions,
@@ -65,7 +84,6 @@ export default function ExamContentArea({
       <div
         className={`flex-1 ${isCodingQuestion || isEssayQuestion || isMCQQuestion || isListeningQuestion || isSpeakingQuestion ? 'flex flex-col h-full' : 'pb-24'}`}
       >
-        {/* MCQ Question */}
         {currentQuestion.type === QType.MCQ &&
           currentQuestion.options &&
           (() => {
@@ -87,7 +105,6 @@ export default function ExamContentArea({
             );
           })()}
 
-        {/* Listening Question */}
         {currentQuestion.type === QType.LISTENING &&
           currentQuestion.options &&
           currentQuestion.mediaAsset &&
@@ -95,10 +112,9 @@ export default function ExamContentArea({
             const chosenOptionIds = answers[currentQuestion.id]?.chosenOptionIds;
             const config = currentQuestion.config as { maxListenCount?: number } | null | undefined;
             const maxListenCount = config?.maxListenCount;
-            // Construct full URL - if it's already a full URL, use it; otherwise prepend API base URL
+            // Uploads are served from the API host root, not under `/api`.
             const relativeUrl = currentQuestion.mediaAsset.url;
             const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api';
-            // Remove '/api' from base URL if present since uploads are served at root level
             const baseUrl = apiBaseUrl.replace('/api', '');
             const audioUrl = relativeUrl.startsWith('http')
               ? relativeUrl
@@ -121,7 +137,6 @@ export default function ExamContentArea({
             );
           })()}
 
-        {/* Speaking Question */}
         {currentQuestion.type === QType.SPEAKING &&
           (() => {
             const answerData = answers[currentQuestion.id];
@@ -151,7 +166,6 @@ export default function ExamContentArea({
             );
           })()}
 
-        {/* Coding & SQL Question */}
         {currentQuestion.type === QType.CODING && (
           <CodingQuestion
             questionId={currentQuestion.id}
@@ -169,14 +183,13 @@ export default function ExamContentArea({
             isLastQuestion={currentQuestionIndex === questions.length - 1}
             onSubmit={onSubmitExam}
             allowedLanguages={
-              // Check if it's an SQL question (CODING type with sql language and DDL config)
+              // SQL questions reuse the coding editor but must be locked to SQL.
               currentQuestion.type === QType.CODING && (currentQuestion as any).config?.ddl
                 ? ['sql']
                 : allowedLanguages
             }
             reportButton={reportButton}
             sqlDdl={
-              // Pass DDL if it's a CODING question with DDL config (SQL question)
               currentQuestion.type === QType.CODING && (currentQuestion as any).config?.ddl
                 ? (currentQuestion as any).config.ddl
                 : undefined
@@ -185,7 +198,6 @@ export default function ExamContentArea({
           />
         )}
 
-        {/* Essay Question */}
         {currentQuestion.type === QType.ESSAY &&
           (() => {
             const answerData = answers[currentQuestion.id];
@@ -211,7 +223,6 @@ export default function ExamContentArea({
           })()}
       </div>
 
-      {/* Navigation Buttons - Only show for MCQ and Listening questions */}
       {!isCodingQuestion && !isEssayQuestion && !isSpeakingQuestion && (
         <QuestionNavigationButtons
           currentQuestionIndex={currentQuestionIndex}

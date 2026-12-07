@@ -60,6 +60,13 @@ const presets: DatePreset[] = [
   },
 ];
 
+/**
+ * Quick-start buttons that populate the exam start/end date fields.
+ *
+ * @param props - Component props.
+ * @param props.onPresetSelect - Called with the computed start and end dates.
+ * @returns The date-time preset controls.
+ */
 export function DateTimePresets({ onPresetSelect }: DateTimePresetsProps) {
   const handlePresetClick = (preset: DatePreset) => {
     const startDate = preset.getStartDate();

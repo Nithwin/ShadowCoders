@@ -4,8 +4,11 @@
  */
 
 /**
- * Checks if an extension resource is accessible
- * Returns a promise that resolves to true if the resource exists
+ * Probes an extension resource to see whether the extension is installed.
+ *
+ * @param extensionId - Chrome extension id to probe.
+ * @param resourcePath - Resource path within the extension.
+ * @returns `true` when the resource loads before the 100 ms timeout.
  */
 export function checkExtensionByResource(
   extensionId: string,

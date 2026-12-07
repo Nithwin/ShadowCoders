@@ -55,6 +55,16 @@ interface StudentTrackingDetailProps {
   onClose: () => void;
 }
 
+/**
+ * Modal that shows a single active attempt's progress and answers, polling for
+ * fresh data while open.
+ *
+ * @param props - Component props.
+ * @param props.attemptId - Attempt to display.
+ * @param props.examId - Exam the attempt belongs to.
+ * @param props.onClose - Closes the modal.
+ * @returns The student tracking detail modal.
+ */
 export default function StudentTrackingDetail({
   attemptId,
   examId,
@@ -69,7 +79,6 @@ export default function StudentTrackingDetail({
     if (!attemptId) return;
 
     fetchAttemptDetails();
-    // Refresh every 5 seconds to get latest answers (only if attempt exists)
     const interval = setInterval(() => {
       if (attemptId && !error) {
         fetchAttemptDetails();
@@ -85,11 +94,9 @@ export default function StudentTrackingDetail({
       setIsLoading(true);
       setError(null);
 
-      // Fetch attempt details
       const attemptRes = await api.get<Attempt>(`/admin/attempts/${attemptId}`);
       setAttempt(attemptRes.data);
 
-      // Fetch all exam questions
       try {
         const questionsRes = await api.get<Question[]>(`/admin/exams/${examId}/questions`);
         setQuestions(questionsRes.data || []);
@@ -105,7 +112,6 @@ export default function StudentTrackingDetail({
         }
       }
     } catch (err: any) {
-      // Handle 404 errors gracefully
       const is404 = err.response?.status === 404 || err.code === 'ERR_BAD_REQUEST';
 
       if (is404) {
@@ -113,7 +119,6 @@ export default function StudentTrackingDetail({
           'Attempt not found. The student may have deleted their attempt or it was removed.',
         );
       } else {
-        // Only log non-404 errors in development
         if (process.env.NODE_ENV === 'development') {
           console.error('Error fetching attempt details:', err);
         }

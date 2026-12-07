@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 
+/** Visual and copy options for a confirmation prompt. */
 export interface ConfirmationOptions {
   title: string;
   message: string;
@@ -8,6 +9,15 @@ export interface ConfirmationOptions {
   variant?: 'default' | 'danger' | 'warning';
 }
 
+/**
+ * Provides promise-based confirmation state for dialogs.
+ *
+ * `confirm` resolves the promise stored by `handleConfirm`/`handleCancel`; the
+ * caller renders the dialog using the returned options and open state.
+ *
+ * @returns Dialog state, the promise-returning `confirm` function, and the
+ * confirm/cancel handlers.
+ */
 export function useConfirmation() {
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = useState<ConfirmationOptions>({

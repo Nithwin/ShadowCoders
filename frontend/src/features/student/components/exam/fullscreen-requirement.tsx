@@ -6,6 +6,14 @@ interface FullscreenRequirementProps {
   onEnterFullscreen: () => void;
 }
 
+/**
+ * Blocking modal shown while a monitored exam is not in fullscreen mode. It
+ * cannot be dismissed; the student must re-enter fullscreen to continue.
+ *
+ * @param props - Component props.
+ * @param props.onEnterFullscreen - Requests fullscreen from the browser.
+ * @returns The fullscreen gate modal.
+ */
 export default function FullscreenRequirement({ onEnterFullscreen }: FullscreenRequirementProps) {
   const handleEnterFullscreen = async () => {
     onEnterFullscreen();
@@ -31,7 +39,6 @@ export default function FullscreenRequirement({ onEnterFullscreen }: FullscreenR
             The exam timer will only run when you are in fullscreen mode.
           </p>
 
-          {/* Security Warnings */}
           <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg mb-6 text-left">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
@@ -60,7 +67,6 @@ export default function FullscreenRequirement({ onEnterFullscreen }: FullscreenR
             </div>
           </div>
 
-          {/* Start Exam Button */}
           <button
             onClick={handleEnterFullscreen}
             className="w-full md:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 mx-auto"

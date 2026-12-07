@@ -8,7 +8,6 @@ import {
   Loader2,
   X,
   Plus,
-  Search,
   GripVertical,
   ArrowUp,
   ArrowDown,
@@ -16,40 +15,11 @@ import {
   Lock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Modal from '@/components/ui/modal';
-import { Input } from '@/components/ui/input';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { useToastNotification } from '@/providers/toast-context';
-
-type Section = {
-  id: string;
-  title: string;
-  description: string | null;
-  order: number;
-  durationMins: number | null;
-  questions: Array<{
-    questionId: string;
-    order: number;
-    question: {
-      id: string;
-      type: string;
-      prompt: string | null;
-      points: number;
-      order: number;
-    };
-  }>;
-};
-
-type Question = {
-  id: string;
-  type: string;
-  prompt: string | null;
-  points: number;
-  order: number;
-};
+import { type Question, type Section } from './section-manager/section-schema';
+import { CreateSectionModal, EditSectionModal } from './section-manager/section-form-modals';
+import ManageSectionQuestionsModal from './section-manager/manage-section-questions-modal';
 
 interface SectionManagerProps {
   examId: string;
@@ -58,30 +28,17 @@ interface SectionManagerProps {
   sectionLockPolicy?: 'NONE' | 'LOCK_ON_COMPLETE' | 'LINEAR_NO_BACKTRACK';
 }
 
-const createSectionSchema = z.object({
-  title: z.string().min(3, 'Section title must be at least 3 characters'),
-  order: z
-    .union([z.number(), z.string()])
-    .transform((val) => {
-      const num = typeof val === 'string' ? Number(val) : val;
-      if (isNaN(num)) throw new Error('Order must be a valid number');
-      return num;
-    })
-    .pipe(z.number().int().min(1, 'Order must be 1 or greater')),
-  description: z.string().optional(),
-  durationMins: z
-    .union([z.number(), z.string()])
-    .optional()
-    .transform((val) => {
-      if (val === '' || val === null || val === undefined) return undefined;
-      const num = typeof val === 'string' ? Number(val) : val;
-      return isNaN(num) ? undefined : num;
-    })
-    .pipe(z.number().int().positive().optional()),
-});
-
-type SectionFormData = z.input<typeof createSectionSchema>;
-
+/**
+ * Lets an admin create, reorder, edit and delete exam sections and assign
+ * questions to each section.
+ *
+ * @param props - Component props.
+ * @param props.examId - Exam whose sections are managed.
+ * @param props.questions - Questions available for assignment.
+ * @param props.timingMode - Exam timing mode, used to show section-duration hints.
+ * @param props.sectionLockPolicy - Exam section lock policy, displayed as a badge.
+ * @returns The section management panel.
+ */
 export default function SectionManager({
   examId,
   questions,
@@ -130,7 +87,6 @@ export default function SectionManager({
   }, [examId]);
 
   useEffect(() => {
-    // Get questions that are not already in any section
     const sectionQuestionIds = new Set(
       sections.flatMap((s) => s.questions.map((q) => q.questionId)),
     );
@@ -429,7 +385,6 @@ export default function SectionManager({
         </div>
       )}
 
-      {/* Edit Section Modal */}
       {editingSection && (
         <EditSectionModal
           section={editingSection}
@@ -452,7 +407,6 @@ export default function SectionManager({
         defaultOrder={sections.length + 1}
       />
 
-      {/* Manage Questions in Section Modal */}
       {selectedSection && (
         <ManageSectionQuestionsModal
           section={selectedSection}
@@ -466,514 +420,5 @@ export default function SectionManager({
         />
       )}
     </div>
-  );
-}
-
-// Create Section Modal Component
-function CreateSectionModal({
-  examId,
-  timingMode,
-  open,
-  onOpenChange,
-  onSuccess,
-  defaultOrder,
-}: {
-  examId: string;
-  timingMode: 'OVERALL_ONLY' | 'PER_SECTION_ONLY' | 'BOTH';
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess: () => void;
-  defaultOrder: number;
-}) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-  } = useForm<SectionFormData>({
-    resolver: zodResolver(createSectionSchema),
-    defaultValues: {
-      title: '',
-      order: defaultOrder,
-      durationMins: undefined,
-    },
-  });
-
-  const onSubmit = async (data: SectionFormData) => {
-    setIsSubmitting(true);
-    setApiError(null);
-    try {
-      // Parse and validate the data through the schema to get the transformed output
-      const validatedData = createSectionSchema.parse(data);
-      await api.post(`/admin/exams/${examId}/sections`, validatedData);
-      onSuccess();
-      onOpenChange(false);
-      reset();
-    } catch (err: unknown) {
-      const error = err as {
-        response?: { data?: { error?: { message?: string }; message?: string } };
-      };
-      console.error('Error creating section:', err);
-      setApiError(
-        error.response?.data?.error?.message ||
-          error.response?.data?.message ||
-          'Failed to create section. Please try again.',
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Create Section">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
-            Section Title <span className="text-red-500">*</span>
-          </label>
-          <Input {...register('title')} placeholder="e.g., Part 1: Multiple Choice" />
-          {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title.message}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
-            Order <span className="text-red-500">*</span>
-          </label>
-          <Input type="number" min="1" {...register('order')} />
-          {errors.order && <p className="mt-1 text-sm text-red-500">{errors.order.message}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
-            Duration (minutes, Optional)
-          </label>
-          <Input
-            type="number"
-            min="1"
-            {...register('durationMins')}
-            placeholder="e.g. 30"
-            disabled={timingMode === 'OVERALL_ONLY'}
-          />
-          {timingMode === 'OVERALL_ONLY' && (
-            <p className="mt-1 text-xs text-primary/60">
-              Section timing is disabled in Overall Only mode.
-            </p>
-          )}
-          {errors.durationMins && (
-            <p className="mt-1 text-sm text-red-500">{errors.durationMins.message}</p>
-          )}
-        </div>
-
-        {apiError && (
-          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
-            <strong>Error:</strong> {apiError}
-          </div>
-        )}
-
-        <div className="flex justify-end gap-3 pt-4">
-          <Button
-            type="button"
-            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-            onClick={() => onOpenChange(false)}
-            disabled={isSubmitting}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Creating...
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4 mr-2" />
-                Create Section
-              </>
-            )}
-          </Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-// Edit Section Modal Component
-function EditSectionModal({
-  section,
-  timingMode,
-  open,
-  onOpenChange,
-  onSuccess,
-}: {
-  section: Section;
-  timingMode: 'OVERALL_ONLY' | 'PER_SECTION_ONLY' | 'BOTH';
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess: () => void;
-}) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<SectionFormData>({
-    resolver: zodResolver(createSectionSchema),
-    defaultValues: {
-      title: section.title,
-      order: section.order,
-      durationMins: section.durationMins || undefined,
-    },
-  });
-
-  const onSubmit = async (data: SectionFormData) => {
-    setIsSubmitting(true);
-    setApiError(null);
-    try {
-      // Parse and validate the data through the schema to get the transformed output
-      const validatedData = createSectionSchema.parse(data);
-      await api.put(`/admin/sections/${section.id}`, validatedData);
-      onSuccess();
-    } catch (err: unknown) {
-      const error = err as {
-        response?: { data?: { error?: { message?: string }; message?: string } };
-      };
-      console.error('Error updating section:', err);
-      setApiError(
-        error.response?.data?.error?.message ||
-          error.response?.data?.message ||
-          'Failed to update section. Please try again.',
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Edit Section">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
-            Section Title <span className="text-red-500">*</span>
-          </label>
-          <Input {...register('title')} />
-          {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title.message}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
-            Order <span className="text-red-500">*</span>
-          </label>
-          <Input type="number" min="1" {...register('order')} />
-          {errors.order && <p className="mt-1 text-sm text-red-500">{errors.order.message}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
-            Duration (minutes, Optional)
-          </label>
-          <Input
-            type="number"
-            min="1"
-            {...register('durationMins')}
-            disabled={timingMode === 'OVERALL_ONLY'}
-          />
-          {timingMode === 'OVERALL_ONLY' && (
-            <p className="mt-1 text-xs text-primary/60">
-              Section timing is disabled in Overall Only mode.
-            </p>
-          )}
-        </div>
-
-        {apiError && (
-          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
-            <strong>Error:</strong> {apiError}
-          </div>
-        )}
-
-        <div className="flex justify-end gap-3 pt-4">
-          <Button
-            type="button"
-            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-            onClick={() => onOpenChange(false)}
-            disabled={isSubmitting}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Saving...
-              </>
-            ) : (
-              'Save Changes'
-            )}
-          </Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-// Manage Section Questions Modal
-function ManageSectionQuestionsModal({
-  section,
-  availableQuestions,
-  open,
-  onOpenChange,
-  onSuccess,
-}: {
-  section: Section;
-  availableQuestions: Question[];
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess: () => void;
-}) {
-  const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'ALL' | string>('ALL');
-  const [assignmentFilter, setAssignmentFilter] = useState<'ALL' | 'ASSIGNED' | 'UNASSIGNED'>(
-    'ALL',
-  );
-
-  useEffect(() => {
-    // Initialize with existing questions in section
-    const existingIds = section.questions.map((q) => q.questionId);
-    setSelectedQuestionIds(existingIds);
-  }, [section]);
-
-  const handleToggleQuestion = (questionId: string) => {
-    setSelectedQuestionIds((prev) => {
-      if (prev.includes(questionId)) {
-        return prev.filter((id) => id !== questionId);
-      } else {
-        return [...prev, questionId];
-      }
-    });
-  };
-
-  const handleSubmit = async () => {
-    setIsSubmitting(true);
-    setApiError(null);
-    try {
-      const questions = selectedQuestionIds.map((questionId, index) => ({
-        questionId,
-        order: index + 1,
-      }));
-
-      await api.post(`/admin/sections/${section.id}/questions`, {
-        questions,
-      });
-
-      onSuccess();
-      onOpenChange(false);
-    } catch (err: unknown) {
-      const error = err as {
-        response?: { data?: { error?: { message?: string }; message?: string } };
-      };
-      console.error('Error updating section questions:', err);
-      setApiError(
-        error.response?.data?.error?.message ||
-          error.response?.data?.message ||
-          'Failed to update section questions. Please try again.',
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const allQuestions = useMemo(() => {
-    const merged = [...availableQuestions, ...section.questions.map((sq) => sq.question)];
-    const seen = new Set<string>();
-    const unique: Question[] = [];
-    for (const q of merged) {
-      if (!seen.has(q.id)) {
-        seen.add(q.id);
-        unique.push(q);
-      }
-    }
-    return unique;
-  }, [availableQuestions, section.questions]);
-
-  const questionTypes = useMemo(() => {
-    return ['ALL', ...Array.from(new Set(allQuestions.map((q) => q.type)))];
-  }, [allQuestions]);
-
-  const filteredQuestions = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return allQuestions.filter((question) => {
-      const inSection = section.questions.some((sq) => sq.questionId === question.id);
-      const text = `${question.prompt || ''} ${question.type}`.toLowerCase();
-
-      if (typeFilter !== 'ALL' && question.type !== typeFilter) return false;
-      if (assignmentFilter === 'ASSIGNED' && !inSection) return false;
-      if (assignmentFilter === 'UNASSIGNED' && inSection) return false;
-      if (query && !text.includes(query)) return false;
-      return true;
-    });
-  }, [allQuestions, searchQuery, typeFilter, assignmentFilter, section.questions]);
-
-  const visibleQuestionIds = filteredQuestions.map((q) => q.id);
-  const visibleSelectedCount = visibleQuestionIds.filter((id) =>
-    selectedQuestionIds.includes(id),
-  ).length;
-
-  const selectAllVisible = () => {
-    setSelectedQuestionIds((prev) => {
-      const set = new Set(prev);
-      visibleQuestionIds.forEach((id) => set.add(id));
-      return Array.from(set);
-    });
-  };
-
-  const clearVisibleSelection = () => {
-    setSelectedQuestionIds((prev) => prev.filter((id) => !visibleQuestionIds.includes(id)));
-  };
-
-  return (
-    <Modal open={open} onOpenChange={onOpenChange} title={`Manage Questions - ${section.title}`}>
-      <div className="space-y-4">
-        <div>
-          <p className="text-sm text-primary/70 mb-3">
-            Search, filter, and bulk-select questions for this section. The save order follows your
-            current selected list order.
-          </p>
-          <div className="space-y-3 mb-3">
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-primary/50 absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
-                  placeholder="Search by prompt or type"
-                />
-              </div>
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="h-10 rounded-md border border-primary/20 bg-primary/10 px-3 text-sm text-primary"
-              >
-                {questionTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={assignmentFilter}
-                onChange={(e) =>
-                  setAssignmentFilter(e.target.value as 'ALL' | 'ASSIGNED' | 'UNASSIGNED')
-                }
-                className="h-10 rounded-md border border-primary/20 bg-primary/10 px-3 text-sm text-primary"
-              >
-                <option value="ALL">All</option>
-                <option value="ASSIGNED">Assigned</option>
-                <option value="UNASSIGNED">Unassigned</option>
-              </select>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <button
-                type="button"
-                onClick={selectAllVisible}
-                className="px-2.5 py-1 rounded border border-primary/20 bg-white text-primary hover:bg-primary/10"
-              >
-                Select all visible
-              </button>
-              <button
-                type="button"
-                onClick={clearVisibleSelection}
-                className="px-2.5 py-1 rounded border border-primary/20 bg-white text-primary hover:bg-primary/10"
-              >
-                Clear visible
-              </button>
-              <span className="px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary">
-                Selected {selectedQuestionIds.length} total ({visibleSelectedCount} visible)
-              </span>
-            </div>
-          </div>
-          <div className="max-h-96 overflow-y-auto space-y-2 border border-primary/20 rounded-md p-3">
-            {filteredQuestions.length === 0 ? (
-              <p className="text-sm text-primary/60 text-center py-4">
-                No questions matched your filters.
-              </p>
-            ) : (
-              filteredQuestions.map((question) => {
-                const isSelected = selectedQuestionIds.includes(question.id);
-                const isInSection = section.questions.some((sq) => sq.questionId === question.id);
-                return (
-                  <div
-                    key={question.id}
-                    onClick={() => handleToggleQuestion(question.id)}
-                    className={`flex items-center gap-3 p-2 bg-primary/5 rounded border cursor-pointer transition-colors ${isSelected ? 'border-primary/40 bg-primary/10' : 'border-primary/10 hover:bg-primary/10'}`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => handleToggleQuestion(question.id)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-primary truncate">
-                        {question.prompt || 'Untitled Question'}
-                      </p>
-                      <div className="flex gap-2 mt-1">
-                        <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">
-                          {question.type}
-                        </span>
-                        <span className="text-xs text-primary/60 border border-primary/20 bg-white px-2 py-0.5 rounded">
-                          {question.points} pts
-                        </span>
-                        {isInSection && (
-                          <span className="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded">
-                            In Section
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-
-        {apiError && (
-          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
-            <strong>Error:</strong> {apiError}
-          </div>
-        )}
-
-        <div className="flex justify-end gap-3 pt-4">
-          <Button
-            type="button"
-            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-            onClick={() => onOpenChange(false)}
-            disabled={isSubmitting}
-          >
-            Cancel
-          </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Saving...
-              </>
-            ) : (
-              'Save Questions'
-            )}
-          </Button>
-        </div>
-      </div>
-    </Modal>
   );
 }

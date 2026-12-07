@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+/** Props accepted by the Confetti component. */
 interface ConfettiProps {
   active?: boolean;
   duration?: number;
@@ -19,6 +20,12 @@ interface Particle {
   rotationSpeed: number;
 }
 
+/**
+ * Plays a one-shot confetti burst when `active` becomes true.
+ *
+ * @param props - Whether the burst is active and how long it lasts.
+ * @returns The confetti overlay, or `null` when inactive.
+ */
 export function Confetti({ active = false, duration = 3000 }: ConfettiProps) {
   const [particles, setParticles] = useState<Particle[]>([]);
   const [isActive, setIsActive] = useState(false);

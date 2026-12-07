@@ -10,6 +10,18 @@ interface KeyboardViolationPopupProps {
   attemptId: string;
 }
 
+/**
+ * Blocking overlay shown after a suspicious keyboard shortcut. It keeps the
+ * student out of the exam until an admin or staff member resolves the
+ * violation; the manual check only closes the popup once the attempt has been
+ * force-submitted.
+ *
+ * @param props - Component props.
+ * @param props.show - Whether the overlay is open.
+ * @param props.onResolved - Called after the attempt is confirmed submitted.
+ * @param props.attemptId - Attempt whose status is polled.
+ * @returns The violation overlay, or `null` while hidden.
+ */
 export default function KeyboardViolationPopup({
   show,
   onResolved,
@@ -25,28 +37,20 @@ export default function KeyboardViolationPopup({
   const checkViolationStatus = async () => {
     setIsChecking(true);
     try {
-      // Fetch the attempt to check its status
       const res = await api.get(`/student/attempts/${attemptId}`);
       const attempt = res.data;
 
-      // Only close the popup if the attempt has been submitted (force submitted by admin)
-      // Do NOT automatically resume if status is IN_PROGRESS - wait for admin's explicit decision via socket event
+      // An IN_PROGRESS attempt still has a pending violation. Only a submitted
+      // attempt means the admin resolved it.
       if (attempt.submittedAt || attempt.status === 'SUBMITTED' || attempt.status === 'GRADED') {
-        // Violation has been resolved - exam was force submitted
         onResolved();
         setIsVisible(false);
-        // Reload the page to show results
         window.location.reload();
         return;
       }
-
-      // If the attempt is still IN_PROGRESS, the violation is still pending
-      // Do NOT close the popup - wait for the admin's decision via socket event 'violation-resolved'
-      // The socket listener will handle closing the popup when admin explicitly resolves it
-      // We'll just show a message that the status is still pending
     } catch (error) {
+      // Keep the overlay open on failure; the violation may still be pending.
       console.error('Error checking violation status:', error);
-      // Don't close popup on error - violation might still be pending
     } finally {
       setIsChecking(false);
     }

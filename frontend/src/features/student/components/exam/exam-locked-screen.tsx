@@ -8,6 +8,15 @@ interface ExamLockedScreenProps {
   timeRemaining: number;
 }
 
+/**
+ * Terminal state for an attempt that can no longer be edited. The message
+ * distinguishes a timer expiry (zero seconds remaining) from a completed
+ * attempt.
+ *
+ * @param props - Component props.
+ * @param props.timeRemaining - Seconds left when the attempt locked.
+ * @returns The locked-attempt screen.
+ */
 export default function ExamLockedScreen({ timeRemaining }: ExamLockedScreenProps) {
   const router = useRouter();
 

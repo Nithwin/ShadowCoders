@@ -16,8 +16,17 @@ interface PerformanceChartProps {
   maxScore: number | null;
 }
 
+/**
+ * Summarizes an attempt's responses per question type, splitting each type into
+ * correct, partial, and incorrect segments. Renders nothing when there are no
+ * responses.
+ *
+ * @param props - Component props.
+ * @param props.responses - Graded responses for the attempt.
+ * @param props.maxScore - Maximum score of the attempt (kept for callers that share the result shape).
+ * @returns The performance breakdown, or `null` when there is no data.
+ */
 export function PerformanceChart({ responses, maxScore }: PerformanceChartProps) {
-  // Group by question type
   const typeStats = responses.reduce(
     (acc, response) => {
       const type = response.question.type;

@@ -17,6 +17,13 @@ type LeaderboardWidgetProps = {
   data: LeaderboardEntry[];
 };
 
+/**
+ * Top-performer leaderboard widget for the dashboard.
+ *
+ * @param props - Component props.
+ * @param props.data - Ranked leaderboard entries.
+ * @returns The leaderboard list, or an empty state when no entries exist.
+ */
 export default function LeaderboardWidget({ data }: LeaderboardWidgetProps) {
   const getRankIcon = (rank: number) => {
     if (rank === 1) return <Trophy className="w-4 h-4 text-amber-500" />;

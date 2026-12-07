@@ -6,6 +6,14 @@ import { useEffect } from 'react';
 import AdminSidebar from '@/components/layout/admin-sidebar';
 import AdminHeader from '@/features/admin/components/admin-header';
 
+/**
+ * Authenticated shell for admin pages. Redirects non-staff users and renders
+ * the sidebar, header and main content area.
+ *
+ * @param props - Component props.
+ * @param props.children - Page content to render inside the admin shell.
+ * @returns The admin layout.
+ */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
@@ -17,15 +25,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [user, isLoading, router]);
 
   if (isLoading || !user || user.role !== 'STAFF') {
-    // <-- Added role check here
     return (
       <div className="flex-center h-screen bg-secondary dark:bg-slate-950 text-primary dark:text-slate-100">
-        <div>Loading admin portal...</div> {/* Or a full-page spinner */}
+        <div>Loading admin portal...</div>
       </div>
     );
   }
 
-  // If loading is done and user is 'STAFF', render the layout
   return (
     <div
       id="admin-root"

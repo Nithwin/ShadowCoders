@@ -2,14 +2,27 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { socketService, type ExamActivity, type ExamStats } from '@/lib/socket';
 import { useAuth } from '@/providers/auth-context';
 
-// Re-export ExamStats for convenience
+/** Aggregated live statistics for an exam. */
 export type { ExamStats };
 
+/** Options for subscribing to live exam monitoring data. */
 export interface UseExamMonitoringOptions {
   examId: string;
   onActivityUpdate?: (stats: ExamStats) => void;
 }
 
+/**
+ * Subscribes to live exam activity for an admin monitoring view.
+ *
+ * The socket connection is shared through `socketService`; this hook joins the
+ * exam room, deduplicates activities by attempt, and recomputes aggregate
+ * statistics whenever an activity changes.
+ *
+ * @param options - Exam id and an optional activity update callback.
+ * @param options.examId - Exam being monitored.
+ * @param options.onActivityUpdate - Called with the recomputed stats.
+ * @returns Current stats, connection state, and a disconnect helper.
+ */
 export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
   const { examId, onActivityUpdate } = options;
   const { accessToken } = useAuth();
@@ -18,7 +31,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
   const socketRef = useRef<ReturnType<typeof socketService.getSocket> | null>(null);
   const onActivityUpdateRef = useRef(onActivityUpdate);
 
-  // Update ref when callback changes
   useEffect(() => {
     onActivityUpdateRef.current = onActivityUpdate;
   }, [onActivityUpdate]);
@@ -29,7 +41,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       return;
     }
 
-    // Connect to socket
     const socket = socketService.connect(accessToken);
     socketRef.current = socket;
     if (!socket) {
@@ -42,10 +53,8 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       setIsConnected(socket.connected);
     };
 
-    // Set initial connection status
     updateConnectionStatus();
 
-    // Handle connection events
     socket.on('connect', () => {
       if (process.env.NODE_ENV === 'development') {
       }
@@ -82,7 +91,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       socket.emit('admin-join-exam', { examId });
     }
 
-    // Listen for initial exam activity
     socket.on('exam-activity', (data: { totalStudents: number; activities: ExamActivity[] }) => {
       // Deduplicate activities by attemptId (keep the latest one if duplicates exist)
       const activitiesMap = new Map<string, ExamActivity>();
@@ -117,7 +125,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       onActivityUpdateRef.current?.(newStats);
     });
 
-    // Listen for activity updates
     socket.on('activity-update', (data: { attemptId: string; activity: ExamActivity }) => {
       setStats((prev) => {
         // Initialize stats if they don't exist
@@ -166,7 +173,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       });
     });
 
-    // Listen for student joining - activity-update events will handle new students
     // No need to re-join exam room as we're already monitoring it
     socket.on(
       'student-joined',
@@ -176,7 +182,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       },
     );
 
-    // Listen for student disconnecting - remove or update their activity
     socket.on('student-disconnected', (data: { attemptId: string; timestamp: Date }) => {
       setStats((prev) => {
         if (!prev) return prev;
@@ -217,7 +222,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       });
     });
 
-    // Listen for errors
     socket.on('error', (error: { message: string }) => {
       // Suppress "Violation not found" errors - these are expected when force-submitting via API first
       if (error.message?.includes('Violation not found')) {
@@ -230,7 +234,6 @@ export const useExamMonitoring = (options: UseExamMonitoringOptions) => {
       }
     });
 
-    // Cleanup
     return () => {
       socket.off('connect');
       socket.off('disconnect');

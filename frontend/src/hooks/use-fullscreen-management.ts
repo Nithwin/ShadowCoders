@@ -6,6 +6,20 @@ import {
 } from '@/utils/fullscreen-utils';
 import { type Attempt } from '@/types/exam';
 
+/**
+ * Tracks fullscreen state and enforces fullscreen during an exam.
+ *
+ * When strict monitoring is enabled, leaving fullscreen after the exam has
+ * started triggers an auto-submit. Short delays guard against browsers firing
+ * duplicate fullscreen change events.
+ *
+ * @param containerRef - Container that owns the exam UI.
+ * @param attempt - Attempt being taken.
+ * @param onAutoSubmit - Called when the student exits fullscreen.
+ * @param isSubmitting - Whether a submission is already in flight.
+ * @param strictMonitoringEnabled - Whether exiting fullscreen should submit.
+ * @returns Fullscreen state, warning state, and enter/exit helpers.
+ */
 export function useFullscreenManagement(
   containerRef: React.RefObject<HTMLDivElement | null>,
   attempt: Attempt | null,
@@ -24,7 +38,6 @@ export function useFullscreenManagement(
     handleSubmitExamRef.current = onAutoSubmit;
   }, [onAutoSubmit]);
 
-  // Update ref when isSubmitting changes
   useEffect(() => {
     isSubmittingRef.current = isSubmitting;
   }, [isSubmitting]);
@@ -49,7 +62,6 @@ export function useFullscreenManagement(
     }
   }, [attempt?.id, attempt?.status]);
 
-  // Check fullscreen on mount and require it
   useEffect(() => {
     const checkFullscreen = () => {
       const isCurrentlyFullscreen = isFullscreenUtil();
@@ -68,7 +80,6 @@ export function useFullscreenManagement(
       }
     };
 
-    // Check immediately on mount
     checkFullscreen();
 
     // Also check after a short delay to catch any race conditions

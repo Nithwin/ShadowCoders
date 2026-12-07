@@ -92,6 +92,12 @@ type AnalyticsData = {
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
+/**
+ * Per-exam analytics page with score trends, question difficulty and timing
+ * charts plus a per-question performance table.
+ *
+ * @returns The exam analytics page.
+ */
 export default function ExamAnalyticsPage() {
   useAuth();
   const params = useParams();
@@ -126,7 +132,6 @@ export default function ExamAnalyticsPage() {
     }
   };
 
-  // Format time in seconds to readable format
   const formatTime = (seconds: number): string => {
     if (seconds < 60) return `${Math.round(seconds)}s`;
     const mins = Math.floor(seconds / 60);
@@ -134,7 +139,6 @@ export default function ExamAnalyticsPage() {
     return `${mins}m ${secs}s`;
   };
 
-  // Question difficulty heat map data
   const difficultyHeatMapData = useMemo(() => {
     if (!analytics?.questionMetrics) return [];
     return analytics.questionMetrics
@@ -148,7 +152,6 @@ export default function ExamAnalyticsPage() {
       .sort((a, b) => a.question.localeCompare(b.question));
   }, [analytics]);
 
-  // Performance trends chart data
   const performanceTrendsData = useMemo(() => {
     if (!analytics?.performanceTrends) return [];
     return analytics.performanceTrends.map((trend, index) => ({
@@ -162,7 +165,6 @@ export default function ExamAnalyticsPage() {
     }));
   }, [analytics]);
 
-  // Time spent per question chart data
   const timeSpentData = useMemo(() => {
     if (!analytics?.timeAnalysis) return [];
     return analytics.timeAnalysis
@@ -176,7 +178,6 @@ export default function ExamAnalyticsPage() {
       }));
   }, [analytics]);
 
-  // Question type distribution
   const questionTypeDistribution = useMemo(() => {
     if (!analytics?.questionMetrics) return [];
     const typeCount: Record<string, number> = {};
@@ -246,7 +247,6 @@ export default function ExamAnalyticsPage() {
             </div>
             <button
               onClick={() => {
-                // Export functionality could be added here
                 window.print();
               }}
               className="flex items-center gap-2 px-4 py-2 bg-primary text-secondary rounded-lg shadow-md hover:bg-primary/80 transition-colors"

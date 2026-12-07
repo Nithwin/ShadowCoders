@@ -1,6 +1,7 @@
 // lib/code-runner.ts
 import { api } from '@/lib/api';
 
+/** Result of executing a code submission on the server. */
 export type ExecutionResult = {
   output: string | null;
   error: string | null;
@@ -10,8 +11,14 @@ export type ExecutionResult = {
 };
 
 /**
- * Execute code via Server-Side API
- * Replaces previous Client-Side (Pyodide) execution
+ * Executes code through the server-side runner.
+ *
+ * @param code - Source code to execute.
+ * @param language - Language identifier understood by the runner.
+ * @param input - Standard input passed to the program.
+ * @returns Normalized stdout/stderr, status, time, and memory usage. Network
+ * and server failures are returned as a generic runtime error instead of being
+ * thrown.
  */
 export async function runCode(
   code: string,
@@ -50,8 +57,10 @@ export async function runCode(
   }
 }
 
-// Deprecated WorkerManager - kept empty to avoid breaking imports if any files reference it directly
-// though they should be updated to not use it.
+/**
+ * Stub retained for callers that still reference the deprecated client-side
+ * worker manager. Execution now happens on the server.
+ */
 export const workerManager = {
   terminate: () => {},
 };

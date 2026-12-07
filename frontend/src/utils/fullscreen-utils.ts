@@ -1,3 +1,8 @@
+/**
+ * Requests fullscreen for an element, trying standard and vendor-prefixed APIs.
+ *
+ * @param element - Element to display fullscreen; defaults to the document root.
+ */
 export async function enterFullscreen(element: HTMLElement | null) {
   try {
     const targetElement = element || document.documentElement;
@@ -23,6 +28,12 @@ export async function enterFullscreen(element: HTMLElement | null) {
   }
 }
 
+/**
+ * Exits fullscreen when the document is active and currently fullscreen.
+ *
+ * "Document not active" errors are ignored because they are expected during
+ * navigation.
+ */
 export async function exitFullscreen() {
   try {
     // Check if we're actually in fullscreen before trying to exit
@@ -64,6 +75,12 @@ export async function exitFullscreen() {
   }
 }
 
+/**
+ * Checks whether the document is currently fullscreen across vendor-prefixed
+ * APIs.
+ *
+ * @returns `true` when any fullscreen element is present.
+ */
 export function isFullscreen(): boolean {
   return !!(
     document.fullscreenElement ||

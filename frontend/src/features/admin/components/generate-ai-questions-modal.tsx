@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'; // No SubmitHandler needed
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { api } from '@/lib/api';
@@ -8,7 +8,6 @@ import Modal from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
-// 1. Define the Zod schema for the AI generation form
 const generateQuestionsFormSchema = z.object({
   topic: z.string().min(3, 'A topic is required'),
   mcqCount: z.coerce.number().int().min(0).default(0),
@@ -25,6 +24,15 @@ interface GenerateAiQuestionsModalProps {
   onQuestionsGenerated: (questions: Array<Record<string, unknown>>) => Promise<void>;
 }
 
+/**
+ * Modal that asks the AI service to generate questions for an exam.
+ *
+ * @param props - Component props.
+ * @param props.open - Whether the modal is visible.
+ * @param props.onOpenChange - Called when visibility changes.
+ * @param props.onQuestionsGenerated - Persists generated questions and may throw.
+ * @returns The AI generation modal.
+ */
 export default function GenerateAiQuestionsModal({
   open,
   onOpenChange,
@@ -50,7 +58,6 @@ export default function GenerateAiQuestionsModal({
     },
   });
 
-  // Reset form when modal closes
   const handleModalChange = (open: boolean) => {
     if (!open) {
       reset();
@@ -59,11 +66,9 @@ export default function GenerateAiQuestionsModal({
     onOpenChange(open);
   };
 
-  // 2. Define the submit handler
   const onSubmit = async (data: z.infer<typeof generateQuestionsFormSchema>) => {
     setApiError(null);
     try {
-      // Validate that at least one question type is requested
       if (
         data.mcqCount === 0 &&
         data.codingCount === 0 &&
@@ -90,7 +95,6 @@ export default function GenerateAiQuestionsModal({
           return;
         }
 
-        // Notify parent
         try {
           await onQuestionsGenerated(response.data);
         } catch (saveError: unknown) {

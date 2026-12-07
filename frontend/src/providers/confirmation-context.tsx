@@ -23,6 +23,13 @@ interface ConfirmationContextType {
 
 const ConfirmationContext = createContext<ConfirmationContextType | undefined>(undefined);
 
+/**
+ * Provides promise-based confirmation and text-input dialogs app-wide.
+ *
+ * @param props - Provider props.
+ * @param props.children - Application subtree that can open dialogs.
+ * @returns The confirmation context provider and its dialogs.
+ */
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isInputOpen, setIsInputOpen] = useState(false);
@@ -41,7 +48,6 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
 
   const confirm = useCallback((opts: ConfirmationOptions): Promise<boolean> => {
     return new Promise((resolve) => {
-      // Dialog opening
       setOptions(opts);
       // Set flag to prevent immediate closing - use longer timeout
       justOpenedRef.current = true;
@@ -172,6 +178,13 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Returns the confirmation dialog API.
+ *
+ * @returns Functions that open confirmation and text-input dialogs and resolve
+ * their promises.
+ * @throws Error when called outside a `ConfirmationProvider`.
+ */
 export function useConfirmationDialog() {
   const context = useContext(ConfirmationContext);
   if (!context) {

@@ -19,6 +19,13 @@ interface ToastContextType {
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
+/**
+ * Renders toast notifications and exposes helpers for creating them.
+ *
+ * @param props - Provider props.
+ * @param props.children - Application subtree that can show toasts.
+ * @returns The toast context provider and toast viewport.
+ */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -50,6 +57,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Returns the toast API.
+ *
+ * @returns Helpers for showing success, error, warning, and info toasts.
+ * @throws Error when called outside a `ToastProvider`.
+ */
 export function useToast() {
   const context = useContext(ToastContext);
   if (!context) {
@@ -58,4 +71,5 @@ export function useToast() {
   return context;
 }
 
+/** Alias kept for callers that prefer the explicit notification name. */
 export const useToastNotification = useToast;

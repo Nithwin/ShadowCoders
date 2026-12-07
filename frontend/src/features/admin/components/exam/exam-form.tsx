@@ -9,7 +9,9 @@ import { Loader2, Save, Info, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
-// Available programming languages
+/**
+ * Programming languages selectable as allowed languages for coding questions.
+ */
 export const AVAILABLE_LANGUAGES = [
   { value: 'javascript', label: 'JavaScript' },
   { value: 'python', label: 'Python 3' },
@@ -20,7 +22,10 @@ export const AVAILABLE_LANGUAGES = [
   { value: 'sql', label: 'SQL (SQLite)' },
 ];
 
-// Form schema for exam settings
+/**
+ * Zod schema for exam settings. Normalizes dates to ISO strings and enforces
+ * start-before-end plus dynamic-mode requirements.
+ */
 export const examFormSchema = z
   .object({
     title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -88,14 +93,27 @@ export const examFormSchema = z
     },
   );
 
+/** Raw exam form values accepted before schema transformation. */
 export type ExamFormInput = z.input<typeof examFormSchema>;
+/** Validated exam payload produced by the schema. */
 export type ExamForm = z.output<typeof examFormSchema>;
 
-// Helper to format dates for <input type="datetime-local">
+/**
+ * Formats a date for an `<input type="datetime-local">` value in local time.
+ *
+ * @param date - Date to format.
+ * @returns A `YYYY-MM-DDTHH:mm` string.
+ */
 export function localDateTimeValue(date: Date): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
+/**
+ * Converts an ISO date string into a local datetime-input value.
+ *
+ * @param isoString - ISO timestamp to convert.
+ * @returns A `YYYY-MM-DDTHH:mm` string, or an empty string for invalid input.
+ */
 export function toDateTimeLocal(isoString: string): string {
   const date = new Date(isoString);
   if (isNaN(date.getTime())) return '';
@@ -122,6 +140,20 @@ import {
   type TabId,
 } from '@/features/admin/components/exam/components/exam-form-tabs';
 
+/**
+ * Tabbed exam configuration form. Validates each section, tracks completion and
+ * only enables submission when every tab is valid.
+ *
+ * @param props - Component props.
+ * @param props.defaultValues - Initial form values when editing an exam.
+ * @param props.onSubmit - Persists the validated exam payload.
+ * @param props.isSubmitting - Whether a save is in progress.
+ * @param props.apiError - Error message supplied by the parent.
+ * @param props.submitLabel - Label for the final submit button.
+ * @param props.showRandomize - Whether to show randomization options.
+ * @param props.showNegativeMarking - Whether to show negative marking.
+ * @returns The exam form.
+ */
 export default function ExamForm({
   defaultValues,
   onSubmit,
@@ -140,7 +172,6 @@ export default function ExamForm({
     new Set(defaultValues?.title ? ['basic', 'timing', 'settings', 'security'] : ['basic']),
   );
 
-  // Use external error if provided, otherwise use internal
   const displayError = externalApiError || apiError;
 
   const normalizedTimingMode =
@@ -174,7 +205,6 @@ export default function ExamForm({
 
   const mode = watch('mode');
 
-  // Clear dynamic errors when switching to STANDARD
   useEffect(() => {
     if (mode === 'STANDARD') {
       clearErrors(['dynamicQuestionCount', 'dynamicTopics']);
@@ -213,7 +243,6 @@ export default function ExamForm({
     }
   };
 
-  // Determine tab errors and completion status
   const tabErrors = {
     basic: !!(errors.title || errors.description),
     timing: !!(
@@ -240,7 +269,6 @@ export default function ExamForm({
     security: !tabErrors.security,
   };
 
-  // Check if all necessary fields are valid
   const currentMode = watch('mode');
   const hasSettingsErrors = tabErrors.settings;
   const allTabsValid =

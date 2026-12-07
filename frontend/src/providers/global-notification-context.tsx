@@ -26,12 +26,21 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
+/**
+ * Loads the current user's notifications and subscribes to live socket pushes.
+ *
+ * Until the notifications backend module is available, fetch failures leave an
+ * empty list rather than surfacing an error.
+ *
+ * @param props - Provider props.
+ * @param props.children - Application subtree that can read notifications.
+ * @returns The notification context provider.
+ */
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const { user, accessToken } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
-  // Define fetchNotifications before using it in useEffect
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
     try {
@@ -43,7 +52,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     }
   }, [user]);
 
-  // Fetch initial notifications
   useEffect(() => {
     if (user) {
       fetchNotifications();
@@ -61,7 +69,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     if (socket) {
       socket.on('notification', (newNotification: Notification) => {
         setNotifications((prev) => [newNotification, ...prev]);
-        // Also play a sound or show browser notification if needed
       });
     }
 
@@ -73,7 +80,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   }, [user, accessToken]);
 
   const markAsRead = async (id: string) => {
-    // Save previous state for rollback
     const previousNotifications = notifications;
     try {
       // Optimistic update
@@ -116,6 +122,13 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   );
 }
 
+/**
+ * Returns the notification list and read-state actions.
+ *
+ * @returns Notifications, unread count, dropdown state, and mark-as-read
+ * helpers.
+ * @throws Error when called outside a `NotificationProvider`.
+ */
 export const useNotifications = () => {
   const context = useContext(NotificationContext);
   if (context === undefined) {

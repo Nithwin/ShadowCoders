@@ -1,12 +1,14 @@
 /**
  * Enums must match the Prisma schema *exactly*
  */
+/** User roles, matching the backend Prisma enum. */
 export enum Role {
   STUDENT = 'STUDENT',
   STAFF = 'STAFF',
   ADMIN = 'ADMIN',
 }
 
+/** Question types supported by the exam engine. */
 export enum QType {
   MCQ = 'MCQ',
   CODING = 'CODING',
@@ -17,14 +19,10 @@ export enum QType {
   READING = 'READING',
   SQL = 'SQL',
 }
-// Add other enums as needed...
 
 /**
- * The user object returned from /api/me
- * Note: We make 'password' optional and exclude it.
- * The backend should *never* send the password hash to the frontend.
+ * LeetCode profile and contest statistics shown on user profiles.
  */
-// LeetCode Stats Interface
 export interface LeetCodeStats {
   total: number;
   easy: number;
@@ -74,7 +72,7 @@ export interface LeetCodeStats {
  * Note: We make 'password' optional and exclude it.
  * The backend should *never* send the password hash to the frontend.
  */
-// Data Interface
+/** Authenticated user returned by `/auth/me`. Never includes the password hash. */
 export interface User {
   id: string;
   reg_no: string | null;
@@ -93,7 +91,7 @@ export interface User {
   updatedAt: string;
 }
 
-// Context Interface
+/** Values exposed by the authentication context. */
 export interface AuthContextType {
   user: User | null;
   accessToken: string | null;
@@ -104,30 +102,28 @@ export interface AuthContextType {
   updateUser: (updateData: Partial<User>) => Promise<void>;
 }
 
-// You can add other types here as you build pages
-// e.g., export interface Exam { ... }
-// e.g., export interface Question { ... }
-
+/** Lifecycle states of an exam. */
 export enum ExamStatus {
   DRAFT = 'DRAFT',
   PUBLISHED = 'PUBLISHED',
   CLOSED = 'CLOSED',
 }
 
-// Frontend counterparts to Prisma enums
+/** How exam timers are configured across the whole exam and its sections. */
 export enum TimingMode {
   OVERALL_ONLY = 'OVERALL_ONLY',
   PER_SECTION_ONLY = 'PER_SECTION_ONLY',
   BOTH = 'BOTH',
 }
 
+/** Rules controlling whether students can move between sections. */
 export enum SectionLockPolicy {
   NONE = 'NONE',
   LOCK_ON_COMPLETE = 'LOCK_ON_COMPLETE',
   LINEAR_NO_BACKTRACK = 'LINEAR_NO_BACKTRACK',
 }
 
-// Full Exam interface for edit page and listings
+/** Full exam shape used by admin edit pages and listings. */
 export interface Exam {
   id: string;
   title: string;

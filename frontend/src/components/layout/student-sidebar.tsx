@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-// 1. Define the navigation links for students
 const navLinks = [
   { name: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
   { name: 'My Exams', href: '/student/exams', icon: FileText },
@@ -26,6 +25,11 @@ const navLinks = [
   { name: 'Settings', href: '/student/settings', icon: Settings },
 ];
 
+/**
+ * Student navigation sidebar with mobile drawer behavior and logout.
+ *
+ * @returns The student sidebar and its mobile controls.
+ */
 export default function StudentSidebar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
@@ -91,7 +95,6 @@ export default function StudentSidebar() {
             <h3 className="text-xs uppercase text-secondary/50 mb-2">Navigate</h3>
             <ul className="space-y-2">
               {navLinks.map((link) => {
-                // Check if this link is the active page
                 const isActive = pathname.startsWith(link.href);
                 return (
                   <li key={link.name}>

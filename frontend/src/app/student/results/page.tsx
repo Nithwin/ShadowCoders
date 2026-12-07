@@ -3,20 +3,24 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   CheckCircle2,
-  Clock,
-  FileText,
   ChevronDown,
+  Clock,
+  Eye,
+  FileText,
   Loader2,
-  Award,
+  Target,
   TrendingUp,
   Trophy,
-  Calendar,
-  Eye,
   XCircle,
-  Target,
 } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import {
+  formatResultDate,
+  formatScore,
+  getScoreColor,
+  getScorePercentage,
+} from '@/features/student/utils/results';
 
 type Attempt = {
   id: string;
@@ -31,6 +35,12 @@ type Attempt = {
   submittedAt: string | null;
 };
 
+/**
+ * Results index listing every attempt with an optional exam filter and
+ * aggregate score statistics.
+ *
+ * @returns The student results page.
+ */
 export default function StudentResultsPage() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,31 +68,6 @@ export default function StudentResultsPage() {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
-  const formatScore = (score: number | string | null): string => {
-    if (score === null || score === undefined) return '0.00';
-    const num = typeof score === 'string' ? parseFloat(score) : Number(score);
-    return isNaN(num) ? '0.00' : num.toFixed(2);
-  };
-
-  const getScorePercentage = (score: number | string | null, maxScore: number | string | null) => {
-    const scoreNum = typeof score === 'string' ? parseFloat(score) : score ? Number(score) : 0;
-    const maxScoreNum =
-      typeof maxScore === 'string' ? parseFloat(maxScore) : maxScore ? Number(maxScore) : 0;
-    if (!scoreNum || !maxScoreNum) return 0;
-    return Math.round((scoreNum / maxScoreNum) * 100);
-  };
-
-  // Get unique exams from attempts
   const uniqueExams = useMemo(() => {
     const examMap = new Map<string, { id: string; title: string }>();
     attempts.forEach((attempt) => {
@@ -96,7 +81,6 @@ export default function StudentResultsPage() {
     return Array.from(examMap.values());
   }, [attempts]);
 
-  // Filter attempts based on selected exam
   const filteredAttempts = useMemo(() => {
     if (selectedExamId === 'all') {
       return attempts;
@@ -104,7 +88,6 @@ export default function StudentResultsPage() {
     return attempts.filter((attempt) => attempt.exam.id === selectedExamId);
   }, [attempts, selectedExamId]);
 
-  // Calculate statistics
   const stats = useMemo(() => {
     const submittedAttempts = filteredAttempts.filter(
       (a) => a.status === 'SUBMITTED' && a.score !== null && a.maxScore !== null,
@@ -132,16 +115,8 @@ export default function StudentResultsPage() {
     };
   }, [filteredAttempts]);
 
-  const getScoreColor = (percentage: number): string => {
-    if (percentage >= 80) return 'from-green-500 to-emerald-600';
-    if (percentage >= 60) return 'from-yellow-400 to-orange-500';
-    if (percentage >= 40) return 'from-orange-400 to-red-500';
-    return 'from-red-500 to-red-700';
-  };
-
   return (
     <div className="text-primary min-h-screen bg-linear-to-br from-background via-background to-primary/5">
-      {/* Header Section */}
       <div className="mb-8">
         <div className="mb-6">
           <h1 className="text-5xl font-bold font-alan-sans mb-3 bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
@@ -152,7 +127,6 @@ export default function StudentResultsPage() {
           </p>
         </div>
 
-        {/* Stats Cards */}
         {!isLoading && filteredAttempts.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div className="bg-linear-to-br from-blue-500/10 to-blue-600/5 rounded-xl p-5 border border-blue-500/20 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
@@ -198,7 +172,6 @@ export default function StudentResultsPage() {
           </div>
         )}
 
-        {/* Exam Filter Dropdown */}
         {!isLoading && !error && attempts.length > 0 && uniqueExams.length > 0 && (
           <div className="mb-6">
             <label
@@ -227,7 +200,6 @@ export default function StudentResultsPage() {
         )}
       </div>
 
-      {/* Results Grid */}
       <div>
         {isLoading && (
           <div className="p-16 text-center text-primary/70">
@@ -272,7 +244,6 @@ export default function StudentResultsPage() {
                   key={attempt.id}
                   className="group bg-secondary rounded-2xl shadow-lg hover:shadow-2xl border border-primary/10 hover:border-primary/30 transition-all duration-300 overflow-hidden hover:scale-[1.02]"
                 >
-                  {/* Card Header */}
                   <div className="bg-linear-to-r from-primary/10 to-primary/5 p-5 border-b border-primary/10">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1 min-w-0">
@@ -299,9 +270,7 @@ export default function StudentResultsPage() {
                     </div>
                   </div>
 
-                  {/* Card Body */}
                   <div className="p-5 space-y-4">
-                    {/* Score Section */}
                     {attempt.score !== null && attempt.maxScore !== null ? (
                       <div>
                         <div className="flex items-center justify-between mb-2">
@@ -332,13 +301,12 @@ export default function StudentResultsPage() {
                       </div>
                     )}
 
-                    {/* Timeline */}
                     <div className="space-y-2 pt-2 border-t border-primary/10">
                       <div className="flex items-center gap-2 text-sm">
                         <Clock className="w-4 h-4 text-primary/50" />
                         <span className="text-primary/70">Started:</span>
                         <span className="text-primary font-medium ml-auto">
-                          {formatDate(attempt.startedAt)}
+                          {formatResultDate(attempt.startedAt)}
                         </span>
                       </div>
                       {attempt.submittedAt && (
@@ -346,14 +314,13 @@ export default function StudentResultsPage() {
                           <CheckCircle2 className="w-4 h-4 text-green-500" />
                           <span className="text-primary/70">Submitted:</span>
                           <span className="text-primary font-medium ml-auto">
-                            {formatDate(attempt.submittedAt)}
+                            {formatResultDate(attempt.submittedAt)}
                           </span>
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Card Footer */}
                   <div className="p-5 bg-primary/5 border-t border-primary/10">
                     <Link href={`/student/attempts/${attempt.id}/results`} className="block">
                       <button className="w-full px-4 py-3 bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl font-semibold transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2">

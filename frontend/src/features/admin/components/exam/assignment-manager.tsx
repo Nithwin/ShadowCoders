@@ -69,6 +69,15 @@ const assignExamSchema = z
 
 type AssignmentFormData = z.input<typeof assignExamSchema>;
 
+/**
+ * Manages exam assignments to all students or to a cohort.
+ *
+ * @param props - Component props.
+ * @param props.examId - Exam being assigned.
+ * @param props.examStatus - Current exam status; published exams are read-only.
+ * @param props.onUpdate - Optional callback fired after assignments change.
+ * @returns The assignment management panel.
+ */
 export default function AssignmentManager({
   examId,
   examStatus,
@@ -89,7 +98,6 @@ export default function AssignmentManager({
     setIsLoading(true);
     setError(null);
     try {
-      // Fetch exam data which includes assignments
       const res = await api.get(`/admin/exams/${examId}`);
       setAssignments(res.data.assignments || []);
     } catch (err: unknown) {
@@ -253,7 +261,6 @@ export default function AssignmentManager({
   );
 }
 
-// Create Assignment Modal
 function CreateAssignmentModal({
   examId,
   open,
@@ -300,7 +307,6 @@ function CreateAssignmentModal({
     setIsSubmitting(true);
     setApiError(null);
     try {
-      // Parse and validate the data through the schema to get the transformed output
       const validatedData = assignExamSchema.parse(data);
 
       const payload: Record<string, unknown> = {
@@ -308,9 +314,7 @@ function CreateAssignmentModal({
       };
 
       if (validatedData.assignToAll) {
-        // Assign to all - no other fields needed
       } else if (assignmentType === 'cohort') {
-        // Cohort assignment
         if (validatedData.cohortYear) payload.cohortYear = validatedData.cohortYear;
         if (validatedData.cohortDepartment)
           payload.cohortDepartment = validatedData.cohortDepartment;

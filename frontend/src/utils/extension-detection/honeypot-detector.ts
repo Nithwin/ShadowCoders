@@ -6,13 +6,20 @@
  * By creating a bait element, we can detect their modifications.
  */
 
+/**
+ * Creates a hidden bait textarea and watches it for extension modifications.
+ *
+ * Many AI writing extensions inject UI into any textarea they find, so a change
+ * to the bait reveals the extension. The bait is removed after a short timeout.
+ *
+ * @returns Descriptions of extensions that modified the bait, or an empty array.
+ */
 export async function detectByHoneypot(): Promise<string[]> {
   return new Promise((resolve) => {
     if (typeof document === 'undefined') return resolve([]);
 
     const detected: string[] = [];
 
-    // Create bait element
     const bait = document.createElement('textarea');
     bait.setAttribute('placeholder', 'Type here...');
     bait.setAttribute('contenteditable', 'true');

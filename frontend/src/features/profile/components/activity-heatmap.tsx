@@ -2,19 +2,40 @@
 
 import { useMemo, useState } from 'react';
 
+/** One day of activity returned by the profile API. */
 interface ActivityData {
   date: string;
   count: number;
 }
 
+/** Props for {@link ActivityHeatmap}. */
 interface ActivityHeatmapProps {
+  /** Per-day activity records; dates are normalized to `YYYY-MM-DD`. */
   data: ActivityData[];
+  /** Calendar year to render. Defaults to the current year. */
   year?: number;
 }
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const INTENSITY_CLASSES = [
+  'bg-gray-100',
+  'bg-green-200',
+  'bg-green-400',
+  'bg-green-500',
+  'bg-green-600',
+  'bg-green-700',
+];
 
+/**
+ * Profile activity heatmap styled after a contribution graph. Shows one cell
+ * per day of the selected year up to today and reveals a tooltip on hover.
+ *
+ * @param props - Component props.
+ * @param props.data - Per-day activity records.
+ * @param props.year - Calendar year to render; defaults to the current year.
+ * @returns The heatmap card with month/day labels, legend, and tooltip.
+ */
 export default function ActivityHeatmap({
   data,
   year = new Date().getFullYear(),
@@ -35,14 +56,11 @@ export default function ActivityHeatmap({
     const endDate = new Date(year, 11, 31);
     const today = new Date();
 
-    // Get the day of week for Jan 1st (0 = Sunday, 6 = Saturday)
     const startDay = startDate.getDay();
 
-    // Create array of all days in the year
     const allDays: Array<{ date: Date; count: number; dateStr: string }> = [];
     const currentDate = new Date(startDate);
 
-    // Add empty squares for days before Jan 1st to align with Sunday
     for (let i = 0; i < startDay; i++) {
       const date = new Date(startDate);
       date.setDate(date.getDate() - (startDay - i));
@@ -53,7 +71,6 @@ export default function ActivityHeatmap({
       });
     }
 
-    // Add all days of the year
     while (currentDate <= endDate && currentDate <= today) {
       const dateStr = currentDate.toISOString().split('T')[0];
       allDays.push({
@@ -64,13 +81,11 @@ export default function ActivityHeatmap({
       currentDate.setDate(currentDate.getDate() + 1);
     }
 
-    // Group into weeks (7 days per week)
     const weeks: Array<Array<{ date: Date; count: number; dateStr: string }>> = [];
     for (let i = 0; i < allDays.length; i += 7) {
       weeks.push(allDays.slice(i, i + 7));
     }
 
-    // Create month labels
     const monthLabels: Array<{ month: number; weekIndex: number }> = [];
     let lastMonth = -1;
 
@@ -79,7 +94,6 @@ export default function ActivityHeatmap({
         if (day.date >= startDate && day.date <= endDate) {
           const month = day.date.getMonth();
           if (month !== lastMonth) {
-            // Check if this month label already exists for this week
             const existing = monthLabels.find((m) => m.weekIndex === weekIndex);
             if (!existing) {
               monthLabels.push({ month, weekIndex });
@@ -93,14 +107,22 @@ export default function ActivityHeatmap({
     return { weeks, monthLabels };
   }, [year, activityMap]);
 
-  const getIntensity = (count: number): string => {
-    if (count === 0) return 'bg-gray-100';
-    if (count === 1) return 'bg-green-200';
-    if (count === 2) return 'bg-green-400';
-    if (count >= 3 && count < 5) return 'bg-green-500';
-    if (count >= 5 && count < 10) return 'bg-green-600';
-    return 'bg-green-700';
+  /**
+   * Maps an activity count to its legend bucket.
+   *
+   * @param count - Number of activities recorded that day.
+   * @returns Index into {@link INTENSITY_CLASSES}.
+   */
+  const getIntensityLevel = (count: number): number => {
+    if (count === 0) return 0;
+    if (count === 1) return 1;
+    if (count === 2) return 2;
+    if (count < 5) return 3;
+    if (count < 10) return 4;
+    return 5;
   };
+
+  const getIntensity = (count: number): string => INTENSITY_CLASSES[getIntensityLevel(count)];
 
   const getIntensityLabel = (count: number): string => {
     if (count === 0) return 'No activity';
@@ -123,7 +145,6 @@ export default function ActivityHeatmap({
 
       <div className="overflow-x-auto">
         <div className="inline-block min-w-full">
-          {/* Month labels */}
           <div className="flex mb-2 ml-7 relative" style={{ height: '20px' }}>
             {monthLabels.map(({ month, weekIndex }, idx) => {
               const prevWeekIndex = idx > 0 ? monthLabels[idx - 1].weekIndex : 0;
@@ -141,7 +162,6 @@ export default function ActivityHeatmap({
           </div>
 
           <div className="flex gap-1">
-            {/* Day labels */}
             <div className="flex flex-col gap-1 mr-2">
               {DAYS.map((day, idx) => {
                 if (idx % 2 === 0) {
@@ -155,7 +175,6 @@ export default function ActivityHeatmap({
               })}
             </div>
 
-            {/* Heatmap grid */}
             <div className="flex gap-1">
               {weeks.map((week, weekIndex) => (
                 <div key={weekIndex} className="flex flex-col gap-1">
@@ -192,21 +211,17 @@ export default function ActivityHeatmap({
         </div>
       </div>
 
-      {/* Legend */}
       <div className="flex items-center gap-2 mt-4 text-xs text-gray-500">
         <span>Less</span>
         <div className="flex gap-1">
-          <div className="w-3.5 h-3.5 rounded-sm bg-gray-100" />
-          <div className="w-3.5 h-3.5 rounded-sm bg-green-200" />
-          <div className="w-3.5 h-3.5 rounded-sm bg-green-400" />
-          <div className="w-3.5 h-3.5 rounded-sm bg-green-500" />
-          <div className="w-3.5 h-3.5 rounded-sm bg-green-600" />
-          <div className="w-3.5 h-3.5 rounded-sm bg-green-700" />
+          {INTENSITY_CLASSES.map((className) => (
+            <div key={className} className={`w-3.5 h-3.5 rounded-sm ${className}`} />
+          ))}
         </div>
         <span>More</span>
       </div>
 
-      {/* Tooltip */}
+      {/* Fixed positioning keeps the tooltip outside the overflow-x scroll container. */}
       {tooltip && (
         <div
           className="fixed z-50 px-3 py-1.5 bg-gray-900 text-white text-xs rounded shadow-lg pointer-events-none"

@@ -10,6 +10,19 @@ interface QuestionNavigationButtonsProps {
   onNext: () => void;
 }
 
+/**
+ * Sticky previous/next controls used by question types that do not own their
+ * own navigation. Both buttons disable at the ends of the list and while a
+ * submission is in flight.
+ *
+ * @param props - Component props.
+ * @param props.currentQuestionIndex - Zero-based index of the visible question.
+ * @param props.totalQuestions - Total number of questions in the attempt.
+ * @param props.isSubmitting - Disables navigation during submission.
+ * @param props.onPrevious - Moves to the previous question.
+ * @param props.onNext - Moves to the next question.
+ * @returns The navigation bar.
+ */
 export default function QuestionNavigationButtons({
   currentQuestionIndex,
   totalQuestions,

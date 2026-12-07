@@ -3,6 +3,11 @@
 import Image from 'next/image';
 import { GithubIcon } from '@/components/icons/github-icon';
 
+/**
+ * Landing page footer with copyright, author credit, and GitHub link.
+ *
+ * @returns The site footer.
+ */
 export default function LandingFooter() {
   return (
     <footer className="border-t border-gray-100 dark:border-slate-800 py-8">

@@ -27,6 +27,19 @@ const fadeUp = {
   }),
 };
 
+/**
+ * Animated headline statistic card with an optional growth badge.
+ *
+ * @param props - Component props.
+ * @param props.title - Metric label.
+ * @param props.value - Numeric metric value.
+ * @param props.icon - Lucide icon rendered in the badge.
+ * @param props.color - Accent color used for the icon badge.
+ * @param props.suffix - Optional unit appended to the value.
+ * @param props.growth - Optional percentage change shown as a trend badge.
+ * @param props.idx - Stagger index for the entrance animation.
+ * @returns The animated statistic card.
+ */
 export default function AnimatedStatCard({
   title,
   value,

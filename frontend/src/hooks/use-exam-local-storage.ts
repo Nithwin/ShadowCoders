@@ -1,41 +1,39 @@
 import { useState, useEffect, useCallback } from 'react';
+import {
+  clearExamAnswers,
+  getExamStorageKey,
+  readExamAnswers,
+  writeExamAnswers,
+} from '@/utils/exam-storage';
 
-const STORAGE_KEY_PREFIX = 'exam_attempt_';
-
+/**
+ * Caches exam answers in localStorage with a short debounce.
+ *
+ * The localStorage value is re-read on mount so a reload does not lose draft
+ * answers.
+ *
+ * @param attemptId - Attempt identifier, or `undefined` before it loads.
+ * @returns Cached answers plus save and clear helpers.
+ */
 export function useExamLocalStorage(attemptId: string | undefined) {
-  const storageKey = attemptId ? `${STORAGE_KEY_PREFIX}${attemptId}` : '';
+  const storageKey = getExamStorageKey(attemptId);
   const [localAnswers, setLocalAnswers] = useState<Record<string, { [key: string]: unknown }>>({});
 
-  // Load answers from localStorage on mount
   useEffect(() => {
     if (attemptId && storageKey) {
-      try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          setLocalAnswers(parsed);
-        }
-      } catch (err) {
-        if (process.env.NODE_ENV === 'development') {
-          console.error('Error loading from localStorage:', err);
-        }
+      const saved = readExamAnswers(storageKey);
+      if (Object.keys(saved).length > 0) {
+        setLocalAnswers(saved);
       }
     }
   }, [attemptId, storageKey]);
 
-  // Save answers to localStorage whenever they change (debounced to prevent excessive writes)
   const saveToLocalStorage = useCallback(
     (answers: Record<string, { [key: string]: unknown }>) => {
       if (attemptId && storageKey && Object.keys(answers).length > 0) {
         const timeoutId = setTimeout(() => {
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(answers));
-          } catch (err) {
-            if (process.env.NODE_ENV === 'development') {
-              console.error('Error saving to localStorage:', err);
-            }
-          }
-        }, 500); // Debounce by 500ms
+          writeExamAnswers(storageKey, answers);
+        }, 500);
 
         return () => clearTimeout(timeoutId);
       }
@@ -43,17 +41,8 @@ export function useExamLocalStorage(attemptId: string | undefined) {
     [attemptId, storageKey],
   );
 
-  // Clean up localStorage when exam is submitted
   const clearLocalStorage = useCallback(() => {
-    if (storageKey) {
-      try {
-        localStorage.removeItem(storageKey);
-      } catch (err) {
-        if (process.env.NODE_ENV === 'development') {
-          console.error('Error clearing localStorage:', err);
-        }
-      }
-    }
+    clearExamAnswers(storageKey);
   }, [storageKey]);
 
   return {

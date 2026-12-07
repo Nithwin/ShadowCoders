@@ -3,23 +3,30 @@
  * Parses DDL statements to extract table structures and sample data
  */
 
+/** One column parsed from a `CREATE TABLE` statement. */
 export interface TableColumn {
   name: string;
   type: string;
 }
 
+/** Parsed table definition with up to three sample rows. */
 export interface TableData {
   name: string;
   columns: TableColumn[];
   sampleData: string[][];
 }
 
+/** Schema derived from a SQL DDL string. */
 export interface ParsedSchema {
   tables: TableData[];
 }
 
 /**
- * Parse DDL (CREATE TABLE and INSERT statements) to extract schema information
+ * Parses `CREATE TABLE` and `INSERT` statements into a lightweight schema model
+ * used by the SQL question preview.
+ *
+ * @param ddl - DDL and seed `INSERT` statements.
+ * @returns Parsed tables; invalid or empty input yields an empty table list.
  */
 export function parseSQLSchema(ddl: string): ParsedSchema {
   const tables: TableData[] = [];

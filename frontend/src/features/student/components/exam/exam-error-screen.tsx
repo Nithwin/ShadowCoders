@@ -8,6 +8,14 @@ interface ExamErrorScreenProps {
   error: string;
 }
 
+/**
+ * Full-page error state shown when an attempt cannot be loaded, with a route
+ * back to the student dashboard.
+ *
+ * @param props - Component props.
+ * @param props.error - Human-readable failure reason.
+ * @returns The error screen.
+ */
 export default function ExamErrorScreen({ error }: ExamErrorScreenProps) {
   const router = useRouter();
 

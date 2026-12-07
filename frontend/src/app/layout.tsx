@@ -25,7 +25,6 @@ const inter = Inter({
   preload: false,
 });
 
-// 2. Configure Local Font
 const alanSans = localFont({
   src: '../../public/fonts/AlanSansRegular.ttf',
   display: 'swap',
@@ -39,16 +38,29 @@ const aerospace = localFont({
   preload: false,
 });
 
+/**
+ * Page metadata shared by every route, including the site title, description,
+ * favicon, and crawler directives.
+ */
 export const metadata: Metadata = {
   title: 'ShadowCoders',
   description: 'A Platform which takes your skills to whole another level',
   icons: '/images/logo-v2.png',
   other: {
-    // Suppress password field security warning on HTTP (for development/LAN use)
+    // Keep the platform out of search indexes, including preview and LAN deployments.
     'x-robots-tag': 'noindex, nofollow',
   },
 };
 
+/**
+ * Root App Router layout. Registers the font CSS variables on `<body>` and
+ * wraps every page in the global auth, theme, confirmation, toast, violation,
+ * and notification providers.
+ *
+ * @param props - Component props.
+ * @param props.children - Route content rendered inside the provider stack.
+ * @returns The document shell for the whole application.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{

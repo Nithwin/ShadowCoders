@@ -1,6 +1,7 @@
 import { QType } from '@/types';
 import { type Question } from '@/types/exam';
 
+/** Answer value as entered in the exam UI. */
 export type AnswerData = {
   chosenOptionIds?: string[];
   code?: string;
@@ -10,6 +11,7 @@ export type AnswerData = {
   [key: string]: unknown;
 };
 
+/** Answer payload accepted by the responses endpoint. */
 export type FormattedAnswer = {
   chosenOptionIds?: string[];
   code?: string;
@@ -17,6 +19,13 @@ export type FormattedAnswer = {
   textAnswer?: string;
 } | null;
 
+/**
+ * Normalizes a UI answer into the payload expected by the responses endpoint.
+ *
+ * @param question - Question the answer belongs to.
+ * @param answerData - Raw answer from the UI.
+ * @returns The API payload, or `null` for missing answers or unsupported types.
+ */
 export function formatAnswerForSubmission(
   question: Question,
   answerData?: AnswerData,
@@ -43,6 +52,13 @@ export function formatAnswerForSubmission(
   return null;
 }
 
+/**
+ * Normalizes an answer for localStorage and initial form state.
+ *
+ * @param question - Question the answer belongs to.
+ * @param existingAnswer - Previously stored answer.
+ * @returns The normalized answer, or `null` when no answer exists.
+ */
 export function formatAnswerForStorage(
   question: Question,
   existingAnswer?: AnswerData,

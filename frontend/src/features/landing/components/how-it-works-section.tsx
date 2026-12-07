@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { UserPlus, FileEdit, Play, Award } from 'lucide-react';
+import SectionHeading from '@/features/landing/components/section-heading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,12 +39,17 @@ const steps = [
   },
 ];
 
+/**
+ * Landing "how it works" section. Animates the heading and the four numbered
+ * steps into view as the section scrolls past.
+ *
+ * @returns The four-step onboarding section.
+ */
 export default function HowItWorksSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      /* heading: clip-path wipe from left */
       gsap.fromTo(
         '.hiw-heading',
         { autoAlpha: 0, x: -30, clipPath: 'inset(0% 100% 0% 0%)' },
@@ -57,7 +63,6 @@ export default function HowItWorksSection() {
         },
       );
 
-      /* steps: each triggered individually with slide + rotate */
       const stepEls = gsap.utils.toArray<HTMLElement>('.hiw-step');
       stepEls.forEach((step, i) => {
         gsap.fromTo(
@@ -80,7 +85,6 @@ export default function HowItWorksSection() {
         );
       });
 
-      /* step numbers: count up effect */
       const numEls = gsap.utils.toArray<HTMLElement>('.hiw-num');
       numEls.forEach((el, i) => {
         gsap.fromTo(
@@ -104,20 +108,18 @@ export default function HowItWorksSection() {
   return (
     <section ref={sectionRef} className="py-16 sm:py-20 bg-gray-50/60 dark:bg-slate-900/40">
       <div className="max-w-6xl mx-auto px-6">
-        {/* Heading */}
-        <div className="hiw-heading invisible text-center mb-16">
-          <span className="inline-flex items-center text-xs font-semibold text-violet-700 dark:text-violet-200 bg-violet-50 dark:bg-slate-900 border border-violet-100 dark:border-slate-700 rounded-full px-3 py-1 mb-4">
-            How it works
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-slate-100">
-            From signup to <span className="text-violet-600">leaderboard</span> in minutes
-          </h2>
-          <p className="text-gray-500 dark:text-slate-300 mt-3 max-w-lg mx-auto">
-            A streamlined flow designed to get you coding fast.
-          </p>
-        </div>
+        <SectionHeading
+          wrapperClassName="hiw-heading invisible text-center mb-16"
+          badgeClassName="inline-flex items-center text-xs font-semibold text-violet-700 dark:text-violet-200 bg-violet-50 dark:bg-slate-900 border border-violet-100 dark:border-slate-700 rounded-full px-3 py-1 mb-4"
+          badge="How it works"
+          title={
+            <>
+              From signup to <span className="text-violet-600">leaderboard</span> in minutes
+            </>
+          }
+          description="A streamlined flow designed to get you coding fast."
+        />
 
-        {/* Steps */}
         <div className="hiw-grid grid sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
           {steps.map((s, i) => (
             <div key={s.num} className="hiw-step invisible relative text-center sm:text-left">

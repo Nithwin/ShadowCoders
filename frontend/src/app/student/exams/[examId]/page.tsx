@@ -3,45 +3,21 @@
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  FileText,
-  AlertCircle,
-  Play,
-  Loader2,
-  CheckCircle2,
-  Award,
-  ShieldCheck,
-  RefreshCw,
-  Eye,
-} from 'lucide-react';
+import { ArrowLeft, AlertCircle, CheckCircle2, Eye, Loader2, Play, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { useToastNotification } from '@/providers/toast-context';
-import { CameraPreview } from '@/features/student/components/exam/camera-preview';
+import { ExamDetailInfo } from './_components/exam-detail-info';
+import { ExamDetailWarnings } from './_components/exam-detail-warnings';
+import { type ExamDetail } from './_components/exam-detail-types';
 
-type Exam = {
-  id: string;
-  title: string;
-  description: string | null;
-  startAt: string;
-  endAt: string;
-  durationMins: number;
-  status: string;
-  hasAttempt?: boolean;
-  attemptId?: string | null;
-  attemptStatus?: string | null;
-  hasSpeakingQuestions?: boolean;
-  questionTypes?: string[];
-  maxAttempts?: number | null;
-  attemptCount?: number;
-  mode?: 'STANDARD' | 'DYNAMIC';
-  enableProctoring?: boolean;
-};
-
+/**
+ * Pre-exam briefing for one exam. It verifies microphone access for speaking
+ * sections, confirms the start action, and routes the student into the attempt.
+ *
+ * @returns The exam detail page.
+ */
 export default function ExamDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -49,7 +25,7 @@ export default function ExamDetailPage() {
   const { confirm } = useConfirmationDialog();
   const toast = useToastNotification();
 
-  const [exam, setExam] = useState<Exam | null>(null);
+  const [exam, setExam] = useState<ExamDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -58,7 +34,6 @@ export default function ExamDetailPage() {
     setIsLoading(true);
     setError(null);
     try {
-      // Fetch exam directly by ID
       const res = await api.get(`/student/exams/${examId}`);
       setExam(res.data);
     } catch (err: unknown) {
@@ -85,7 +60,6 @@ export default function ExamDetailPage() {
   }, [examId]);
 
   const requestMicrophoneAccess = async (): Promise<boolean> => {
-    // Check if we're in a browser environment and mediaDevices is available
     if (
       typeof window === 'undefined' ||
       !navigator.mediaDevices ||
@@ -99,7 +73,7 @@ export default function ExamDetailPage() {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      // Stop the stream immediately - we just needed permission
+      // Stop immediately; only the permission grant is needed here.
       stream.getTracks().forEach((track) => track.stop());
       return true;
     } catch (err) {
@@ -125,17 +99,15 @@ export default function ExamDetailPage() {
   const handleStartExam = async () => {
     if (!examId) return;
 
-    // If there's an IN_PROGRESS attempt, navigate to it instead of creating a new one
     if (exam?.attemptStatus === 'IN_PROGRESS' && exam?.attemptId) {
       router.push(`/student/attempts/${exam.attemptId}`);
       return;
     }
 
-    // Check if exam has speaking questions and request microphone access first
     if (exam?.hasSpeakingQuestions) {
       const hasAccess = await requestMicrophoneAccess();
       if (!hasAccess) {
-        return; // Don't proceed if microphone access was denied
+        return;
       }
     }
 
@@ -157,7 +129,6 @@ export default function ExamDetailPage() {
     try {
       const res = await api.post(`/student/exams/${examId}/start`);
       const attemptId = res.data.id;
-      // Navigate to exam attempt page in the same tab
       router.push(`/student/attempts/${attemptId}`);
     } catch (err: unknown) {
       const error = err as {
@@ -200,15 +171,12 @@ export default function ExamDetailPage() {
     const end = new Date(exam.endAt);
     const isWithinTimeWindow = now >= start && now <= end;
 
-    // Check retake eligibility
     const maxAttempts = exam.maxAttempts;
     const attemptCount = exam.attemptCount || 0;
     const canRetake =
       maxAttempts === null || maxAttempts === undefined || attemptCount < maxAttempts;
 
-    // If student has already attempted
     if (exam.hasAttempt) {
-      // Check if there's an IN_PROGRESS attempt (resumed test)
       if (exam.attemptStatus === 'IN_PROGRESS' && isWithinTimeWindow) {
         return {
           label: 'In Progress',
@@ -219,8 +187,8 @@ export default function ExamDetailPage() {
         };
       }
 
-      // Only show "Retake Exam" if there are existing submitted attempts (attemptCount > 0)
-      // After a reset, attempts are deleted so attemptCount will be 0, showing "Start Exam" instead
+      // A reset attempt deletes prior attempts, leaving attemptCount at zero;
+      // present that as a fresh start rather than a retake.
       if (canRetake && isWithinTimeWindow && attemptCount > 0) {
         return {
           label: 'Completed - Can Retake',
@@ -354,156 +322,12 @@ export default function ExamDetailPage() {
       )}
 
       <div className="bg-secondary rounded-lg shadow-md p-4 space-y-4">
-        {/* Exam Information & Instructions Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Left Column: Info & Instructions */}
-          <div className="space-y-4">
-            {/* Exam Information */}
-            <div>
-              <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <FileText className="w-5 h-5" />
-                Exam Information
-              </h2>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-                  <Calendar className="w-4 h-4 text-primary/60 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-medium text-primary/70">Start Time</p>
-                    <p className="text-sm text-primary font-semibold">{formatDate(exam.startAt)}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-                  <Calendar className="w-4 h-4 text-primary/60 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-medium text-primary/70">End Time</p>
-                    <p className="text-sm text-primary font-semibold">{formatDate(exam.endAt)}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-                  <Clock className="w-4 h-4 text-primary/60 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-medium text-primary/70">Duration</p>
-                    <p className="text-sm text-primary font-semibold">
-                      {exam.durationMins} minutes
-                    </p>
-                  </div>
-                </div>
-                {exam.maxAttempts && (
-                  <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-                    <Award className="w-4 h-4 text-primary/60 mt-0.5" />
-                    <div>
-                      <p className="text-xs font-medium text-primary/70">Attempts</p>
-                      <p className="text-sm text-primary font-semibold">
-                        {exam.attemptCount || 0} / {exam.maxAttempts}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Camera Preview for Eye Tracking */}
-            {exam.enableProctoring && (
-              <div className="border-t border-primary/10 pt-4">
-                <CameraPreview />
-              </div>
-            )}
-
-            {/* Instructions */}
-            <div className="border-t border-primary/10 pt-4">
-              <h2 className="text-lg font-semibold mb-2">Instructions</h2>
-              <ul className="space-y-1.5 text-sm text-primary/80 list-disc list-inside">
-                {exam.mode === 'DYNAMIC' ? (
-                  <>
-                    <li>
-                      <strong>Adaptive Mode:</strong> Questions difficulty adjusts based on your
-                      performance.
-                    </li>
-                    <li>Solve thoroughly to unlock higher-tier questions and more points.</li>
-                    <li>
-                      Duration: <strong>{exam.durationMins} mins</strong>. Timer cannot be paused.
-                    </li>
-                    <li>Once you submit an answer, you may not be able to return (Adaptive).</li>
-                    <li>Review your code carefully before running test cases.</li>
-                  </>
-                ) : (
-                  <>
-                    <li>Read questions carefully.</li>
-                    <li>
-                      Duration: <strong>{exam.durationMins} mins</strong>. Timer cannot be paused.
-                    </li>
-                    <li>Submit before time runs out.</li>
-                    <li>Review answers before final submission.</li>
-                  </>
-                )}
-                {exam.hasSpeakingQuestions && (
-                  <li className="text-amber-600 font-medium">
-                    Microphone access required for speaking Qs.
-                  </li>
-                )}
-              </ul>
-            </div>
-          </div>
-
-          {/* Right Column: Warnings & Status - Consolidated */}
-          <div className="space-y-4">
-            {/* Important Warnings */}
-            <div className="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-lg">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <h3 className="text-base font-bold text-amber-900 mb-2">
-                    ⚠️ Security & Restrictions
-                  </h3>
-                  <div className="space-y-2 text-amber-900 text-xs">
-                    <div>
-                      <p className="font-semibold mb-0.5">📋 Copy/Paste:</p>
-                      <ul className="list-disc list-inside ml-1 space-y-0.5">
-                        <li>Allowed: Editor shortcuts inside editors.</li>
-                        <li>Blocked: Copying from outside / exam content.</li>
-                      </ul>
-                    </div>
-                    <div>
-                      <p className="font-semibold mb-0.5">⌨️ Blocked Shortcuts:</p>
-                      <ul className="list-disc list-inside ml-1 space-y-0.5">
-                        <li>Dev Tools, Tab Switching, Print, Save.</li>
-                      </ul>
-                    </div>
-                    <div>
-                      <p className="font-semibold mb-0.5">🖥️ Restrictions:</p>
-                      <ul className="list-disc list-inside ml-1 space-y-0.5">
-                        <li>Tab switching triggers auto-submit (3 warnings).</li>
-                        <li>Fullscreen mode required.</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Status Message */}
-            {status.message && (
-              <div
-                className={`p-3 rounded-lg text-sm ${
-                  status.canStart
-                    ? 'bg-green-50 border border-green-200 text-green-800'
-                    : 'bg-blue-50 border border-blue-200 text-blue-800'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4" />
-                  <p className="font-medium">{status.message}</p>
-                </div>
-              </div>
-            )}
-          </div>
+          <ExamDetailInfo exam={exam} />
+          <ExamDetailWarnings status={status} />
         </div>
 
-        {/* Security Check Section */}
-
-        {/* Start Button - At Bottom Full Width */}
         <div className="flex justify-end pt-3 border-t border-primary/10 gap-3">
-          {/* View Results Button (Only show for submitted attempts, not IN_PROGRESS) */}
           {exam?.hasAttempt && exam?.attemptId && exam?.attemptStatus === 'SUBMITTED' && (
             <Link href={`/student/attempts/${exam.attemptId}/results`}>
               <Button className="min-w-[150px] bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20">
@@ -513,7 +337,6 @@ export default function ExamDetailPage() {
             </Link>
           )}
 
-          {/* Start/Retake/Resume Button */}
           {status.canStart ? (
             <Button
               onClick={handleStartExam}

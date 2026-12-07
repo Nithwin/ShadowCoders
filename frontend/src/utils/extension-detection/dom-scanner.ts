@@ -6,8 +6,12 @@
 import { EXTENSION_KEYWORDS } from '@/utils/extension-detection/constants';
 
 /**
- * Scans the DOM for elements injected by extensions
- * Extensions often inject divs, iframes, or other elements into the page
+ * Scans the DOM for elements injected by extensions.
+ *
+ * Matches suspicious ids, classes, and top-level shadow roots while ignoring
+ * common Tailwind utility classes and Next.js internals.
+ *
+ * @returns Human-readable descriptions of suspicious elements.
  */
 export function detectInjectedElements(): string[] {
   if (typeof document === 'undefined') return [];
@@ -20,7 +24,6 @@ export function detectInjectedElements(): string[] {
     for (let i = 0; i < allElements.length; i++) {
       const el = allElements[i];
 
-      // Check ID for extension patterns
       if (el.id) {
         const id = el.id.toLowerCase();
         if (EXTENSION_KEYWORDS.ids.some((keyword) => id.includes(keyword))) {
@@ -30,7 +33,6 @@ export function detectInjectedElements(): string[] {
         }
       }
 
-      // Check class names
       if (el.className && typeof el.className === 'string') {
         const classes = el.className.toLowerCase().split(/\s+/);
 
@@ -38,7 +40,6 @@ export function detectInjectedElements(): string[] {
           // Skip empty classes
           if (!cls) continue;
 
-          // Check if the class ITSELF is suspicious
           const isSuspicious = EXTENSION_KEYWORDS.classes.some((keyword) => {
             // Strict check: class must START with the keyword (e.g. "ext-icon", not "text-lg")
             // Or be an exact match
@@ -62,7 +63,6 @@ export function detectInjectedElements(): string[] {
         }
       }
 
-      // Check for shadow roots (extensions often use them)
       if (el.shadowRoot) {
         // Only flag Shadow DOM if it's on a suspicious element
         // OR if it's a direct child of body (extensions often inject top-level containers)
@@ -91,7 +91,9 @@ export function detectInjectedElements(): string[] {
 }
 
 /**
- * Scans DOM attributes for extension-specific markers
+ * Scans element attributes for extension-specific markers and protocols.
+ *
+ * @returns Descriptions of matching attributes.
  */
 export function scanDOMAttributes(): string[] {
   if (typeof document === 'undefined') return [];
@@ -104,7 +106,6 @@ export function scanDOMAttributes(): string[] {
     for (let i = 0; i < allElements.length; i++) {
       const el = allElements[i];
 
-      // Check for extension-specific attributes
       EXTENSION_KEYWORDS.attributes.forEach((attr) => {
         if (el.hasAttribute(attr)) {
           if (!found.includes(`Attribute: ${attr}`)) {
@@ -113,7 +114,6 @@ export function scanDOMAttributes(): string[] {
         }
       });
 
-      // Check for extension:// protocols in attributes
       Array.from(el.attributes).forEach((attr) => {
         if (attr.value.includes('chrome-extension://') || attr.value.includes('moz-extension://')) {
           if (!found.includes(`Extension Protocol in ${attr.name}`)) {
@@ -128,7 +128,9 @@ export function scanDOMAttributes(): string[] {
 }
 
 /**
- * Detects injected iframes from extensions
+ * Detects iframes whose source, or id, suggests an extension injected them.
+ *
+ * @returns `true` when a suspicious iframe is present.
  */
 export function detectInjectedIframes(): boolean {
   if (typeof document === 'undefined') return false;

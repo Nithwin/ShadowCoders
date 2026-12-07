@@ -1,5 +1,16 @@
 import { type Question, type Attempt } from '@/types/exam';
 
+/**
+ * Finds the index of the first question belonging to a section.
+ *
+ * Prefers the section's explicit ordered question ids and falls back to the
+ * first question whose `sectionId` matches.
+ *
+ * @param sectionId - Section to search for.
+ * @param attempt - Attempt containing the exam sections.
+ * @param questions - Questions in display order.
+ * @returns Index in `questions`, or `-1` when no matching question exists.
+ */
 export function findFirstQuestionInSection(
   sectionId: string,
   attempt: Attempt | null,
@@ -15,7 +26,6 @@ export function findFirstQuestionInSection(
     return -1;
   }
 
-  // Get question IDs from section, sorted by order
   const sectionQuestionIds = [...section.sectionQuestions]
     .sort((a, b) => a.order - b.order)
     .map((sq) => sq.questionId);

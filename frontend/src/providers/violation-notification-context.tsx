@@ -26,12 +26,21 @@ const ViolationNotificationContext = createContext<ViolationNotificationContextT
   undefined,
 );
 
+/**
+ * Tracks keyboard violations in real time for staff and students.
+ *
+ * Staff receive every violation so they can review it; students only track
+ * whether they have a pending violation that staff have not resolved.
+ *
+ * @param props - Provider props.
+ * @param props.children - Application subtree that can read violations.
+ * @returns The violation notification provider.
+ */
 export function ViolationNotificationProvider({ children }: { children: ReactNode }) {
   const [violations, setViolations] = useState<Map<string, KeyboardViolation>>(new Map());
   const [hasPendingViolation, setHasPendingViolation] = useState(false);
   const { user, accessToken } = useAuth();
 
-  // Listen for violations if admin
   useEffect(() => {
     if (!accessToken || !user || user.role !== 'STAFF') return;
 
@@ -63,7 +72,6 @@ export function ViolationNotificationProvider({ children }: { children: ReactNod
     };
   }, [accessToken, user]);
 
-  // Listen for violations if student (to know if they have a pending violation)
   useEffect(() => {
     if (!accessToken || !user || user.role !== 'STUDENT') return;
 
@@ -75,8 +83,6 @@ export function ViolationNotificationProvider({ children }: { children: ReactNod
       setHasPendingViolation(false);
     };
 
-    // Check if student has a pending violation by listening to their own violation
-    // This is set when they trigger a violation in the exam page
     socket.on('violation-resolved', handleViolationResolved);
 
     return () => {
@@ -93,9 +99,7 @@ export function ViolationNotificationProvider({ children }: { children: ReactNod
       });
 
       // If this is the student's own violation, set pending state
-      // Check both user.id and violation.studentId to handle different ID formats
       if (user?.role === 'STUDENT') {
-        // For students, if they add a violation, it's their own
         setHasPendingViolation(true);
       }
     },
@@ -139,6 +143,13 @@ export function ViolationNotificationProvider({ children }: { children: ReactNod
   );
 }
 
+/**
+ * Returns the live violation state and mutation helpers.
+ *
+ * @returns Active violations, counts, pending state, and add/remove/clear
+ * helpers.
+ * @throws Error when called outside a `ViolationNotificationProvider`.
+ */
 export function useViolationNotifications() {
   const context = useContext(ViolationNotificationContext);
   if (!context) {

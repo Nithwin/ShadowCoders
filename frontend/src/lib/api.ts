@@ -5,14 +5,19 @@ interface ExtendedAxiosInstance extends AxiosInstance {
   _refreshPromise?: Promise<string> | null;
 }
 
-// Auto-detect API URL from current hostname (supports LAN IP access)
+/**
+ * Resolves the API base URL for the current environment.
+ *
+ * Prefers `NEXT_PUBLIC_API_BASE_URL`, then derives a same-host URL on port 8080
+ * when the app is opened via a LAN IP, and finally falls back to localhost.
+ *
+ * @returns The API base URL including the `/api/v1` suffix.
+ */
 export function getApiBaseUrl(): string {
-  // Check environment variable first
   if (process.env.NEXT_PUBLIC_API_BASE_URL) {
     return process.env.NEXT_PUBLIC_API_BASE_URL;
   }
 
-  // In browser, auto-detect from current location
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
     const protocol = window.location.protocol;
@@ -25,15 +30,25 @@ export function getApiBaseUrl(): string {
     }
   }
 
-  // Default to Go backend on localhost:8080
   return 'http://localhost:8080/api/v1';
 }
 
+/**
+ * Shared Axios instance for the application API.
+ *
+ * Adds bearer auth, refreshes tokens once for concurrent 401s, and retries
+ * idempotent requests with exponential backoff.
+ */
 export const api: ExtendedAxiosInstance = axios.create({
   baseURL: getApiBaseUrl(),
   withCredentials: true,
 });
 
+/**
+ * Sets or clears the bearer token used by the shared API client.
+ *
+ * @param token - Access token, or `null` to remove the header.
+ */
 export const setAuthToken = (token: string | null) => {
   if (token) {
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
@@ -45,6 +60,11 @@ export const setAuthToken = (token: string | null) => {
 // Logout handler to be set by AuthContext
 let handleUnauthorized: (() => void) | null = null;
 
+/**
+ * Registers the handler invoked when refresh fails and the session expires.
+ *
+ * @param handler - Callback that clears auth state and redirects to login.
+ */
 export const setUnauthorizedHandler = (handler: () => void) => {
   handleUnauthorized = handler;
 };
@@ -57,15 +77,11 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 api.interceptors.response.use(
   (response) => {
-    // Log success for debugging
-    if (process.env.NODE_ENV === 'production') {
-    }
     return response;
   },
   async (error) => {
     const originalRequest = error.config;
 
-    // Log error for debugging, but suppress expected 401s during auth checks
     const isAuthCheck =
       originalRequest?.url?.includes('/auth/refresh') ||
       originalRequest?.url?.includes('/auth/me') ||
@@ -98,7 +114,6 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Don't intercept refresh or initial auth check requests
     if (
       originalRequest.url?.includes('/auth/refresh') ||
       originalRequest.url?.includes('/me') ||
@@ -115,7 +130,7 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Handle 401 Unauthorized - token refresh
+    // A single shared refresh promise prevents concurrent refresh races.
     if (error.response?.status === 401 && !originalRequest._isRetry) {
       originalRequest._isRetry = true;
 
@@ -166,8 +181,7 @@ api.interceptors.response.use(
       }
     }
 
-    // Handle network errors and 5xx server errors with retry logic
-    // Only retry for GET, POST, PUT, PATCH requests (not DELETE)
+    // Only retry idempotent-ish methods; DELETE is deliberately excluded.
     const retryCount = originalRequest._retryCount || 0;
     const shouldRetry =
       retryCount < MAX_RETRIES &&
@@ -182,12 +196,8 @@ api.interceptors.response.use(
     if (shouldRetry) {
       originalRequest._retryCount = retryCount + 1;
 
-      // Exponential backoff: wait longer for each retry
+      // Exponential backoff prevents hammering a failing backend.
       const delay = RETRY_DELAY * Math.pow(2, retryCount);
-
-      if (process.env.NODE_ENV === 'development') {
-        // Retrying request
-      }
 
       await sleep(delay);
 

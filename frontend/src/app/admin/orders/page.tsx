@@ -40,6 +40,12 @@ interface RedeemOrder {
   processedAt: string | null;
 }
 
+/**
+ * Redemption order queue for the points store. Allows filtering by status and
+ * approving or rejecting pending orders.
+ *
+ * @returns The orders management page.
+ */
 export default function AdminOrdersPage() {
   const { showToast } = useToast();
   const [orders, setOrders] = useState<RedeemOrder[]>([]);

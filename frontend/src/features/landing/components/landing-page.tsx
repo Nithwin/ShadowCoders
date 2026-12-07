@@ -7,6 +7,12 @@ import HowItWorksSection from '@/features/landing/components/how-it-works-sectio
 import CTASection from '@/features/landing/components/cta-section';
 import LandingFooter from '@/features/landing/components/landing-footer';
 
+/**
+ * Landing page composition. Renders the public marketing sections in order and
+ * provides the shared background and text colours.
+ *
+ * @returns The complete landing page.
+ */
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 overflow-x-hidden transition-colors duration-300">

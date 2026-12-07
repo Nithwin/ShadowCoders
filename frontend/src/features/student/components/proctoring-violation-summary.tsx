@@ -23,6 +23,16 @@ interface ProctoringViolationSummaryProps {
   onClose?: () => void;
 }
 
+/**
+ * Fetches and renders the eye/head tracking violations recorded for an attempt.
+ * It distinguishes session expiry from missing data so the student sees an
+ * actionable message instead of a generic error.
+ *
+ * @param props - Component props.
+ * @param props.attemptId - Attempt whose proctoring stats are loaded.
+ * @param props.onClose - Optional dismiss handler; shows a close control when provided.
+ * @returns The proctoring summary card.
+ */
 export function ProctoringViolationSummary({
   attemptId,
   onClose,
@@ -93,7 +103,6 @@ export function ProctoringViolationSummary({
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
-      {/* Header */}
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
@@ -111,7 +120,6 @@ export function ProctoringViolationSummary({
         )}
       </div>
 
-      {/* Overall Status */}
       <div
         className={`rounded-lg p-4 ${
           isClean ? 'bg-green-50 border border-green-200' : 'bg-yellow-50 border border-yellow-200'
@@ -138,10 +146,8 @@ export function ProctoringViolationSummary({
         </div>
       </div>
 
-      {/* Violation Breakdown */}
       {!isClean && (
         <div className="grid grid-cols-2 gap-4">
-          {/* Eye Tracking Violations */}
           <div className="bg-gray-50 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <Eye className="w-5 h-5 text-blue-600" />
@@ -151,7 +157,6 @@ export function ProctoringViolationSummary({
             <p className="text-xs text-gray-500 mt-1">Looking away or eyes closed</p>
           </div>
 
-          {/* Head Tracking Violations */}
           <div className="bg-gray-50 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <User className="w-5 h-5 text-purple-600" />
@@ -163,7 +168,6 @@ export function ProctoringViolationSummary({
         </div>
       )}
 
-      {/* Event Type Breakdown */}
       {!isClean && Object.keys(stats.eventCounts).length > 0 && (
         <div>
           <h4 className="font-medium text-gray-900 mb-3">Violation Types</h4>
@@ -183,7 +187,6 @@ export function ProctoringViolationSummary({
         </div>
       )}
 
-      {/* Recent Events Timeline (optional - show last 5) */}
       {!isClean && stats.events.length > 0 && (
         <div>
           <h4 className="font-medium text-gray-900 mb-3">Recent Events</h4>
@@ -221,7 +224,6 @@ export function ProctoringViolationSummary({
         </div>
       )}
 
-      {/* Footer Note */}
       <div className="text-xs text-gray-500 border-t border-gray-200 pt-4">
         <p>
           This data is recorded for academic integrity purposes. If you believe there's an error,

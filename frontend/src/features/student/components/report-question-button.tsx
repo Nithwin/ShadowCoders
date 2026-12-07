@@ -9,8 +9,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { useAuth } from '@/providers/auth-context';
-// import { examService } from '@/services/exam.service'; // We will need to add createReport to service
 import { api } from '@/lib/api';
 
 interface ReportQuestionButtonProps {
@@ -20,6 +18,17 @@ interface ReportQuestionButtonProps {
   onReported: () => void;
 }
 
+/**
+ * Flag action for a question during an exam. Opening the dialog and confirming
+ * posts a report; once submitted the button locks to prevent duplicate reports.
+ *
+ * @param props - Component props.
+ * @param props.questionId - Question being reported.
+ * @param props.examId - Exam that owns the question.
+ * @param props.isReported - Renders the locked "Reported" state.
+ * @param props.onReported - Called after a report is created successfully.
+ * @returns The report action and its dialog.
+ */
 export const ReportQuestionButton: React.FC<ReportQuestionButtonProps> = ({
   questionId,
   examId,
@@ -42,7 +51,6 @@ export const ReportQuestionButton: React.FC<ReportQuestionButtonProps> = ({
       setOpen(false);
     } catch (error) {
       console.error('Failed to report question:', error);
-      // Show error toast
     } finally {
       setLoading(false);
     }

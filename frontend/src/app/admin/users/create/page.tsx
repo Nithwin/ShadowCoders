@@ -7,6 +7,11 @@ import { api } from '@/lib/api';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useToastNotification } from '@/providers/toast-context';
 
+/**
+ * Form for creating a staff or student account.
+ *
+ * @returns The create-user page.
+ */
 export default function CreateUserPage() {
   const router = useRouter();
   const toast = useToastNotification();
@@ -35,8 +40,6 @@ export default function CreateUserPage() {
     setError(null);
 
     try {
-      // Basic validation - only email and password are required
-      // name and reg_no can be null
       if (!formData.email || !formData.password) {
         throw new Error('Email and password are required.');
       }
@@ -47,11 +50,9 @@ export default function CreateUserPage() {
         role: formData.role,
       };
 
-      // Only include name if provided, otherwise null
       payload.name = formData.name?.trim() || null;
 
       if (formData.role === 'STUDENT') {
-        // Only include reg_no if provided, otherwise null
         payload.reg_no = formData.reg_no?.trim() || null;
         payload.department = formData.department?.trim() || null;
         payload.year = formData.year ? parseInt(formData.year) : null;
@@ -63,7 +64,6 @@ export default function CreateUserPage() {
       router.push('/admin/users');
     } catch (err: any) {
       console.error(err);
-      // Handle 409 Conflict (duplicate email or reg_no)
       if (err.response?.status === 409) {
         const errorMessage =
           err.response?.data?.message ||

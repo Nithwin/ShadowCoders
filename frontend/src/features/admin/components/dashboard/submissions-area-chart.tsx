@@ -14,6 +14,13 @@ type Props = {
   data: { name: string; count: number }[];
 };
 
+/**
+ * Area chart of submissions over time.
+ *
+ * @param props - Component props.
+ * @param props.data - Named submission counts.
+ * @returns The chart, or an empty state when there is no data.
+ */
 export default function SubmissionsAreaChart({ data }: Props) {
   if (data.length === 0) {
     return (

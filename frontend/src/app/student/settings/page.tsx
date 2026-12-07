@@ -1,10 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Settings, Bell, Save, Loader2 } from 'lucide-react';
+import { Bell, Save, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/providers/toast-context';
 
+/**
+ * Student settings page. Only notification preferences are editable; the tab
+ * structure leaves room for additional sections.
+ *
+ * @returns The student settings page.
+ */
 export default function StudentSettingsPage() {
   const [activeTab, setActiveTab] = useState('notifications');
   const [isLoading, setIsLoading] = useState(false);
@@ -20,7 +26,6 @@ export default function StudentSettingsPage() {
       try {
         const { data } = await api.get('/settings');
         if (data && Object.keys(data).length > 0) {
-          // Filter out admin-only settings if any
           const { emailNotifications, pushNotifications } = data;
           setSettings((prev) => ({
             ...prev,
@@ -52,7 +57,6 @@ export default function StudentSettingsPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold font-alan-sans mb-2">Settings</h1>
@@ -69,7 +73,6 @@ export default function StudentSettingsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Sidebar Navigation */}
         <div className="lg:col-span-1 space-y-2">
           {tabs.map((tab) => (
             <button
@@ -87,11 +90,7 @@ export default function StudentSettingsPage() {
           ))}
         </div>
 
-        {/* Content Area */}
         <div className="lg:col-span-3 space-y-6">
-          {/* General Settings */}
-
-          {/* Notification Settings */}
           {activeTab === 'notifications' && (
             <div className="bg-white/50 backdrop-blur-sm rounded-2xl p-6 border border-primary/10 shadow-sm space-y-6">
               <h2 className="text-xl font-bold mb-4 flex items-center gap-2">

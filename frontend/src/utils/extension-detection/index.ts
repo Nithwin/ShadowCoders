@@ -23,14 +23,18 @@ import {
 import { detectByHoneypot } from '@/utils/extension-detection/honeypot-detector';
 
 /**
- * Synchronous extension detection
- * Runs all immediate checks and returns results
+ * Runs the synchronous extension checks and aggregates the result.
+ *
+ * Covers WebDriver, DevTools, injected DOM elements and iframes, extension ids
+ * found in browser globals, resource timing, injected stylesheets, and stack
+ * traces.
+ *
+ * @returns Detection result with a deduplicated list of findings.
  */
 export function detectBrowserExtensions(): ExtensionDetectionResult {
   const detectedExtensions: string[] = [];
   let hasExtensions = false;
 
-  // Method 0: Check for navigator.webdriver
   if (typeof navigator !== 'undefined' && navigator.webdriver) {
     hasExtensions = true;
     detectedExtensions.push('WebDriver Detected');
@@ -39,14 +43,12 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
   // Method 0.5: chrome.management.getAll() - Most reliable but async
   // This will be handled in the async version
 
-  // Method 0.6: CSP Violation Monitoring
   setupCSPViolationListener((extensionUrl) => {
     if (!detectedExtensions.includes('Extension (CSP Violation)')) {
       detectedExtensions.push('Extension (CSP Violation)');
     }
   });
 
-  // Method 0.7: DevTools Detection
   if (detectDevTools()) {
     hasExtensions = true;
     if (!detectedExtensions.includes('DevTools Open')) {
@@ -54,7 +56,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     }
   }
 
-  // Method 0.8: Injected DOM Element Detection
   const injectedElements = detectInjectedElements();
   if (injectedElements.length > 0) {
     hasExtensions = true;
@@ -65,7 +66,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     });
   }
 
-  // Method 1: Check for Extension IDs (32-char lowercase strings)
   const foundIds = findExtensionIdsInChrome();
   if (foundIds.length > 0) {
     hasExtensions = true;
@@ -76,7 +76,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     });
   }
 
-  // Method 2: Scan DOM for extension protocols
   const domAttributes = scanDOMAttributes();
   if (domAttributes.length > 0) {
     hasExtensions = true;
@@ -91,7 +90,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     });
   }
 
-  // Method 3: Check for injected iframes
   if (detectInjectedIframes()) {
     hasExtensions = true;
     if (!detectedExtensions.includes('Extension Iframe')) {
@@ -99,7 +97,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     }
   }
 
-  // Method 4: Resource Timing API
   if (checkResourceTiming()) {
     hasExtensions = true;
     if (!detectedExtensions.includes('Extension (Resource Timing)')) {
@@ -107,7 +104,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     }
   }
 
-  // Method 5: Stylesheet Injection Check
   if (checkStylesheets()) {
     hasExtensions = true;
     if (!detectedExtensions.includes('Extension Stylesheet')) {
@@ -115,7 +111,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     }
   }
 
-  // Method 6: Stack Trace Analysis
   if (detectViaStackTrace()) {
     hasExtensions = true;
     if (!detectedExtensions.includes('Injected Script (Stack Trace)')) {
@@ -123,7 +118,6 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
     }
   }
 
-  // Final Result
   if (hasExtensions || detectedExtensions.length > 0) {
     return {
       hasExtensions: true,
@@ -142,8 +136,12 @@ export function detectBrowserExtensions(): ExtensionDetectionResult {
 }
 
 /**
- * Asynchronous extension detection
- * Includes resource probing and chrome.management API
+ * Runs the synchronous checks plus asynchronous extension probes.
+ *
+ * Adds `chrome.management` enumeration, resource probing for known extension
+ * ids, and the honeypot detector on top of the synchronous result.
+ *
+ * @returns Detection result with a deduplicated list of findings.
  */
 export async function detectBrowserExtensionsAsync(): Promise<ExtensionDetectionResult> {
   return new Promise((resolve) => {
@@ -157,7 +155,6 @@ export async function detectBrowserExtensionsAsync(): Promise<ExtensionDetection
       hasExtensions = true;
     }
 
-    // Method 0.5: chrome.management.getAll() - Most reliable
     getChromeExtensions().then((extensions) => {
       if (extensions.length > 0) {
         hasExtensions = true;
@@ -168,14 +165,11 @@ export async function detectBrowserExtensionsAsync(): Promise<ExtensionDetection
         });
       }
 
-      // Method: Probe known extension IDs
       const probePromises = PROBE_EXTENSION_IDS.map((id) => checkExtensionByResource(id));
 
-      // Method: Honeypot Detection (Async)
       const honeypotPromise = detectByHoneypot();
 
       Promise.all([...probePromises, honeypotPromise]).then((results) => {
-        // Handle probe results (indices 0 to length-2)
         const probeResults = results.slice(0, PROBE_EXTENSION_IDS.length);
         probeResults.forEach((exists, index) => {
           if (exists === true) {
@@ -187,7 +181,6 @@ export async function detectBrowserExtensionsAsync(): Promise<ExtensionDetection
           }
         });
 
-        // Handle honeypot result (last item)
         const honeypotResult = results[results.length - 1] as string[];
         if (Array.isArray(honeypotResult) && honeypotResult.length > 0) {
           hasExtensions = true;
@@ -198,7 +191,6 @@ export async function detectBrowserExtensionsAsync(): Promise<ExtensionDetection
           });
         }
 
-        // Return final result
         if (hasExtensions || detectedExtensions.length > 0) {
           resolve({
             hasExtensions: true,
@@ -219,5 +211,5 @@ export async function detectBrowserExtensionsAsync(): Promise<ExtensionDetection
   });
 }
 
-// Re-export types for convenience
+/** Result returned by both extension detection entry points. */
 export type { ExtensionDetectionResult } from '@/utils/extension-detection/types';

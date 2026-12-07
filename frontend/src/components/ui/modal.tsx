@@ -2,6 +2,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 
+/** Props accepted by the Modal component. */
 interface ModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -11,6 +12,12 @@ interface ModalProps {
   maxHeight?: string;
 }
 
+/**
+ * Scrollable dialog with a sticky title bar.
+ *
+ * @param props - Open state, title, content, size, and maximum height.
+ * @returns The modal dialog.
+ */
 export default function Modal({
   open,
   onOpenChange,

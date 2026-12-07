@@ -18,6 +18,12 @@ interface Template {
   };
 }
 
+/**
+ * Template browser for reusing exam structures. Supports search, scope filters
+ * and starting a new exam from a template.
+ *
+ * @returns The templates page.
+ */
 export default function TemplatesPage() {
   const router = useRouter();
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -35,20 +41,9 @@ export default function TemplatesPage() {
       const params = new URLSearchParams();
       if (searchQuery) params.append('q', searchQuery);
 
-      // If filter is 'public', we ask for public only.
-      // If filter is 'mine', the backend defaults to showing mine (userId matches).
-      // If filter is 'all', we want to see everything (mine + public).
-      // The backend logic is: OR: [{ createdBy: userId }, ...(isPublic ? [{ isPublic: true }] : [])]
-      // So if we don't send isPublic=true, we only see ours.
-      // If we send isPublic=true, we see ours OR public.
-
-      if (filter === 'public') {
-        params.append('isPublic', 'true');
-        // We might need a backend change if we want ONLY public and NOT mine,
-        // but typically "Public" filter implies "All Public Templates".
-      } else if (filter === 'all') {
-        // For "All", we want to see public templates AND our own.
-        // So we should send isPublic=true to activate the OR clause.
+      // The backend returns the caller's templates only unless isPublic=true is
+      // sent, in which case it returns their own templates OR public ones.
+      if (filter === 'public' || filter === 'all') {
         params.append('isPublic', 'true');
       }
 
@@ -56,15 +51,7 @@ export default function TemplatesPage() {
 
       let data = response.data.templates;
 
-      // Client-side filtering to refine the results if needed
-      if (filter === 'mine') {
-        // Backend returns mine by default, but if we want to be sure
-        // we can filter here or trust the backend.
-        // The backend returns { createdBy: userId } OR ...
-        // If we don't send isPublic, it returns ONLY mine. So 'mine' is fine.
-      } else if (filter === 'public') {
-        // If we want ONLY public (and not my private ones unless they are public),
-        // we might filter client side.
+      if (filter === 'public') {
         data = data.filter((t: Template) => t.isPublic);
       }
 
@@ -88,7 +75,6 @@ export default function TemplatesPage() {
   };
 
   const handleCreateExam = async (templateId: string) => {
-    // Navigate to create exam page with template ID
     router.push(`/admin/exams/new?templateId=${templateId}`);
   };
 

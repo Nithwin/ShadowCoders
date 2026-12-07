@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { FileText, Clock, Settings, Shield, CheckCircle2, AlertCircle } from 'lucide-react';
 
+/** Identifier of an exam form tab. */
 export type TabId = 'basic' | 'timing' | 'settings' | 'security';
 
 interface Tab {
@@ -47,6 +48,18 @@ interface ExamFormTabsProps {
   visitedTabs?: Set<TabId>;
 }
 
+/**
+ * Step navigation for the exam form with per-tab error, completion and visited
+ * indicators.
+ *
+ * @param props - Component props.
+ * @param props.activeTab - Currently active tab.
+ * @param props.onTabChange - Called when a tab is selected.
+ * @param props.errors - Per-tab error flags.
+ * @param props.completed - Per-tab completion flags.
+ * @param props.visitedTabs - Tabs the user has already visited.
+ * @returns The exam form tab navigation.
+ */
 export function ExamFormTabs({
   activeTab,
   onTabChange,

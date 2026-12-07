@@ -4,7 +4,14 @@ import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/providers/auth-context';
 import { useRouter } from 'next/navigation';
+import AuthStatusScreen from '@/app/login/auth-status-screen';
 
+/**
+ * Login route. Submits credentials through the auth context and sends the user
+ * to the dashboard that matches their role once authentication succeeds.
+ *
+ * @returns The login form, or a status screen while auth state settles.
+ */
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,7 +38,7 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // Redirect will be handled by the useEffect based on user role
+      // The effect above redirects once the auth context publishes the user.
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       console.error(err);
@@ -40,29 +47,13 @@ export default function LoginPage() {
     }
   };
 
-  // Prevent rendering login form if user is already logged in
-  // All hooks must be called before any early returns
+  // Hooks above must run before these early returns, so keep this guard below them.
   if (authLoading) {
-    return (
-      <main className="flex-center min-h-screen bg-gray-100 dark:bg-zinc-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
-        </div>
-      </main>
-    );
+    return <AuthStatusScreen message="Loading..." />;
   }
 
-  // If user is already logged in, show loading while redirecting
   if (user) {
-    return (
-      <main className="flex-center min-h-screen bg-gray-100 dark:bg-zinc-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Redirecting...</p>
-        </div>
-      </main>
-    );
+    return <AuthStatusScreen message="Redirecting..." />;
   }
 
   return (
@@ -71,7 +62,6 @@ export default function LoginPage() {
       className="flex-center min-h-screen p-4 bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-900"
     >
       <div className="box">
-        {/* Logo and Title */}
         <div className="flex flex-col items-center gap-2 mb-3">
           <Image
             src={'/images/codepath.png'}

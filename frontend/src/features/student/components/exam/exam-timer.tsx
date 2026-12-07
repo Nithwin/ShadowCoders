@@ -11,6 +11,18 @@ interface ExamTimerProps {
   isFullscreen?: boolean;
 }
 
+/**
+ * Countdown for an in-progress attempt. The timer only ticks in fullscreen and
+ * fires `onTimeUp` once, when the remaining time reaches zero.
+ *
+ * @param props - Component props.
+ * @param props.durationMins - Allowed duration in minutes.
+ * @param props.startedAt - ISO timestamp when the attempt started.
+ * @param props.onTimeUp - Called when the countdown reaches zero.
+ * @param props.status - Attempt status; the timer only runs for `IN_PROGRESS`.
+ * @param props.isFullscreen - Pauses the timer whenever fullscreen is lost.
+ * @returns The formatted countdown badge.
+ */
 export default function ExamTimer({
   durationMins,
   startedAt,
@@ -22,39 +34,33 @@ export default function ExamTimer({
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const onTimeUpRef = useRef(onTimeUp);
 
-  // Update ref when callback changes
   useEffect(() => {
     onTimeUpRef.current = onTimeUp;
   }, [onTimeUp]);
 
   useEffect(() => {
     if (status !== 'IN_PROGRESS' || !isFullscreen) {
-      // Clear timer if exam is not in progress or not in fullscreen
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
         timerIntervalRef.current = null;
       }
       if (!isFullscreen && status === 'IN_PROGRESS') {
-        // Keep the current time but don't update
         return;
       }
       setTimeRemaining(0);
       return;
     }
 
-    // Clear any existing interval
     if (timerIntervalRef.current) {
       clearInterval(timerIntervalRef.current);
       timerIntervalRef.current = null;
     }
 
-    // Validate inputs - wait for data to load
     if (!startedAt || !durationMins) {
       console.warn('Timer data not yet loaded:', { startedAt, durationMins });
       return;
     }
 
-    // Validate duration and start time
     const duration = Number(durationMins);
     if (!Number.isFinite(duration) || duration <= 0) {
       console.error('Invalid exam duration:', durationMins);
@@ -65,7 +71,6 @@ export default function ExamTimer({
     const durationSeconds = duration * 60;
     const startTime = new Date(startedAt).getTime();
 
-    // Validate start time
     if (!Number.isFinite(startTime) || isNaN(startTime) || startTime === 0) {
       console.error('Invalid start time:', startedAt);
       setTimeRemaining(0);
@@ -78,19 +83,16 @@ export default function ExamTimer({
       const now = Date.now();
       const remaining = Math.max(0, Math.floor((endTime - now) / 1000));
 
-      // Ensure remaining is a valid number
       if (!Number.isFinite(remaining)) {
         console.error('Invalid time remaining calculated:', remaining);
         setTimeRemaining(0);
         return;
       }
 
-      // If time already elapsed (remaining is 0 or endTime is in the past),
-      // only trigger auto-submit if the attempt is actually IN_PROGRESS
-      // This prevents auto-submit on resumed attempts that haven't started yet
+      // A resumed attempt can load with an already-elapsed window. Only submit
+      // when the server still reports the attempt as IN_PROGRESS.
       if (remaining === 0 && status === 'IN_PROGRESS') {
         setTimeRemaining(0);
-        // Time is up - call callback
         if (timerIntervalRef.current) {
           clearInterval(timerIntervalRef.current);
           timerIntervalRef.current = null;
@@ -104,13 +106,9 @@ export default function ExamTimer({
       setTimeRemaining(remaining);
     };
 
-    // Update immediately
     updateTimer();
-
-    // Set up interval to update every second
     timerIntervalRef.current = setInterval(updateTimer, 1000);
 
-    // Cleanup
     return () => {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
@@ -120,7 +118,6 @@ export default function ExamTimer({
   }, [durationMins, startedAt, status, isFullscreen]);
 
   const formatTime = (seconds: number) => {
-    // Handle NaN or invalid values
     if (!Number.isFinite(seconds) || seconds < 0) {
       return '0:00';
     }

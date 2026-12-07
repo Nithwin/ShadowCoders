@@ -5,7 +5,8 @@ import { useAuth } from '@/providers/auth-context';
 import { useRouter, usePathname } from 'next/navigation';
 import { X, Code, ExternalLink, AlertCircle } from 'lucide-react';
 
-// Cookie helper functions
+// Cookie helpers persist the "dismissed" state across sessions, unlike
+// sessionStorage which only survives the current tab.
 const setCookie = (name: string, value: string, days: number = 365) => {
   const expires = new Date();
   expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
@@ -28,22 +29,26 @@ const deleteCookie = (name: string) => {
   document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
 };
 
+/**
+ * One-time prompt asking students to link a LeetCode profile. Dismissal is
+ * remembered in a per-user cookie, while a sessionStorage marker prevents the
+ * prompt from reappearing on refresh without blocking a fresh login.
+ *
+ * @returns The prompt modal, or `null` when it should stay hidden.
+ */
 export default function LeetCodeIdPrompt() {
   const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [showPopup, setShowPopup] = useState(false);
-  const previousUserIdRef = useRef<string | null>(null); // Track previous user ID to detect login
-  const hasCheckedRef = useRef(false); // Track if we've checked in this page load
+  const previousUserIdRef = useRef<string | null>(null);
+  const hasCheckedRef = useRef(false);
 
   useEffect(() => {
-    // Handle logout (user becomes null) - clear all flags and sessionStorage
     if (!user) {
       setShowPopup(false);
-      // Clear sessionStorage for all possible users when logged out
-      // This ensures a clean state for the next login
+      // Logout resets every per-user marker so the next login starts clean.
       if (typeof window !== 'undefined') {
-        // Clear all sessionStorage keys related to popup
         Object.keys(sessionStorage).forEach((key) => {
           if (key.startsWith('leetcodeIdPopupShown_') && key.endsWith('_session')) {
             sessionStorage.removeItem(key);
@@ -63,19 +68,15 @@ export default function LeetCodeIdPrompt() {
       return;
     }
 
-    // Detect if this is a new login (user ID changed from previous or was null)
     const wasNull = previousUserIdRef.current === null;
     const userIdChanged =
       previousUserIdRef.current !== null && previousUserIdRef.current !== user.id;
     const isNewLogin = wasNull || userIdChanged;
 
-    // If it's a new login, clear sessionStorage flag so popup can show again
     if (isNewLogin) {
-      // Clear sessionStorage for the new user (and any old users)
       if (typeof window !== 'undefined') {
         const sessionKey = `leetcodeIdPopupShown_${user.id}_session`;
         sessionStorage.removeItem(sessionKey);
-        // Also clear any old session keys
         Object.keys(sessionStorage).forEach((key) => {
           if (
             key.startsWith('leetcodeIdPopupShown_') &&
@@ -86,25 +87,22 @@ export default function LeetCodeIdPrompt() {
           }
         });
       }
-      hasCheckedRef.current = false; // Reset check flag for new user
+      hasCheckedRef.current = false;
     }
 
-    // Update previous user ID
     previousUserIdRef.current = user.id;
 
-    // Only check once per page load (unless it's a new login)
     if (hasCheckedRef.current && !isNewLogin) {
       return;
     }
     hasCheckedRef.current = true;
 
-    // Don't show during exam attempts (full screen mode)
+    // Never interrupt a full-screen exam attempt.
     if (pathname?.startsWith('/student/attempts') && !pathname?.includes('/results')) {
       setShowPopup(false);
       return;
     }
 
-    // If user has LeetCode ID, close popup and mark as dismissed
     if (user.leetcodeId) {
       setShowPopup(false);
       const cookieName = `leetcodeIdPopupDismissed_${user.id}`;
@@ -112,23 +110,15 @@ export default function LeetCodeIdPrompt() {
       return;
     }
 
-    // Check if popup has been permanently dismissed (cookie)
     const cookieName = `leetcodeIdPopupDismissed_${user.id}`;
     const isDismissed = getCookie(cookieName);
 
-    // Check if popup was shown in this page load (sessionStorage)
-    // This prevents showing on refresh, but allows showing on new login
     const sessionKey = `leetcodeIdPopupShown_${user.id}_session`;
     const wasShownThisPageLoad = sessionStorage.getItem(sessionKey);
 
-    // Show popup if:
-    // 1. Not permanently dismissed (no cookie)
-    // 2. Not shown in this page load yet (no sessionStorage flag)
     if (!isDismissed && !wasShownThisPageLoad) {
-      // Show popup after a short delay for better UX
       const timer = setTimeout(() => {
         setShowPopup(true);
-        // Mark as shown in this page load (prevents showing on refresh)
         sessionStorage.setItem(sessionKey, 'true');
       }, 1000);
 
@@ -140,7 +130,6 @@ export default function LeetCodeIdPrompt() {
 
   const handleClose = () => {
     setShowPopup(false);
-    // Mark popup as dismissed in cookie (persists across sessions)
     if (user) {
       const cookieName = `leetcodeIdPopupDismissed_${user.id}`;
       setCookie(cookieName, 'true', 365);
@@ -152,7 +141,6 @@ export default function LeetCodeIdPrompt() {
     router.push('/student/profile');
   };
 
-  // Don't render if user has LeetCode ID or popup shouldn't show
   if (!showPopup || !user || user.leetcodeId) {
     return null;
   }

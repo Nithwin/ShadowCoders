@@ -2,6 +2,11 @@
 
 import { Loader2 } from 'lucide-react';
 
+/**
+ * Full-page spinner shown while attempt data is being fetched and validated.
+ *
+ * @returns The loading screen.
+ */
 export default function ExamLoadingScreen() {
   return (
     <div className="min-h-screen bg-secondary flex items-center justify-center">

@@ -5,6 +5,14 @@ interface ExamTabsProps {
   onTabChange: (tab: 'settings' | 'sections' | 'questions' | 'assignments') => void;
 }
 
+/**
+ * Exam settings tab bar used by the exam edit page.
+ *
+ * @param props - Component props.
+ * @param props.activeTab - Currently selected tab.
+ * @param props.onTabChange - Called when a tab is selected.
+ * @returns The exam tab bar.
+ */
 export default function ExamTabs({ activeTab, onTabChange }: ExamTabsProps) {
   const tabs: Array<{ id: 'settings' | 'sections' | 'questions' | 'assignments'; label: string }> =
     [

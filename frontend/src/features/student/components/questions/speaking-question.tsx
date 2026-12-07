@@ -13,6 +13,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import QuestionPrompt from '@/features/student/components/questions/question-prompt';
 
 type SpeakingQuestionProps = {
   questionId: string;
@@ -31,6 +32,19 @@ type SpeakingQuestionProps = {
   onSubmit?: () => void;
 };
 
+/**
+ * Renders a speaking question with prompt text, microphone recording controls,
+ * playback, and upload submission with optional duration and reattempt limits.
+ *
+ * @param props - Component props.
+ * @param props.prompt - Question prompt text.
+ * @param props.attemptId - Attempt used when uploading the recording and answer.
+ * @param props.maxDurationSec - Maximum recording length in seconds.
+ * @param props.maxReattempts - Maximum number of submission attempts.
+ * @param props.answer - Previously saved audio asset restored on mount.
+ * @param props.onChange - Called with the uploaded audio asset identifier.
+ * @returns The speaking question UI.
+ */
 export default function SpeakingQuestion({
   questionId,
   prompt,
@@ -68,7 +82,6 @@ export default function SpeakingQuestion({
   // This useEffect is kept for backward compatibility but should not be needed
 
   useEffect(() => {
-    // Initialize audio element for playback
     if (audioUrl && !audioRef.current) {
       audioRef.current = new Audio(audioUrl);
       audioRef.current.addEventListener('ended', () => {
@@ -84,7 +97,6 @@ export default function SpeakingQuestion({
       if (timerRef.current) {
         clearInterval(timerRef.current);
       }
-      // Clean up any active stream
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
@@ -118,13 +130,11 @@ export default function SpeakingQuestion({
       setIsRecording(true);
       startTimeRef.current = Date.now();
 
-      // Start timer
       timerRef.current = setInterval(() => {
         if (startTimeRef.current) {
           const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
           setRecordingTime(elapsed);
 
-          // Check max duration
           if (maxDurationSec && elapsed >= maxDurationSec) {
             stopRecording();
           }
@@ -194,12 +204,10 @@ export default function SpeakingQuestion({
     setError(null);
 
     try {
-      // Convert blob to File
       const audioFile = new File([recordedBlob], `recording-${Date.now()}.webm`, {
         type: 'audio/webm',
       });
 
-      // Upload to student assets endpoint
       const formData = new FormData();
       formData.append('assetFile', audioFile);
       formData.append('kind', 'AUDIO');
@@ -208,7 +216,6 @@ export default function SpeakingQuestion({
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      // Submit answer with audioAssetId
       await api.post(`/student/attempts/${attemptId}/responses`, {
         questionId,
         answer: { audioAssetId: asset.id },
@@ -240,7 +247,6 @@ export default function SpeakingQuestion({
 
   return (
     <div className="flex h-full flex-col bg-gray-50">
-      {/* Header */}
       <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-pink-50 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -256,64 +262,17 @@ export default function SpeakingQuestion({
       </div>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Panel - Prompt */}
         <div className="border-r border-gray-300 flex flex-col overflow-hidden bg-white shadow-lg w-[45%]">
           <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-white">
-            <div className="prose prose-lg max-w-none">
-              <div
-                className="text-gray-900 whitespace-pre-wrap leading-relaxed text-base font-medium"
-                dangerouslySetInnerHTML={{
-                  __html: (() => {
-                    let html = prompt;
-                    const lines = html.split('\n');
-                    const processedLines = lines.map((line) => {
-                      if (/^###\s+(.+)$/.test(line)) {
-                        return line.replace(
-                          /^###\s+(.+)$/,
-                          '<h3 class="text-lg font-semibold text-gray-900 mt-6 mb-3">$1</h3>',
-                        );
-                      }
-                      if (/^##\s+(.+)$/.test(line)) {
-                        return line.replace(
-                          /^##\s+(.+)$/,
-                          '<h2 class="text-xl font-bold text-gray-900 mt-7 mb-4">$1</h2>',
-                        );
-                      }
-                      if (/^#\s+(.+)$/.test(line)) {
-                        return line.replace(
-                          /^#\s+(.+)$/,
-                          '<h1 class="text-2xl font-bold text-gray-900 mt-8 mb-5">$1</h1>',
-                        );
-                      }
-                      return line;
-                    });
-                    html = processedLines.join('\n');
-                    html = html.replace(/\*\*(.*?)\*\*/g, (match, content) => {
-                      if (match.includes('<') || match.includes('>')) return match;
-                      return `<strong class="font-bold">${content}</strong>`;
-                    });
-                    html = html.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em class="italic">$1</em>');
-                    html = html.replace(
-                      /`([^`\n]+)`/g,
-                      '<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800">$1</code>',
-                    );
-                    html = html.replace(/\n/g, '<br />');
-                    return html;
-                  })(),
-                }}
-              />
-            </div>
+            <QuestionPrompt prompt={prompt} />
           </div>
         </div>
 
-        {/* Right Panel - Recording Interface */}
         <div className="flex flex-col overflow-hidden bg-white shadow-lg w-[55%]">
           <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
             <div className="max-w-2xl mx-auto space-y-6">
-              {/* Recording Controls */}
               <div className="bg-gradient-to-br from-purple-50 to-pink-100 rounded-xl p-8 shadow-lg">
                 <div className="flex flex-col items-center gap-6">
-                  {/* Record Button */}
                   {!recordedBlob && (
                     <div className="text-center space-y-4">
                       <button
@@ -359,7 +318,6 @@ export default function SpeakingQuestion({
                     </div>
                   )}
 
-                  {/* Playback Controls */}
                   {recordedBlob && (
                     <div className="w-full space-y-4">
                       <div className="flex items-center justify-center gap-4">
@@ -397,7 +355,6 @@ export default function SpeakingQuestion({
                     </div>
                   )}
 
-                  {/* Info Messages */}
                   {maxDurationSec && (
                     <div className="w-full bg-blue-50 border border-blue-200 rounded-lg p-3">
                       <div className="flex items-center gap-2 text-sm text-blue-800">
@@ -420,7 +377,6 @@ export default function SpeakingQuestion({
                     </div>
                   )}
 
-                  {/* Submit Button */}
                   {recordedBlob && (
                     <button
                       type="button"
@@ -462,7 +418,6 @@ export default function SpeakingQuestion({
                     </button>
                   )}
 
-                  {/* Error Message */}
                   {error && (
                     <div className="w-full bg-red-50 border border-red-200 rounded-lg p-3">
                       <div className="flex items-center gap-2 text-sm text-red-800">
@@ -472,7 +427,6 @@ export default function SpeakingQuestion({
                     </div>
                   )}
 
-                  {/* Success Message */}
                   {success && (
                     <div className="w-full bg-green-50 border border-green-200 rounded-lg p-3">
                       <div className="flex items-center gap-2 text-sm text-green-800">
@@ -486,7 +440,6 @@ export default function SpeakingQuestion({
             </div>
           </div>
 
-          {/* Navigation Buttons */}
           <div className="border-t border-gray-200 bg-gray-50 px-6 py-4 flex justify-between items-center">
             <button
               type="button"

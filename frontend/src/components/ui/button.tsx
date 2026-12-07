@@ -4,6 +4,9 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * Tailwind class variants for the Button component.
+ */
 const buttonVariants = cva(
   'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
   {
@@ -30,11 +33,20 @@ const buttonVariants = cva(
   },
 );
 
+/** Props accepted by the Button component. */
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 }
 
+/**
+ * Renders an accessible button, or delegates to its child when `asChild` is set.
+ *
+ * @param props - Button props forwarded to the rendered element.
+ * @param props.asChild - Renders the child element instead of a native button.
+ * @param ref - Forwarded ref to the rendered element.
+ * @returns The button element.
+ */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';

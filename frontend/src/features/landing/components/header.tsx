@@ -6,6 +6,12 @@ import { NavItems } from '@/config/constants';
 import gsap from 'gsap';
 import Link from 'next/link';
 
+/**
+ * Legacy landing header with a slide-in GSAP animation and a collapsible menu
+ * on small screens. Kept as a standalone export for alternate landing layouts.
+ *
+ * @returns The fixed navigation header.
+ */
 const Header = () => {
   useEffect(() => {
     gsap.from('.anime', {

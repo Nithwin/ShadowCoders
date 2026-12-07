@@ -29,6 +29,12 @@ import { useToastNotification } from '@/providers/toast-context';
 
 import Modal from '@/components/ui/modal';
 
+/**
+ * Edit page for an exam. Hosts the settings form plus sections, questions and
+ * assignment tabs, and supports publishing and saving as a template.
+ *
+ * @returns The edit-exam page.
+ */
 export default function EditExamPage() {
   const params = useParams();
   const router = useRouter();
@@ -47,14 +53,12 @@ export default function EditExamPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
 
-  // Template Modal State
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [templateTitle, setTemplateTitle] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
   const [isTemplatePublic, setIsTemplatePublic] = useState(false);
   const [isCreatingTemplate, setIsCreatingTemplate] = useState(false);
 
-  // Sync tab with URL
   useEffect(() => {
     const tab = searchParams?.get('tab');
     if (tab === 'questions' || tab === 'assignments' || tab === 'settings' || tab === 'sections') {
@@ -69,7 +73,6 @@ export default function EditExamPage() {
       const response = await api.get(`/admin/exams/${examId}`);
       const exam = response.data as Exam;
       setExamData(exam);
-      // Pre-fill template data
       setTemplateTitle(exam.title);
       setTemplateDescription(exam.description || '');
     } catch (err: unknown) {
@@ -118,7 +121,6 @@ export default function EditExamPage() {
       await api.put(`/admin/exams/${examId}`, data);
       setSuccessMessage('Exam settings updated successfully!');
       setTimeout(() => setSuccessMessage(null), 3000);
-      // Refresh exam data
       await fetchExamData(false);
     } catch (err: unknown) {
       // Check if this is a cancellation error
@@ -170,7 +172,6 @@ export default function EditExamPage() {
       await api.post(`/admin/exams/${examId}/publish`);
       setSuccessMessage('Exam published successfully!');
       toast.success('Exam published successfully!');
-      // Refresh exam data to get updated status
       await fetchExamData(false);
       // Redirect to exams list after a short delay to show success message
       setTimeout(() => {
@@ -199,7 +200,6 @@ export default function EditExamPage() {
   const handleOpenGenerationModal = () => {
     if (!examData) return;
 
-    // Check if dynamic mode
     if (examData.mode !== 'DYNAMIC') {
       toast.error('Regeneration is only available for Dynamic exams.');
       return;

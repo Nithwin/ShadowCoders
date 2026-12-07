@@ -38,6 +38,12 @@ type AttemptResponse = {
   meta: ApiMeta;
 };
 
+/**
+ * Bulk reattempt tool for resetting submitted attempts or resuming
+ * auto-submitted attempts, optionally for every student in an exam.
+ *
+ * @returns The reattempt management page.
+ */
 export default function ReattemptsPage() {
   const toast = useToastNotification();
   const { confirm } = useConfirmationDialog();
@@ -57,13 +63,11 @@ export default function ReattemptsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [attemptsData, setAttemptsData] = useState<AttemptResponse['data']>([]);
 
-  // Fetch exams
   useEffect(() => {
     fetchExams();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch students when exam is selected
   useEffect(() => {
     if (selectedExamId) {
       fetchStudents();
@@ -107,10 +111,8 @@ export default function ReattemptsPage() {
         `/admin/attempts/exam/${selectedExamId}?${params.toString()}`,
       );
 
-      // Store attempts data for filtering
       setAttemptsData(res.data.data);
 
-      // Get unique students who have submitted attempts
       const studentMap = new Map<string, Student>();
       res.data.data.forEach((attempt) => {
         if (attempt.status === 'SUBMITTED' && !studentMap.has(attempt.student.id)) {
@@ -183,7 +185,6 @@ export default function ReattemptsPage() {
           : `Attempts for ${selectedStudents.size} student(s) have been reset successfully!`,
       );
 
-      // Refresh students list
       await fetchStudents();
       setSelectedStudents(new Set());
       setResetAll(false);
@@ -233,7 +234,6 @@ export default function ReattemptsPage() {
           : `Tests for ${selectedStudents.size} student(s) have been resumed successfully!`,
       );
 
-      // Refresh students list
       await fetchStudents();
       setSelectedStudents(new Set());
       setResumeAll(false);

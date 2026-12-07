@@ -8,6 +8,12 @@ import { ArrowRight, ChevronRight, GraduationCap } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Landing hero. Splits the headline into per-character spans for a staggered
+ * GSAP entrance, then parallaxes the background blobs on scroll.
+ *
+ * @returns The hero section with badge, headline, subtitle, and CTAs.
+ */
 export default function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -15,14 +21,12 @@ export default function HeroSection() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
-      /* badge drops in with bounce */
       tl.fromTo(
         '.hero-badge',
         { autoAlpha: 0, y: -20, scale: 0.8 },
         { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(2)' },
       );
 
-      /* each character of the heading animates in */
       const chars = gsap.utils.toArray<HTMLElement>('.hero-char');
       tl.fromTo(
         chars,
@@ -38,7 +42,6 @@ export default function HeroSection() {
         '-=0.3',
       );
 
-      /* subtitle slides up with blur */
       tl.fromTo(
         '.hero-sub',
         { autoAlpha: 0, y: 30, filter: 'blur(8px)' },
@@ -46,7 +49,6 @@ export default function HeroSection() {
         '-=0.4',
       );
 
-      /* CTA buttons scale in */
       tl.fromTo(
         '.hero-cta',
         { autoAlpha: 0, y: 20, scale: 0.95 },
@@ -54,7 +56,6 @@ export default function HeroSection() {
         '-=0.3',
       );
 
-      /* parallax blobs on scroll */
       gsap.to('.hero-blob-1', {
         y: -100,
         scrollTrigger: {
@@ -79,7 +80,12 @@ export default function HeroSection() {
     return () => ctx.revert();
   }, []);
 
-  /* split text into spans */
+  /**
+   * Splits a string into individual character spans so GSAP can stagger them.
+   *
+   * @param text - Text to split.
+   * @returns One inline-block span per character, with non-breaking spaces.
+   */
   const splitText = (text: string) =>
     text.split('').map((char, i) => (
       <span key={i} className="hero-char inline-block invisible" style={{ perspective: 600 }}>
@@ -89,7 +95,6 @@ export default function HeroSection() {
 
   return (
     <section ref={sectionRef} className="relative pt-32 pb-20 sm:pt-40 sm:pb-28 overflow-hidden">
-      {/* Background */}
       <div className="absolute inset-0 -z-10">
         <div className="hero-blob-1 absolute top-20 left-1/4 w-[500px] h-[500px] bg-blue-100/40 dark:bg-blue-500/20 rounded-full blur-3xl" />
         <div className="hero-blob-2 absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-violet-100/30 dark:bg-cyan-500/15 rounded-full blur-3xl" />
@@ -103,7 +108,6 @@ export default function HeroSection() {
       </div>
 
       <div className="max-w-4xl mx-auto px-6 text-center">
-        {/* Badge */}
         <div className="hero-badge invisible flex justify-center mb-6">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-200 bg-blue-50 dark:bg-slate-900/70 border border-blue-100 dark:border-slate-700 rounded-full px-3.5 py-1.5">
             <GraduationCap className="w-3.5 h-3.5" />
@@ -111,7 +115,6 @@ export default function HeroSection() {
           </span>
         </div>
 
-        {/* Heading with character split */}
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6 text-gray-900 dark:text-slate-100">
           {splitText('Where Code Meets ')}
           <span className="hero-gradient text-blue-600 whitespace-nowrap">
@@ -119,13 +122,11 @@ export default function HeroSection() {
           </span>
         </h1>
 
-        {/* Subtitle */}
         <p className="hero-sub invisible text-lg sm:text-xl text-gray-500 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
           A modern exam platform with real-time code evaluation, anti-cheating safeguards, and
           gamified learning — designed to push your programming skills to the next level.
         </p>
 
-        {/* CTA */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/login"

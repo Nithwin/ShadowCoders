@@ -1,5 +1,6 @@
 import { type QType } from '@/types';
 
+/** A question as loaded for an exam attempt. */
 export type Question = {
   id: string;
   type: QType;
@@ -25,6 +26,7 @@ export type Question = {
   maxDurationSec?: number | null;
 };
 
+/** A student's exam attempt with exam metadata, responses, and order map. */
 export type Attempt = {
   id: string;
   status: string;

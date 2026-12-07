@@ -3,17 +3,34 @@
 ## Table of Contents
 
 1. [Getting Started](#getting-started)
-2. [Project Structure](#project-structure)
-3. [Development Setup](#development-setup)
-4. [Next.js App Router](#nextjs-app-router)
-5. [Component Architecture](#component-architecture)
-6. [State Management](#state-management)
-7. [API Integration](#api-integration)
-8. [Authentication](#authentication)
-9. [Custom Hooks](#custom-hooks)
-10. [Styling](#styling)
-11. [Testing](#testing)
-12. [Deployment](#deployment)
+2. [Coding Standards](#coding-standards)
+3. [Project Structure](#project-structure)
+4. [Development Setup](#development-setup)
+5. [Next.js App Router](#nextjs-app-router)
+6. [Component Architecture](#component-architecture)
+7. [State Management](#state-management)
+8. [API Integration](#api-integration)
+9. [Authentication](#authentication)
+10. [Custom Hooks](#custom-hooks)
+11. [Styling](#styling)
+12. [Testing](#testing)
+13. [Deployment](#deployment)
+
+## Coding Standards
+
+The full rules live in [docs/coding-standards.md](./docs/coding-standards.md). In short:
+
+- Every exported function, hook, component, and type has TSDoc describing its
+  purpose, parameters (`@param`), and return value (`@returns`).
+- Comments explain **why**, never restate the code. Section banners,
+  commented-out code, and decorative separators are not allowed.
+- Extract a component or hook when JSX repeats, when a file grows past roughly
+  400 lines with multiple UI regions, or when one component mixes data fetching
+  and rendering.
+- Feature-specific extractions stay inside the feature; only code used by two or
+  more features is promoted to `src/components`.
+- Prettier handles formatting, ESLint handles correctness and architecture, and
+  `npm run build` must pass before a change is considered complete.
 
 ## Getting Started
 

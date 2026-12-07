@@ -12,6 +12,17 @@ interface ExamFormProgressProps {
 
 const tabOrder: TabId[] = ['basic', 'timing', 'settings', 'security'];
 
+/**
+ * Progress indicator and previous/next navigation for the exam form steps.
+ *
+ * @param props - Component props.
+ * @param props.activeTab - Currently active form step.
+ * @param props.onTabChange - Moves to another step.
+ * @param props.completionPercentage - Percentage of completed fields.
+ * @param props.canGoNext - Whether forward navigation is allowed.
+ * @param props.canGoPrevious - Whether backward navigation is allowed.
+ * @returns The progress bar and navigation buttons.
+ */
 export function ExamFormProgress({
   activeTab,
   onTabChange,

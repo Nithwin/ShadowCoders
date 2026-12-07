@@ -8,6 +8,14 @@ interface ExamBasicInfoProps {
   errors: FieldErrors<ExamFormInput>;
 }
 
+/**
+ * Basic exam information fields (title and description).
+ *
+ * @param props - Component props.
+ * @param props.register - React Hook Form register function.
+ * @param props.errors - Current form errors.
+ * @returns The basic information field group.
+ */
 export function ExamBasicInfo({ register, errors }: ExamBasicInfoProps) {
   return (
     <div className="space-y-6">

@@ -29,10 +29,8 @@ async function loadPyodideAndPackages(url: string) {
       indexURL: url.substring(0, url.lastIndexOf('/')),
     });
 
-    // Load commonly used packages
-    // await pyodide.loadPackage(['numpy', 'pandas']);
-    // For basic algorithm problems, standard library is usually enough and faster to load.
-    // We can add lazy loading for packages later if needed.
+    // Basic algorithm problems only need the standard library, which is faster
+    // to load than the data-science packages.
 
     return pyodide;
   } catch (err) {

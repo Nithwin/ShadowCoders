@@ -10,6 +10,12 @@ import { api } from '@/lib/api';
 import { useViolationNotifications } from '@/providers/violation-notification-context';
 import NotificationDropdown from '@/components/ui/notification-dropdown';
 
+/**
+ * Top bar for the student portal with the points balance, pending-violation
+ * bell, notifications, and the account menu.
+ *
+ * @returns The student header.
+ */
 export default function StudentHeader() {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -23,7 +29,7 @@ export default function StudentHeader() {
         const res = await api.get<{ points: number }>('/student/points');
         setPoints(res.data.points);
       } catch (error) {
-        // Silently fail - points will show 0
+        // Points are non-critical; the header falls back to zero.
         console.error('Failed to fetch points:', error);
       }
     };
@@ -34,7 +40,6 @@ export default function StudentHeader() {
 
   return (
     <header className="flex items-center justify-between p-4 bg-secondary border-b border-primary/10 h-16 sticky top-0 z-30">
-      {/* Points Display */}
       <Link
         href="/student/redeem"
         className="group flex items-center gap-2.5 px-5 py-2.5 bg-gradient-to-r from-yellow-500/15 via-yellow-500/10 to-yellow-500/15 hover:from-yellow-500/25 hover:via-yellow-500/20 hover:to-yellow-500/25 border border-yellow-500/30 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-yellow-500/20 hover:scale-105"
@@ -54,7 +59,6 @@ export default function StudentHeader() {
       </Link>
 
       <div className="flex items-center gap-3">
-        {/* Notification Bell for Pending Violations */}
         {hasPendingViolation && (
           <DropdownMenu.Root open={notificationOpen} onOpenChange={setNotificationOpen}>
             <DropdownMenu.Trigger asChild>

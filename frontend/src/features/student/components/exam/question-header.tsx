@@ -7,6 +7,15 @@ interface QuestionHeaderProps {
   points: number;
 }
 
+/**
+ * Compact header for question types that do not render their own chrome,
+ * showing the question type and its point value.
+ *
+ * @param props - Component props.
+ * @param props.type - Question type label.
+ * @param props.points - Points awarded for the question.
+ * @returns The question metadata header.
+ */
 export default function QuestionHeader({ type, points }: QuestionHeaderProps) {
   return (
     <div className="mb-6 flex items-center justify-between flex-wrap gap-3">

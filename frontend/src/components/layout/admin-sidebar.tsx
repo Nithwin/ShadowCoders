@@ -21,13 +21,11 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-// 1. Define the navigation links
 const navLinks = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
   { name: 'Exams', href: '/admin/exams', icon: FileText },
   { name: 'Templates', href: '/admin/templates', icon: ClipboardCheck },
   { name: 'Issue Reports', href: '/admin/reports', icon: AlertTriangle },
-  // Let's create a placeholder for submissions
   { name: 'Submissions', href: '/admin/submissions', icon: ClipboardCheck },
   { name: 'Reattempts', href: '/admin/reattempts', icon: RefreshCw },
   { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
@@ -37,9 +35,14 @@ const navLinks = [
   { name: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
+/**
+ * Admin navigation sidebar with mobile drawer behavior and logout.
+ *
+ * @returns The admin sidebar and its mobile controls.
+ */
 export default function AdminSidebar() {
-  const { user, logout } = useAuth(); // 2. Get user and logout from auth
-  const pathname = usePathname(); // 3. Get current URL path
+  const { user, logout } = useAuth();
+  const pathname = usePathname();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
 
   return (
@@ -104,7 +107,6 @@ export default function AdminSidebar() {
             <h3 className="text-xs uppercase text-slate-400/90 mb-2 mt-1 px-1">Manage</h3>
             <ul className="space-y-2 pb-4">
               {navLinks.map((link) => {
-                // 4. Check if this link is the active page
                 const isActive = pathname.startsWith(link.href);
                 return (
                   <li key={link.name}>

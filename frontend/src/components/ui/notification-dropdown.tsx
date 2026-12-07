@@ -7,6 +7,11 @@ import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 
+/**
+ * Bell dropdown that lists notifications and marks them read.
+ *
+ * @returns The notification dropdown menu.
+ */
 export default function NotificationDropdown() {
   const { notifications, unreadCount, markAsRead, markAllAsRead, isOpen, setIsOpen } =
     useNotifications();

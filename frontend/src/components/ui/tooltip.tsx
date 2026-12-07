@@ -3,12 +3,22 @@
 import * as React from 'react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 
+/** Provider that supplies tooltip timing and hover context. */
 const TooltipProvider = TooltipPrimitive.Provider;
 
+/** Root component that controls tooltip open state. */
 const Tooltip = TooltipPrimitive.Root;
 
+/** Element that triggers a tooltip. */
 const TooltipTrigger = TooltipPrimitive.Trigger;
 
+/**
+ * Floating tooltip bubble.
+ *
+ * @param props - Radix content props.
+ * @param ref - Forwarded ref to the tooltip content.
+ * @returns The styled tooltip content.
+ */
 const TooltipContent = React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>

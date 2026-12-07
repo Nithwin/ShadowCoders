@@ -4,6 +4,15 @@ import { useEffect } from 'react';
 import { AlertCircle, RefreshCw, Home } from 'lucide-react';
 import Link from 'next/link';
 
+/**
+ * Global App Router error boundary. Shows a friendly fallback, the error digest,
+ * and recovery actions, and re-renders the failed segment when the user retries.
+ *
+ * @param props - Component props.
+ * @param props.error - The caught error; `digest` identifies it in server logs.
+ * @param props.reset - Re-renders the errored segment so it can recover.
+ * @returns The error fallback UI.
+ */
 export default function Error({
   error,
   reset,
@@ -12,7 +21,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
+    // TODO: forward this to an error reporting service instead of only the console.
     console.error('Global Error Boundary caught:', error);
   }, [error]);
 

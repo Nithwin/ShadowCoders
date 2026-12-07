@@ -6,6 +6,14 @@ interface ExamErrorDisplayProps {
   error: string;
 }
 
+/**
+ * Renders a non-blocking error banner above the exam content so a failed
+ * background action does not hide the questions the student is working on.
+ *
+ * @param props - Component props.
+ * @param props.error - Message to display; renders nothing when empty.
+ * @returns The error banner, or `null` when there is no error.
+ */
 export default function ExamErrorDisplay({ error }: ExamErrorDisplayProps) {
   if (!error) return null;
 

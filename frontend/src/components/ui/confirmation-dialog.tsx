@@ -11,6 +11,7 @@ interface DocumentWithFullscreen extends Document {
   msFullscreenElement?: Element | null;
 }
 
+/** Props accepted by the ConfirmationDialog component. */
 interface ConfirmationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -23,6 +24,15 @@ interface ConfirmationDialogProps {
   onCancel?: () => void;
 }
 
+/**
+ * Renders a modal confirmation prompt that requires an explicit choice.
+ *
+ * The dialog portals into the fullscreen element when one is active so it
+ * remains visible during a locked-down exam.
+ *
+ * @param props - Open state, copy, variant, and confirm/cancel callbacks.
+ * @returns The confirmation dialog.
+ */
 export default function ConfirmationDialog({
   open,
   onOpenChange,

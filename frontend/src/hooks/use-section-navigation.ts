@@ -1,17 +1,28 @@
 import { useState, useEffect, useMemo } from 'react';
 import { type Question, type Attempt } from '@/types/exam';
 import { QType } from '@/types';
+import {
+  getQuestionsInSection,
+  isSectionCompleted,
+  type AnswerMap,
+} from '@/utils/exam-answer-utils';
 
-type AnswerMap = Record<
-  string,
-  {
-    chosenOptionIds?: string[];
-    code?: string;
-    textAnswer?: string;
-    [key: string]: unknown;
-  }
->;
-
+/**
+ * Manages the active exam section and resolves which questions belong to each
+ * section.
+ *
+ * Section membership is inferred in three ways, in priority order: the explicit
+ * `sectionQuestions` relationship, the question's `sectionId`, and finally the
+ * question type suggested by the section title.
+ *
+ * @param attempt - Attempt being taken.
+ * @param questions - Questions in display order.
+ * @param currentQuestionIndex - Index of the current question.
+ * @param setCurrentQuestionIndex - Setter for the current question index.
+ * @param answers - Current answer map used for lock checks.
+ * @returns The selected section, section summaries, and the section-change
+ * handler.
+ */
 export function useSectionNavigation(
   attempt: Attempt | null,
   questions: Question[],
@@ -21,7 +32,6 @@ export function useSectionNavigation(
 ) {
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
 
-  // Initialize selected section when questions are loaded
   useEffect(() => {
     if (questions.length > 0 && !selectedSectionId) {
       const firstQuestion = questions[0];
@@ -31,7 +41,6 @@ export function useSectionNavigation(
     }
   }, [questions, selectedSectionId]);
 
-  // Sync selectedSectionId with current question's section when question changes
   useEffect(() => {
     if (questions.length > 0 && currentQuestionIndex < questions.length) {
       const currentQ = questions[currentQuestionIndex];
@@ -41,7 +50,6 @@ export function useSectionNavigation(
     }
   }, [currentQuestionIndex, questions.length, selectedSectionId]);
 
-  // Ensure current question is from selected section when section changes
   useEffect(() => {
     if (selectedSectionId && questions.length > 0 && currentQuestionIndex < questions.length) {
       const currentQ = questions[currentQuestionIndex];
@@ -63,16 +71,13 @@ export function useSectionNavigation(
       attempt?.exam.sections?.map((section) => {
         let questionIds: string[] = [];
 
-        // Method 1: Use sectionQuestions relationship
         if (section.sectionQuestions && section.sectionQuestions.length > 0) {
           questionIds = section.sectionQuestions.map((sq) => sq.questionId);
         } else {
-          // Method 2: Filter by sectionId property
           const sectionQuestions = questions.filter((q) => q.sectionId === section.id);
           if (sectionQuestions.length > 0) {
             questionIds = sectionQuestions.map((q) => q.id);
           } else {
-            // Method 3: Filter by question type based on section title
             const sectionTitle = section.title.toLowerCase();
             let targetType: QType | null = null;
 
@@ -116,43 +121,6 @@ export function useSectionNavigation(
     const effectiveCurrentSectionId = selectedSectionId || currentQuestion?.sectionId;
     const currentSection = sortedSections.find((s) => s.id === effectiveCurrentSectionId);
 
-    const isQuestionAnswered = (question: Question): boolean => {
-      const answer = answers[question.id];
-      if (!answer) return false;
-
-      if (question.type === QType.MCQ) {
-        return Array.isArray(answer.chosenOptionIds) && answer.chosenOptionIds.length > 0;
-      }
-
-      if (question.type === QType.CODING || question.type === QType.SQL) {
-        return typeof answer.code === 'string' && answer.code.trim().length > 0;
-      }
-
-      if (question.type === QType.ESSAY) {
-        return typeof answer.textAnswer === 'string' && answer.textAnswer.trim().length > 0;
-      }
-
-      return false;
-    };
-
-    const getSectionQuestions = (sectionIdValue: string): Question[] => {
-      const sectionDef = sortedSections.find((s) => s.id === sectionIdValue);
-      if (!sectionDef) return [];
-
-      const sectionQuestionIds = sectionDef.sectionQuestions?.map((sq) => sq.questionId) || [];
-      if (sectionQuestionIds.length > 0) {
-        return questions.filter((q) => sectionQuestionIds.includes(q.id));
-      }
-
-      return questions.filter((q) => q.sectionId === sectionIdValue);
-    };
-
-    const isSectionCompleted = (sectionIdValue: string): boolean => {
-      const sectionQuestions = getSectionQuestions(sectionIdValue);
-      if (sectionQuestions.length === 0) return true;
-      return sectionQuestions.every((q) => isQuestionAnswered(q));
-    };
-
     if ((policy === 'LINEAR_NO_BACKTRACK' || policy === 'LOCK_ON_COMPLETE') && currentSection) {
       const targetIndex = sortedSections.findIndex((s) => s.id === sectionId);
       const currentIndex = sortedSections.findIndex((s) => s.id === currentSection.id);
@@ -166,21 +134,14 @@ export function useSectionNavigation(
         if (targetIndex !== currentIndex + 1) {
           return;
         }
-        if (!isSectionCompleted(currentSection.id)) {
+        if (!isSectionCompleted(questions, currentSection, answers)) {
           return;
         }
       }
     }
 
-    let sectionQuestions: Question[] = [];
+    let sectionQuestions = getQuestionsInSection(questions, section);
 
-    // Method 1
-    const sectionQuestionIds = section.sectionQuestions?.map((sq) => sq.questionId) || [];
-    if (sectionQuestionIds.length > 0) {
-      sectionQuestions = questions.filter((q) => sectionQuestionIds.includes(q.id));
-    }
-
-    // Method 2
     if (sectionQuestions.length === 0) {
       sectionQuestions = questions.filter((q) => q.sectionId === sectionId);
       if (sectionQuestions.length === 0) {
@@ -188,7 +149,6 @@ export function useSectionNavigation(
       }
     }
 
-    // Method 3
     if (sectionQuestions.length === 0) {
       const sectionTitle = section.title.toLowerCase();
       let targetType: QType | null = null;

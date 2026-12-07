@@ -1,21 +1,29 @@
-'use client'; // This must be a Client Component
+'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { type User, type AuthContextType } from '@/types'; // From /src/types/index.ts
-import { api, setAuthToken, setUnauthorizedHandler } from '@/lib/api'; // From /src/lib/api.ts
+import { type User, type AuthContextType } from '@/types';
+import { api, setAuthToken, setUnauthorizedHandler } from '@/lib/api';
 
-// Create the context
 const AuthContext = createContext<AuthContextType | null>(null);
 
-// Create the Provider component
+/**
+ * Provides authentication state and actions to the application.
+ *
+ * Restores a session from a stored token or the refresh cookie on mount,
+ * registers the global unauthorized handler, and exposes login/logout/update
+ * helpers.
+ *
+ * @param props - Provider props.
+ * @param props.children - Application subtree that can consume auth state.
+ * @returns The auth context provider.
+ */
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true); // Start as true
+  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  // Handle unauthorized access (session expired)
   const handleSessionExpired = useCallback(() => {
     setUser(null);
     setAccessToken(null);
@@ -38,7 +46,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        // 1. Check if we have a token in localStorage
         const storedToken =
           typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
 
@@ -54,23 +61,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setIsLoading(false);
             return; // We're done if this works
           } catch (error) {
-            // If the stored token is invalid/expired, clear it and fall back to refresh
-            // Token check logic
+            // A failed /auth/me means the stored token is no longer valid.
             if (typeof window !== 'undefined') {
               localStorage.removeItem('accessToken');
             }
           }
         }
 
-        // 2. If no stored token or it was invalid, try to get a new one via refresh endpoint
-        // This relies on the httpOnly cookie.
         const { data } = await api.post('/auth/refresh');
 
         if (data.accessToken) {
           setAccessToken(data.accessToken);
           setAuthToken(data.accessToken); // Set token for all future api requests
 
-          // Save the new token to localStorage
           if (typeof window !== 'undefined') {
             localStorage.setItem('accessToken', data.accessToken);
           }
@@ -80,9 +83,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           setUser(userData);
         }
       } catch (error) {
-        // No valid session
-        // No valid session, user is not logged in
-        // Clear any existing tokens
         setAccessToken(null);
         setAuthToken(null);
         setUser(null);
@@ -108,7 +108,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         apiUrl: api.defaults.baseURL,
       });
 
-      // Step 1: Login and get access token
       const { data } = await api.post('/auth/login', {
         email: trimmedEmail,
         password: trimmedPassword,
@@ -120,16 +119,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       console.log('[Login] Login successful, setting token');
 
-      // Step 2: Set access token for future requests
       setAccessToken(data.accessToken);
       setAuthToken(data.accessToken);
 
-      // Save to localStorage
       if (typeof window !== 'undefined') {
         localStorage.setItem('accessToken', data.accessToken);
       }
 
-      // Step 3: Get user profile
       const { data: userData } = await api.get('/auth/me');
       setUser(userData);
 
@@ -167,7 +163,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     performLogout();
   }, [router]);
 
-  // Update User Function
   const updateUser = useCallback(async (updateData: any) => {
     try {
       const { data } = await api.patch('/auth/me', updateData);
@@ -193,7 +188,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-// Create the custom hook for other components to use
+/**
+ * Returns the current authentication context.
+ *
+ * @returns User, access token, loading state, and auth actions.
+ * @throws Error when called outside an `AuthProvider`.
+ */
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

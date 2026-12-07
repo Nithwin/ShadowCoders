@@ -30,6 +30,15 @@ interface ViewQuestionModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * Read-only modal that renders a question with its type-specific details.
+ *
+ * @param props - Component props.
+ * @param props.question - Question to display.
+ * @param props.open - Whether the modal is visible.
+ * @param props.onOpenChange - Called when visibility changes.
+ * @returns The question preview modal, or null when closed.
+ */
 export default function ViewQuestionModal({
   question,
   open,
@@ -106,7 +115,6 @@ export default function ViewQuestionModal({
             </h3>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
               {question.type === QType.CODING ? (
-                // Removed 'prose' entirely to have full control over styling
                 <div className="text-gray-900 leading-relaxed">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
@@ -123,22 +131,11 @@ export default function ViewQuestionModal({
                       p: ({ node, ...props }) => (
                         <p className="text-gray-900 leading-relaxed mb-4" {...props} />
                       ),
-                      // Standardized code/pre handling
                       code(props) {
                         const { children, className, node, ...rest } = props;
                         const match = /language-(\w+)/.exec(className || '');
-                        // Check if it's rendered inside a pre (block) or inline
-                        // react-markdown passes 'inline' prop, but types can be loose, so we rely on context or absence of newline for heuristics if needed.
-                        // Actually, just check if it has a match or if it's being rendered as inline.
-                        // The reliable way in updated react-markdown is usually checking the node or specific props, but standard styling works if we just split logic.
-
-                        // If we are inside a 'pre', this is a block.
-                        // But here 'code' transforms the *content* of the code.
-                        // We'll style 'pre' for the box, and 'code' just cleans up.
-
-                        // However, to strictly catch inline `code`, we can check if it's NOT inside a pre.
-                        // But react-markdown separates them well.
-
+                        // react-markdown does not reliably expose an inline flag,
+                        // so infer inline code from the absence of a language and newlines.
                         const isInline = !match && !String(children).includes('\n');
 
                         if (isInline) {
@@ -156,14 +153,12 @@ export default function ViewQuestionModal({
                           );
                         }
 
-                        // Block code content - let pre handle the container
                         return (
                           <code {...rest} className="bg-transparent text-inherit p-0 border-none">
                             {children}
                           </code>
                         );
                       },
-                      // Style the pre container for block code
                       pre: ({ node, ...props }) => (
                         <div className="my-4 rounded-lg overflow-hidden border border-gray-200 bg-white shadow-sm">
                           <pre

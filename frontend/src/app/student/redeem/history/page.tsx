@@ -1,20 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/providers/auth-context';
 import { api } from '@/lib/api';
-import {
-  Gift,
-  Coins,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  Calendar,
-  AlertCircle,
-  ArrowLeft,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Calendar, Coins, Gift, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { OrderStatusBadge } from '../_components/order-status-badge';
 
 interface RedeemOrder {
   id: string;
@@ -32,8 +22,13 @@ interface RedeemOrder {
   processedAt: string | null;
 }
 
+/**
+ * Full redemption history for the student, including staff notes, rejection
+ * reasons, and any generated report.
+ *
+ * @returns The redemption history page.
+ */
 export default function RedeemHistoryPage() {
-  const { user } = useAuth();
   const [orders, setOrders] = useState<RedeemOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -50,34 +45,6 @@ export default function RedeemHistoryPage() {
       console.error('Error fetching orders:', error);
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'APPROVED':
-      case 'COMPLETED':
-        return 'text-green-600 bg-green-50 border-green-200';
-      case 'REJECTED':
-        return 'text-red-600 bg-red-50 border-red-200';
-      case 'PENDING':
-        return 'text-yellow-600 bg-yellow-50 border-yellow-200';
-      default:
-        return 'text-gray-600 bg-gray-50 border-gray-200';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'APPROVED':
-      case 'COMPLETED':
-        return <CheckCircle2 className="w-4 h-4" />;
-      case 'REJECTED':
-        return <XCircle className="w-4 h-4" />;
-      case 'PENDING':
-        return <Clock className="w-4 h-4" />;
-      default:
-        return null;
     }
   };
 
@@ -136,12 +103,7 @@ export default function RedeemHistoryPage() {
                       </span>
                     </div>
                   </div>
-                  <div
-                    className={`px-3 py-1 rounded-full border flex items-center gap-2 ${getStatusColor(order.status)}`}
-                  >
-                    {getStatusIcon(order.status)}
-                    <span className="font-medium text-sm">{order.status}</span>
-                  </div>
+                  <OrderStatusBadge status={order.status} compact />
                 </div>
                 {order.adminNotes && (
                   <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">

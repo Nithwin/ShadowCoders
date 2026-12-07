@@ -9,6 +9,16 @@ interface CameraPreviewProps {
   onPermissionDenied?: () => void;
 }
 
+/**
+ * Requests camera access and shows a live preview with a face-alignment guide
+ * for proctored exams. The component distinguishes browser-specific camera
+ * failures (denied, missing device, device busy) and offers a retry path.
+ *
+ * @param props - Component props.
+ * @param props.onPermissionGranted - Called once the video stream is actually playing.
+ * @param props.onPermissionDenied - Called when the permission request fails.
+ * @returns The camera status panel for the current permission state.
+ */
 export function CameraPreview({ onPermissionGranted, onPermissionDenied }: CameraPreviewProps) {
   const [status, setStatus] = useState<'idle' | 'requesting' | 'granted' | 'denied'>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -40,10 +50,9 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
     setIsVideoReady(false);
 
     try {
-      // Stop any existing stream first
       stopCamera();
 
-      // Wait a bit for cleanup
+      // Some browsers need a moment after tracks stop before a new request.
       await new Promise((resolve) => setTimeout(resolve, 300));
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -52,7 +61,6 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
 
       console.log('=== Camera Request Start ===');
 
-      // Check current permission state
       try {
         const permissionStatus = await navigator.permissions.query({
           name: 'camera' as PermissionName,
@@ -110,7 +118,6 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
       const videoElement = videoRef.current;
       videoElement.srcObject = stream;
 
-      // Wait for video to be ready
       videoElement.onloadedmetadata = async () => {
         console.log('✅ Video metadata loaded');
         console.log('Video dimensions:', videoElement.videoWidth, 'x', videoElement.videoHeight);
@@ -118,7 +125,6 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
 
         setIsVideoReady(true);
 
-        // Try to play
         try {
           await videoElement.play();
           console.log('✅ Video playing');
@@ -180,11 +186,10 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
       onPermissionDenied?.();
     }
   }, [stopCamera, onPermissionGranted, onPermissionDenied, isVideoReady]);
-  // Mount effect
+
   useEffect(() => {
     mountedRef.current = true;
 
-    // Single camera request on mount
     const timer = setTimeout(() => {
       if (mountedRef.current) {
         requestCamera();
@@ -197,9 +202,8 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
       stopCamera();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Only run once on mount
+  }, []);
 
-  // Requesting state
   if (status === 'requesting') {
     return (
       <div className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 p-8 shadow-xl">
@@ -224,7 +228,6 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
     );
   }
 
-  // Denied state
   if (status === 'denied') {
     return (
       <div className="bg-linear-to-br from-red-50 to-rose-50 rounded-xl border-2 border-red-300 p-8 shadow-xl">
@@ -277,7 +280,6 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
     );
   }
 
-  // Granted state
   if (status === 'granted') {
     return (
       <div className="bg-linear-to-br from-green-50 to-emerald-50 rounded-xl border-2 border-green-300 p-8 shadow-xl">
@@ -312,7 +314,6 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
             </div>
           )}
 
-          {/* Live indicator */}
           {isVideoReady && (
             <div className="absolute top-4 right-4 flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 shadow-lg">
               <div className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
@@ -320,7 +321,6 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
             </div>
           )}
 
-          {/* Face guide overlay */}
           {isVideoReady && (
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
               <div className="w-64 h-80 border-4 border-green-400/50 rounded-full shadow-lg" />

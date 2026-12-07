@@ -13,8 +13,17 @@ interface UseAutoSaveOptions {
 }
 
 /**
- * Hook to auto-save answers to the server periodically
- * Provides error handling and retry logic
+ * Auto-saves changed answers to the server with debouncing, exponential retry,
+ * and a periodic retry pass for answers that repeatedly fail.
+ *
+ * @param options - Attempt id, questions, current answers, and save callbacks.
+ * @param options.attemptId - Attempt being answered.
+ * @param options.questions - Questions used to format each answer.
+ * @param options.answers - Current answer map.
+ * @param options.enabled - Whether auto-saving is active.
+ * @param options.onSaveSuccess - Called after an answer is saved.
+ * @param options.onSaveError - Called after retries are exhausted.
+ * @returns Manual-save controls and per-question save status helpers.
  */
 export function useAutoSave({
   attemptId,
@@ -30,7 +39,6 @@ export function useAutoSave({
   const MAX_RETRIES = 3;
   const AUTO_SAVE_DELAY = 2000; // 2 seconds debounce
 
-  // Save a single answer to the server
   const saveAnswerRef = useRef<
     ((questionId: string, retryCount?: number) => Promise<boolean>) | undefined
   >(undefined);
@@ -131,7 +139,6 @@ export function useAutoSave({
       scheduleSave(questionId);
     });
 
-    // Cleanup on unmount
     return () => {
       saveTimeoutsRef.current.forEach((timeout) => clearTimeout(timeout));
       saveTimeoutsRef.current.clear();
@@ -157,13 +164,11 @@ export function useAutoSave({
   const saveNow = useCallback(
     async (questionId?: string) => {
       if (questionId) {
-        // Save specific question immediately
         saveTimeoutsRef.current.get(questionId) &&
           clearTimeout(saveTimeoutsRef.current.get(questionId)!);
         saveTimeoutsRef.current.delete(questionId);
         return await saveAnswer(questionId);
       } else {
-        // Save all pending answers
         const promises = Array.from(saveQueueRef.current).map((qId) => {
           saveTimeoutsRef.current.get(qId) && clearTimeout(saveTimeoutsRef.current.get(qId)!);
           saveTimeoutsRef.current.delete(qId);
@@ -175,7 +180,6 @@ export function useAutoSave({
     [saveAnswer],
   );
 
-  // Get save status
   const getSaveStatus = useCallback((questionId: string) => {
     if (saveQueueRef.current.has(questionId)) {
       return 'pending';
@@ -186,7 +190,6 @@ export function useAutoSave({
     return 'saved';
   }, []);
 
-  // Get all failed saves
   const getFailedSaves = useCallback(() => {
     return Array.from(failedSavesRef.current.keys());
   }, []);

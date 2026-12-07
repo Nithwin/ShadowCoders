@@ -10,7 +10,6 @@ interface SchemaVisualizationProps {
 function TableVisualization({ table }: { table: TableData }) {
   return (
     <div className="border border-primary/20 rounded-lg overflow-hidden bg-secondary shadow-sm">
-      {/* Table Header */}
       <div className="bg-primary/10 px-4 py-3 border-b border-primary/20">
         <div className="flex items-center gap-2">
           <Table2 className="w-5 h-5 text-primary/70" />
@@ -18,7 +17,6 @@ function TableVisualization({ table }: { table: TableData }) {
         </div>
       </div>
 
-      {/* Table Content */}
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
@@ -67,6 +65,14 @@ function TableVisualization({ table }: { table: TableData }) {
   );
 }
 
+/**
+ * Renders tables parsed from a SQL question's DDL so students can inspect the
+ * schema and sample rows while writing a query.
+ *
+ * @param props - Component props.
+ * @param props.ddl - DDL statement that defines the question's database.
+ * @returns The schema panel, or `null` when no tables can be parsed.
+ */
 export default function SchemaVisualization({ ddl }: SchemaVisualizationProps) {
   const schema = parseSQLSchema(ddl);
 

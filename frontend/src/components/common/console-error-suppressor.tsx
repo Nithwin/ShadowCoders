@@ -10,6 +10,16 @@ import { useEffect } from 'react';
  * - CSS parsing errors from Tailwind CSS v4 (expected in development)
  * - WebSocket connection errors (handled by reconnection logic)
  */
+/**
+ * Filters expected console output that would otherwise look like application
+ * failures.
+ *
+ * Suppresses 404/403 responses for attempts and submissions, socket transport
+ * noise, Tailwind CSS parsing warnings, and MediaPipe informational logs. The
+ * original console methods are restored on unmount.
+ *
+ * @returns Nothing; this component only installs console filters.
+ */
 export default function ConsoleErrorSuppressor() {
   useEffect(() => {
     // Store original console methods

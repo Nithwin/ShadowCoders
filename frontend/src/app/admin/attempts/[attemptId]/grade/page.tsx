@@ -202,6 +202,12 @@ function AudioPlayer({ audioUrl, responseId }: { audioUrl: string; responseId: s
   );
 }
 
+/**
+ * Admin grading workspace for a single attempt. Manual essay/speaking responses
+ * can be scored by hand or with AI assistance and saved individually or in bulk.
+ *
+ * @returns The grading page.
+ */
 export default function AdminGradingPage() {
   const params = useParams();
   const attemptId = params?.attemptId as string;
@@ -419,27 +425,21 @@ export default function AdminGradingPage() {
   );
   const unsavedCount = manualQs.filter((r) => !savedResponses.has(r.id)).length;
 
-  // Markdown renderer for prompts
   const renderMarkdown = (text: string): string => {
     if (!text) return '';
     const html = text
-      // Headers
       .replace(
         /^###\s+(.+)$/gm,
         '<h3 class="text-sm font-semibold text-gray-900 mt-4 mb-2">$1</h3>',
       )
       .replace(/^##\s+(.+)$/gm, '<h2 class="text-base font-bold text-gray-900 mt-5 mb-3">$1</h2>')
       .replace(/^#\s+(.+)$/gm, '<h1 class="text-lg font-bold text-gray-900 mt-6 mb-4">$1</h1>')
-      // Bold
       .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold">$1</strong>')
-      // Italic
       .replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em class="italic">$1</em>')
-      // Code
       .replace(
         /`([^`]+)`/g,
         '<code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-sm text-pink-600">$1</code>',
       )
-      // Line breaks
       .replace(/\n/g, '<br/>');
     return html;
   };

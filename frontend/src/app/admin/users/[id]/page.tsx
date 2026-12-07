@@ -7,6 +7,12 @@ import { api } from '@/lib/api';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useToastNotification } from '@/providers/toast-context';
 
+/**
+ * Form for editing an existing user's profile, role, points and student
+ * details.
+ *
+ * @returns The edit-user page.
+ */
 export default function EditUserPage() {
   const router = useRouter();
   const params = useParams();
@@ -75,35 +81,28 @@ export default function EditUserPage() {
 
     try {
       const payload: any = {
-        // email: formData.email, // Email usually shouldn't be changed or needs verification
         role: formData.role,
       };
 
-      // Only include name if provided, otherwise null
       payload.name = formData.name?.trim() || null;
 
       if (formData.password) {
         payload.password = formData.password;
       }
 
-      // LeetCode ID - available for all users
       payload.leetcodeId = formData.leetcodeId?.trim() || null;
       payload.githubUrl = formData.githubUrl?.trim() || null;
 
-      // Points - available for all users
       payload.points = formData.points ? parseInt(formData.points) : 0;
 
-      // Picture URL - available for all users
       payload.pictureUrl = formData.pictureUrl?.trim() || null;
 
       if (formData.role === 'STUDENT') {
-        // Only include reg_no if provided, otherwise null
         payload.reg_no = formData.reg_no?.trim() || null;
         payload.department = formData.department?.trim() || null;
         payload.year = formData.year ? parseInt(formData.year) : null;
         payload.section = formData.section?.trim() || null;
       } else {
-        // Clear student-specific fields if role is STAFF
         payload.reg_no = null;
         payload.department = null;
         payload.year = null;

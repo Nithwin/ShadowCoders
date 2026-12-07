@@ -5,6 +5,9 @@ import type { SVGProps } from 'react';
  *
  * Lucide removes brand/logo icons in v1, so this local icon preserves the
  * existing GitHub visuals without pinning an old icon set.
+ *
+ * @param props - SVG attributes such as className.
+ * @returns The GitHub logo SVG.
  */
 export function GithubIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (

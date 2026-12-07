@@ -15,6 +15,10 @@ interface LogEntry {
   error?: Error;
 }
 
+/**
+ * Minimal leveled logger that currently writes to the console and leaves hooks
+ * for a future monitoring integration.
+ */
 class Logger {
   private static isDev = process.env.NODE_ENV === 'development';
 
@@ -33,6 +37,12 @@ class Logger {
     };
   }
 
+  /**
+   * Logs an informational event in development.
+   *
+   * @param message - Human-readable event description.
+   * @param context - Optional structured fields.
+   */
   static info(message: string, context?: Record<string, unknown>) {
     const entry = this.format('info', message, context);
     if (this.isDev) {
@@ -41,6 +51,12 @@ class Logger {
     // TODO: Send to analytics/logging service
   }
 
+  /**
+   * Logs a warning in development.
+   *
+   * @param message - Human-readable warning.
+   * @param context - Optional structured fields.
+   */
   static warn(message: string, context?: Record<string, unknown>) {
     const entry = this.format('warn', message, context);
     if (this.isDev) {
@@ -48,6 +64,13 @@ class Logger {
     }
   }
 
+  /**
+   * Logs an error in every environment.
+   *
+   * @param message - Human-readable error summary.
+   * @param error - Optional error object.
+   * @param context - Optional structured fields.
+   */
   static error(message: string, error?: Error, context?: Record<string, unknown>) {
     const entry = this.format('error', message, context, error);
 
@@ -58,6 +81,12 @@ class Logger {
     // Sentry.captureException(error, { extra: context });
   }
 
+  /**
+   * Logs a debug message in development.
+   *
+   * @param message - Human-readable message.
+   * @param context - Optional structured fields.
+   */
   static debug(message: string, context?: Record<string, unknown>) {
     if (this.isDev) {
       console.debug(`[DEBUG] ${message}`, context || '');

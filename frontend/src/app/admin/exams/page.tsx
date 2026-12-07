@@ -33,6 +33,12 @@ const STATUS_FILTERS = ['ALL', 'DRAFT', 'PUBLISHED', 'CLOSED'] as const;
 
 type StatusFilter = (typeof STATUS_FILTERS)[number];
 
+/**
+ * Exam management list with status filters, search, pagination and actions to
+ * monitor, edit, view submissions or delete an exam.
+ *
+ * @returns The exam management page.
+ */
 export default function ExamManagementPage() {
   const [exams, setExams] = useState<Exam[]>([]);
   const [meta, setMeta] = useState<ApiMeta | null>(null);
@@ -100,22 +106,18 @@ export default function ExamManagementPage() {
     if (newPage > 0 && newPage <= (meta?.totalPages || 1)) setCurrentPage(newPage);
   };
 
-  // Helper function to get display status (considers endAt date)
   const getDisplayStatus = (exam: Exam): ExamStatus => {
     const now = new Date();
     const endAt = new Date(exam.endAt);
 
-    // If exam has expired (endAt is in the past), show as CLOSED
     if (endAt < now) {
       return ExamStatus.CLOSED;
     }
 
-    // Otherwise, use the actual status from database
     return exam.status;
   };
 
   const handleDelete = async (examId: string) => {
-    // First, check if exam has attempts
     try {
       const examRes = await api.get(`/admin/exams/${examId}`);
       const exam = examRes.data;
@@ -152,7 +154,6 @@ export default function ExamManagementPage() {
         return;
       }
 
-      // Delete with force=true if there are attempts
       await api.delete(`/admin/exams/${examId}${attemptCount > 0 ? '?force=true' : ''}`);
       toast.success('Exam deleted successfully!');
       fetchExams();

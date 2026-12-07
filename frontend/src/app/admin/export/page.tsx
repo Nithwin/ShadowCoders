@@ -67,6 +67,12 @@ const DEFAULT_FIELDS: ExportField[] = [
   'questionScores',
 ];
 
+/**
+ * Custom Excel export builder. Lets an admin choose an exam, fields and options
+ * before downloading the generated spreadsheet.
+ *
+ * @returns The custom export page.
+ */
 export default function CustomExportPage() {
   useAuth();
   const toast = useToastNotification();
@@ -85,7 +91,6 @@ export default function CustomExportPage() {
     fetchExams();
   }, []);
 
-  // Get examId from URL query parameter
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -103,7 +108,6 @@ export default function CustomExportPage() {
       const res = await api.get<{ data: Exam[] }>('/admin/exams?pageSize=100');
       setExams(res.data.data.filter((e) => e.status === 'PUBLISHED' || e.status === 'CLOSED'));
 
-      // Only set default if NO exam ID is in URL (to avoid overwriting pre-selection)
       const params = new URLSearchParams(window.location.search);
       if (!params.get('examId') && res.data.data.length > 0) {
         setSelectedExamId(res.data.data[0].id);

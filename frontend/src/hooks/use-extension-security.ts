@@ -7,6 +7,15 @@ import {
   type ExtensionDetectionResult,
 } from '@/utils/extension-detection';
 
+/**
+ * Scans for browser extensions and keeps the result up to date.
+ *
+ * Performs a synchronous scan immediately, follows up with a thorough async
+ * scan, and then re-runs the cheap synchronous scan every five seconds.
+ *
+ * @param enabled - Whether detection is active. Defaults to `true`.
+ * @returns The latest detection result, scan state, and a rescan function.
+ */
 export function useExtensionSecurity(enabled: boolean = true) {
   const [detectionResult, setDetectionResult] = useState<ExtensionDetectionResult>({
     hasExtensions: false,

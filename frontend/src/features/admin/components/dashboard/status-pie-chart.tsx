@@ -32,6 +32,13 @@ function CustomTooltip({ active, payload, resolvedTheme }: any) {
   );
 }
 
+/**
+ * Donut chart of exam status distribution with percentage pills.
+ *
+ * @param props - Component props.
+ * @param props.data - Status names and their counts.
+ * @returns The status pie chart, or an empty state when there are no exams.
+ */
 export default function StatusPieChart({ data }: Props) {
   const { resolvedTheme } = useTheme();
   const total = data.reduce((s, d) => s + d.value, 0);

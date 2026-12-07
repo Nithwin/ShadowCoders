@@ -6,7 +6,12 @@
 import { INTERNAL_CHROME_IDS } from '@/utils/extension-detection/constants';
 
 /**
- * Recursively scans the chrome object for 32-character extension IDs
+ * Recursively scans browser globals for 32-character extension ids.
+ *
+ * Traversal is depth-limited and cycle-safe, and known internal Chrome ids are
+ * filtered out.
+ *
+ * @returns Extension ids found on `chrome`, `navigator`, or `document`.
  */
 export function findExtensionIdsInChrome(): string[] {
   const extensionIds: string[] = [];

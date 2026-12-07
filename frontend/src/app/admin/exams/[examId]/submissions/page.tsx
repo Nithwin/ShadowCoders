@@ -64,6 +64,12 @@ type ApiResponse = {
   meta: ApiMeta;
 };
 
+/**
+ * Per-exam submissions dashboard with search, statistics, pagination and
+ * per-attempt resume/reset/re-evaluate actions.
+ *
+ * @returns The exam submissions page.
+ */
 export default function ExamSubmissionsPage() {
   const params = useParams();
   const examId = params?.examId as string;
@@ -81,7 +87,6 @@ export default function ExamSubmissionsPage() {
   const [isExporting, setIsExporting] = useState(false);
   const isInitialLoad = useRef(true);
 
-  // Debounce the search query
   const debouncedSetSearch = useDebouncedCallback((query: string) => {
     setSearchQuery(query);
     setCurrentPage(1); // Reset to page 1 on new search
@@ -99,7 +104,6 @@ export default function ExamSubmissionsPage() {
   };
 
   const fetchAttempts = async () => {
-    // Only show full loading on initial load, use subtle loading for searches
     if (isInitialLoad.current) {
       setIsLoading(true);
     } else {
@@ -161,7 +165,6 @@ export default function ExamSubmissionsPage() {
     const maxScoreNum = typeof maxScore === 'string' ? parseFloat(maxScore) : maxScore;
     if (isNaN(scoreNum) || isNaN(maxScoreNum)) return 'Not graded';
 
-    // Rounding per user request
     const roundedScore = Math.round(scoreNum);
     const roundedMax = Math.round(maxScoreNum);
 
@@ -187,7 +190,6 @@ export default function ExamSubmissionsPage() {
     return 'from-red-500 to-red-700';
   };
 
-  // Calculate statistics
   const stats = {
     total: attempts.length,
     submitted: attempts.filter((a) => a.status === 'SUBMITTED').length,
@@ -317,7 +319,6 @@ export default function ExamSubmissionsPage() {
                 debouncedSetSearch(value);
               }}
               onKeyDown={(e) => {
-                // Prevent form submission on Enter key
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   e.stopPropagation();

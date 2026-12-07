@@ -7,12 +7,17 @@ import { Monitor } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Landing dashboard preview. A decorative mock dashboard card that enters with
+ * a 3D transform and tilts slightly as the user scrolls.
+ *
+ * @returns The animated browser-chrome mockup section.
+ */
 export default function DashboardPreview() {
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      /* main card: 3D entrance from below with perspective */
       gsap.fromTo(
         wrapRef.current,
         { autoAlpha: 0, y: 80, rotateX: 8, scale: 0.95 },
@@ -31,7 +36,6 @@ export default function DashboardPreview() {
         },
       );
 
-      /* skeleton bars animate in with stagger */
       gsap.fromTo(
         '.dash-skeleton',
         { autoAlpha: 0, scaleX: 0 },
@@ -49,7 +53,6 @@ export default function DashboardPreview() {
         },
       );
 
-      /* slight 3D tilt on scroll (scrub) */
       gsap.to(wrapRef.current, {
         rotateX: -2,
         y: -20,
@@ -73,14 +76,12 @@ export default function DashboardPreview() {
           className="invisible relative rounded-2xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-900 p-2 shadow-2xl shadow-gray-200/50 dark:shadow-black/20"
         >
           <div className="rounded-xl bg-white dark:bg-slate-950 border border-gray-100 dark:border-slate-800 overflow-hidden">
-            {/* Browser chrome */}
             <div className="flex items-center gap-1.5 px-4 py-2.5 bg-gray-50 dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800">
               <div className="w-2.5 h-2.5 rounded-full bg-red-300" />
               <div className="w-2.5 h-2.5 rounded-full bg-amber-300" />
               <div className="w-2.5 h-2.5 rounded-full bg-green-300" />
               <div className="dash-skeleton invisible flex-1 mx-4 h-5 bg-gray-100 dark:bg-slate-800 rounded-md origin-left" />
             </div>
-            {/* Mock dashboard */}
             <div className="p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">

@@ -13,12 +13,24 @@ if (typeof window !== 'undefined') {
   (window as any).Buffer = (window as any).Buffer || Buffer;
 }
 
+/** A remote peer and its WebRTC connection. */
 export interface PeerNode {
   peerId: string;
   peer: SimplePeer.Instance;
   userName?: string; // If we want to show names
 }
 
+/**
+ * Establishes a peer-to-peer video call for a proctoring room.
+ *
+ * Connects to the signaling server, requests camera and microphone access,
+ * negotiates peers, and exposes screen sharing and chat helpers. If media access
+ * is unavailable the socket still connects so chat-only mode keeps working.
+ *
+ * @param roomId - Signaling room to join.
+ * @returns Peers, local media stream, connection state, screen-share controls,
+ * chat messages, and the underlying socket.
+ */
 export const useWebRTC = (roomId: string) => {
   const [peers, setPeers] = useState<PeerNode[]>([]);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
@@ -30,7 +42,6 @@ export const useWebRTC = (roomId: string) => {
   useEffect(() => {
     let isMounted = true;
 
-    // 1. Initialize Socket
     const apiUrl = getApiBaseUrl();
     const socketUrl = apiUrl.replace('/api', '');
 
@@ -60,7 +71,6 @@ export const useWebRTC = (roomId: string) => {
     socketRef.current.on('connect', handleConnect);
     socketRef.current.on('disconnect', handleDisconnect);
 
-    // 2. Get User Media with error handling
     // Check if mediaDevices is available (HTTPS required on mobile)
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       console.error('getUserMedia is not supported on this browser/context (HTTPS required)');
@@ -82,10 +92,8 @@ export const useWebRTC = (roomId: string) => {
 
         setLocalStream(stream);
 
-        // 3. Join Room
         socketRef.current?.emit('join-room', roomId);
 
-        // 4. Listen for existing users
         const handleAllUsers = (users: { id: string; userName?: string }[]) => {
           if (!isMounted) return;
           console.log('All users in room:', users);
@@ -102,7 +110,6 @@ export const useWebRTC = (roomId: string) => {
           setPeers(newPeers);
         };
 
-        // 5. Listen for new user joining
         const handleUserJoined = (payload: {
           signal: any;
           callerID: string;
@@ -111,7 +118,6 @@ export const useWebRTC = (roomId: string) => {
           if (!isMounted) return;
           console.log('User joined:', payload.callerID);
 
-          // Check if peer already exists
           const existingPeer = peersRef.current.find((p) => p.peerId === payload.callerID);
           if (existingPeer) {
             console.log('Peer already exists, ignoring duplicate');
@@ -124,14 +130,12 @@ export const useWebRTC = (roomId: string) => {
           setPeers((prev) => [...prev, newPeerNode]);
         };
 
-        // 6. Listen for returned signal
         const handleReturnedSignal = (payload: { signal: any; id: string }) => {
           if (!isMounted) return;
           const item = peersRef.current.find((p) => p.peerId === payload.id);
           item?.peer.signal(payload.signal);
         };
 
-        // 7. Listen for user disconnect
         const handleUserDisconnected = (userId: string) => {
           if (!isMounted) return;
           console.log('User disconnected:', userId);
@@ -172,7 +176,6 @@ export const useWebRTC = (roomId: string) => {
 
     return () => {
       isMounted = false;
-      // Cleanup socket handlers
       const handlers = (socketRef.current as any)?._handlers;
       if (handlers) {
         socketRef.current?.off('all-users', handlers.handleAllUsers);
@@ -188,7 +191,6 @@ export const useWebRTC = (roomId: string) => {
         socketRef.current.disconnect();
       }
 
-      // Cleanup media streams
       if (localStream) {
         localStream.getTracks().forEach((track) => {
           try {
@@ -199,7 +201,6 @@ export const useWebRTC = (roomId: string) => {
         });
       }
 
-      // Cleanup peers
       peersRef.current.forEach((p) => {
         try {
           p.peer.destroy();
@@ -263,7 +264,6 @@ export const useWebRTC = (roomId: string) => {
 
   const shareScreen = async () => {
     try {
-      // 1. Get screen stream
       const screenStream = await navigator.mediaDevices.getDisplayMedia({
         video: true,
         audio: false,
@@ -275,7 +275,6 @@ export const useWebRTC = (roomId: string) => {
         return;
       }
 
-      // 2. Replace video track for all peers
       const videoTrack = localStream.getVideoTracks()[0];
       if (videoTrack) {
         peersRef.current.forEach(({ peer }) => {
@@ -288,12 +287,10 @@ export const useWebRTC = (roomId: string) => {
         });
       }
 
-      // 3. Update local view - keep audio, replace video
       const audioTracks = localStream.getAudioTracks();
       const newStream = new MediaStream([screenTrack, ...audioTracks]);
       setLocalStream(newStream);
 
-      // 4. Handle stop sharing (user clicks browser "Stop Sharing" button)
       screenTrack.onended = () => {
         stopScreenShare();
       };
@@ -325,7 +322,6 @@ export const useWebRTC = (roomId: string) => {
           }
         }
 
-        // Update local stream with camera
         const audioTracks = localStream?.getAudioTracks() || [];
         const newStream = new MediaStream([camTrack, ...audioTracks]);
         setLocalStream(newStream);
@@ -335,7 +331,6 @@ export const useWebRTC = (roomId: string) => {
       });
   };
 
-  // Chat State
   const [messages, setMessages] = useState<{ sender: string; message: string; isLocal: boolean }[]>(
     [],
   );

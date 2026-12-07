@@ -36,6 +36,13 @@ function CustomTooltip({ active, payload, label, resolvedTheme }: any) {
   );
 }
 
+/**
+ * Submission-count bar chart with theme-aware tooltip and grid colors.
+ *
+ * @param props - Component props.
+ * @param props.data - Exam names and submission counts.
+ * @returns The chart, or an empty state when there is no data.
+ */
 export default function SubmissionsBarChart({ data }: Props) {
   const { resolvedTheme } = useTheme();
 

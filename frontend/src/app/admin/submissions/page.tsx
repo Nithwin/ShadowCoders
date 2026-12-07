@@ -31,6 +31,12 @@ type ApiResponse = {
   meta: ApiMeta;
 };
 
+/**
+ * Exam submission overview listing every exam with search, pagination and links
+ * to per-exam submissions and exports.
+ *
+ * @returns The admin submissions page.
+ */
 export default function AdminSubmissionsPage() {
   const toast = useToastNotification();
   const [exams, setExams] = useState<Exam[]>([]);
@@ -40,7 +46,6 @@ export default function AdminSubmissionsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Debounce the search query
   const debouncedSetSearch = useDebouncedCallback((query: string) => {
     setSearchQuery(query);
     setCurrentPage(1); // Reset to page 1 on new search

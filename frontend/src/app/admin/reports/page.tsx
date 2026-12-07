@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/providers/auth-context';
-import { socketService } from '@/lib/socket';
 import { useRouter } from 'next/navigation';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import {
@@ -38,6 +37,12 @@ interface Report {
   createdAt: string;
 }
 
+/**
+ * Staff dashboard for student-raised question reports. Reports can be resolved,
+ * ignored, rejected with zero marks, or granted full marks.
+ *
+ * @returns The reports dashboard.
+ */
 export default function ReportsDashboard() {
   const { user, accessToken } = useAuth();
   const router = useRouter();
@@ -76,29 +81,11 @@ export default function ReportsDashboard() {
     fetchReports();
   }, [filter]);
 
-  // Socket Listener
   useEffect(() => {
     if (!accessToken) return;
-    const socket = socketService.connect(accessToken);
 
-    // Admin join (assuming admin-join-exam or global admin room?)
-    // Currently there is no global 'admin-room'.
-    // Admins join 'exam-room' via 'admin-join-exam'.
-    // So we might need to join all ACTIVE exams?
-    // Or updated backend logic to broadcast reports to a global admin channel?
-    // For now, let's assume we fetch or backend emits to user-specific channel?
-    // Wait, socket.ts emits to `exam-admin-${examId}`.
-    // So this dashboard won't get updates unless we join specific exam rooms.
-    // Ideally, we list active exams and join them, or change backend to emit to 'admin-reports' room.
-
-    // As a workaround for "Real-time updates", we can poll or rely on manual refresh for "All Reports"
-    // OR implement a "admin-global-join" event backend side.
-    // Given constraints, I will add a manual refresh button and maybe a polling interval?
-    // Or if I want true real-time, I should have implemented a global admin room.
-    // BUT, the requirement is "Real-time Staff Updates".
-    // I'll stick to manual/polling for simplicity unless user complains, or add a polling interval.
-
-    const interval = setInterval(fetchReports, 10000); // Poll every 10s
+    // There is no global admin room, so poll to keep reports reasonably fresh.
+    const interval = setInterval(fetchReports, 10000);
 
     return () => clearInterval(interval);
   }, [accessToken]);
@@ -128,25 +115,21 @@ export default function ReportsDashboard() {
 
     setProcessingReportId(report.questionId);
     try {
-      // 1. Fetch all attempts for this exam
       const attemptsRes = await api.get(`/admin/attempts/exam/${report.exam.id}`);
       const allAttempts = attemptsRes.data?.data || [];
 
-      // 2. Find this student's attempt
       const studentAttempt = allAttempts.find((a: any) => a.student?.id === report.student.id);
 
       if (!studentAttempt) {
         throw new Error('Student attempt not found for this exam');
       }
 
-      // 3. Get full attempt details to find the response
       const attemptDetailsRes = await api.get(`/admin/attempts/${studentAttempt.id}`);
       const response = attemptDetailsRes.data.responses?.find(
         (r: any) => r.questionId === report.questionId,
       );
 
       if (response) {
-        // 4. Override Grade
         await api.put(`/grading/response/${response.id}/override`, {
           score: 0,
           feedback: 'Report Rejected: Score set to 0 manually by admin.',
@@ -155,7 +138,6 @@ export default function ReportsDashboard() {
         console.warn("No response found, skipping grade override (student didn't answer).");
       }
 
-      // 5. Resolve Report
       await api.patch(`/reports/${report.id}/status`, { status: 'RESOLVED' });
 
       showNotification('Report rejected and score set to 0', 'success');
@@ -189,7 +171,6 @@ export default function ReportsDashboard() {
         config: { forceFullMarks: true },
       });
       showNotification('Question updated with Full Marks override', 'success');
-      // Optionally resolve related reports
     } catch (err) {
       console.error(err);
       showNotification('Failed to grant full marks', 'error');

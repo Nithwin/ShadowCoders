@@ -8,12 +8,17 @@ import { ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Landing call-to-action card. Reveals the card on scroll, staggers its text,
+ * and gently floats the background blobs.
+ *
+ * @returns The final sign-up CTA section.
+ */
 export default function CTASection() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      /* card scales up with clip-path reveal */
       gsap.fromTo(
         '.cta-card',
         { autoAlpha: 0, scale: 0.94, clipPath: 'inset(8% 8% 8% 8% round 24px)' },
@@ -31,7 +36,6 @@ export default function CTASection() {
         },
       );
 
-      /* text children stagger up with blur clear */
       gsap.fromTo(
         '.cta-text > *',
         { autoAlpha: 0, y: 30, filter: 'blur(6px)' },
@@ -50,7 +54,6 @@ export default function CTASection() {
         },
       );
 
-      /* background blobs gently float */
       gsap.to('.cta-blob-1', {
         y: -15,
         x: 10,
@@ -76,7 +79,6 @@ export default function CTASection() {
     <section ref={sectionRef} className="py-20">
       <div className="max-w-4xl mx-auto px-6">
         <div className="cta-card invisible relative rounded-3xl bg-gray-900 dark:bg-slate-900 text-white p-10 sm:p-14 text-center overflow-hidden border border-transparent dark:border-slate-700">
-          {/* Dot grid */}
           <div
             className="absolute inset-0 opacity-[0.04]"
             style={{

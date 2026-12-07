@@ -13,6 +13,21 @@ interface EyeTrackingMonitorProps {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
 }
 
+/**
+ * Floating camera preview and warning overlay for AI proctoring. The video and
+ * canvas refs are supplied by the tracking hook so frames can be analyzed
+ * without re-creating the media elements.
+ *
+ * @param props - Component props.
+ * @param props.isTracking - Whether the tracking loop is active.
+ * @param props.cameraPermission - Current browser camera permission.
+ * @param props.violationCount - Number of detected violations so far.
+ * @param props.showWarning - Whether to show the alert overlay.
+ * @param props.warningMessage - Explanation shown in the alert overlay.
+ * @param props.videoRef - Ref to the camera video element.
+ * @param props.canvasRef - Ref to the hidden analysis canvas.
+ * @returns The proctoring preview and optional alert.
+ */
 export function EyeTrackingMonitor({
   isTracking,
   cameraPermission,
@@ -45,13 +60,11 @@ export function EyeTrackingMonitor({
 
   return (
     <>
-      {/* Camera Preview - Bottom Left */}
       <div className="fixed bottom-6 left-6 z-50">
         <div
           className="bg-gradient-to-br from-gray-900 to-black rounded-xl shadow-2xl border-2 border-gray-700 overflow-hidden"
           style={{ width: '280px' }}
         >
-          {/* Camera Video */}
           <div className="relative bg-black aspect-video">
             <video
               ref={videoRef}
@@ -75,7 +88,6 @@ export function EyeTrackingMonitor({
               </div>
             )}
 
-            {/* Live Indicator */}
             {isTracking && (
               <div className="absolute top-3 right-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600 shadow-lg">
                 <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
@@ -83,7 +95,6 @@ export function EyeTrackingMonitor({
               </div>
             )}
 
-            {/* AI Icon Overlay */}
             {isTracking && (
               <div className="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-600/90 backdrop-blur-sm">
                 <Eye className="w-4 h-4 text-white" />
@@ -92,7 +103,6 @@ export function EyeTrackingMonitor({
             )}
           </div>
 
-          {/* Status Bar */}
           <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-4 py-2.5 border-t border-gray-700">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -124,7 +134,6 @@ export function EyeTrackingMonitor({
         </div>
       </div>
 
-      {/* Warning Overlay - Top Center */}
       {showWarning && (
         <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-40 animate-in slide-in-from-top duration-300 max-w-md mx-4">
           <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-500 rounded-xl shadow-2xl p-4">

@@ -28,7 +28,6 @@ import AnimatedStatCard from '@/features/admin/components/dashboard/animated-sta
 import LeaderboardWidget from '@/features/admin/components/dashboard/leaderboard-widget';
 import ActivityFeed from '@/features/admin/components/dashboard/activity-feed';
 
-/* ── lazy-loaded charts ── */
 const StatusPieChart = dynamic(
   () => import('@/features/admin/components/dashboard/status-pie-chart'),
   {
@@ -52,7 +51,6 @@ const SubmissionsBarChart = dynamic(
   },
 );
 
-/* ── framer-motion helpers ── */
 const fadeUp = {
   hidden: { opacity: 0, y: 18 },
   show: (i: number) => ({
@@ -66,7 +64,6 @@ const fadeUp = {
   }),
 };
 
-/* ── types ── */
 type DashboardOverview = {
   overview: {
     totalUsers: number;
@@ -112,7 +109,6 @@ type Exam = {
   _count?: { attempts: number; assignments: number };
 };
 
-/* ── card wrapper shared by every bento tile ── */
 function BentoCard({
   children,
   className = '',
@@ -166,7 +162,12 @@ function SectionHeader({
   );
 }
 
-/* ═══════════════════════════════════════ PAGE ═══════════════════════════════════════ */
+/**
+ * Admin landing dashboard with headline metrics, charts, leaderboard and recent
+ * activity. Fetches its data from the analytics and exams endpoints.
+ *
+ * @returns The admin dashboard page.
+ */
 export default function AdminDashboardPage() {
   useAuth();
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
@@ -200,7 +201,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  /* ── derived data ── */
   const examStatusData = useMemo(() => {
     const counts = { PUBLISHED: 0, DRAFT: 0, CLOSED: 0 };
     exams.forEach((e) => {
@@ -255,7 +255,6 @@ export default function AdminDashboardPage() {
     return 'Good evening';
   }, []);
 
-  /* ── loading ── */
   if (isLoading) {
     return (
       <div className="flex-center min-h-[80vh]">
@@ -285,7 +284,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="max-w-[1600px] mx-auto space-y-5">
-      {/* ═══════ Hero ═══════ */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -320,7 +318,6 @@ export default function AdminDashboardPage() {
         </div>
       </motion.div>
 
-      {/* ═══════ Stat Cards ═══════ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <AnimatedStatCard
           idx={0}
@@ -356,7 +353,6 @@ export default function AdminDashboardPage() {
         />
       </div>
 
-      {/* ═══════ Quick Metrics Ribbon ═══════ */}
       <motion.div
         variants={fadeUp}
         initial="hidden"
@@ -392,9 +388,7 @@ export default function AdminDashboardPage() {
         ))}
       </motion.div>
 
-      {/* ═══════ Bento Grid ═══════ */}
       <div className="grid grid-cols-12 gap-4 md:gap-5">
-        {/* ── Bar Chart (8 cols) ── */}
         <div className="col-span-12 lg:col-span-8">
           <BentoCard custom={6} className="h-full">
             <SectionHeader
@@ -416,7 +410,6 @@ export default function AdminDashboardPage() {
           </BentoCard>
         </div>
 
-        {/* ── Donut (4 cols) ── */}
         <div className="col-span-12 lg:col-span-4">
           <BentoCard custom={7} className="h-full">
             <SectionHeader
@@ -430,7 +423,6 @@ export default function AdminDashboardPage() {
           </BentoCard>
         </div>
 
-        {/* ── Top Performers (7 cols) ── */}
         <div className="col-span-12 lg:col-span-7">
           <BentoCard custom={8} className="h-full">
             <SectionHeader
@@ -452,7 +444,6 @@ export default function AdminDashboardPage() {
           </BentoCard>
         </div>
 
-        {/* ── Recent Activity (5 cols) ── */}
         <div className="col-span-12 lg:col-span-5">
           <BentoCard custom={9} className="h-full">
             <SectionHeader
