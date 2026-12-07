@@ -76,13 +76,13 @@ export function ProctoringInitialDialog({
   if (stage === 'granted') {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-primary/10 text-center">
+        <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-border text-center">
           <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-primary mb-2">Camera Access Granted</h2>
-          <p className="text-primary/70 mb-6">
+          <h2 className="text-xl font-bold text-foreground mb-2">Camera Access Granted</h2>
+          <p className="text-foreground/70 mb-6">
             Your camera is ready for proctoring. Starting exam...
           </p>
-          <Loader2 className="w-6 h-6 text-primary animate-spin mx-auto" />
+          <Loader2 className="w-6 h-6 text-foreground animate-spin mx-auto" />
         </div>
       </div>
     );
@@ -91,13 +91,13 @@ export function ProctoringInitialDialog({
   if (stage === 'denied') {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-red-500/20">
+        <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-border">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-primary mb-2">Camera Access Required</h2>
+          <h2 className="text-xl font-bold text-foreground mb-2">Camera Access Required</h2>
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
             <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
           </div>
-          <p className="text-sm text-primary/70 mb-6">
+          <p className="text-sm text-foreground/70 mb-6">
             To enable proctoring for this exam, you need to allow camera access.
             <br />
             <br />
@@ -125,10 +125,12 @@ export function ProctoringInitialDialog({
   if (stage === 'requesting') {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-primary/10 text-center">
-          <Loader2 className="w-16 h-16 text-primary animate-spin mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-primary mb-2">Requesting Camera Access</h2>
-          <p className="text-primary/70">Please grant camera permission in the browser prompt...</p>
+        <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-border text-center">
+          <Loader2 className="w-16 h-16 text-foreground animate-spin mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-foreground mb-2">Requesting Camera Access</h2>
+          <p className="text-foreground/70">
+            Please grant camera permission in the browser prompt...
+          </p>
         </div>
       </div>
     );
@@ -136,23 +138,21 @@ export function ProctoringInitialDialog({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-primary/10">
+      <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-border">
         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-primary/10">
-          <div className="p-3 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
-            <Camera className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-          </div>
+          <Camera className="w-6 h-6 text-info dark:text-info" />
           <div>
-            <h2 className="text-lg font-bold text-primary">Proctoring Enabled</h2>
-            <p className="text-sm text-primary/70">Camera required for this exam</p>
+            <h2 className="text-lg font-bold text-foreground">Proctoring Enabled</h2>
+            <p className="text-sm text-foreground/70">Camera required for this exam</p>
           </div>
         </div>
 
         <div className="space-y-4 mb-6">
           <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-            <h3 className="font-semibold text-primary mb-2 text-sm">
+            <h3 className="font-semibold text-foreground mb-2 text-sm">
               This exam has AI proctoring enabled:
             </h3>
-            <ul className="space-y-2 text-sm text-primary/80">
+            <ul className="space-y-2 text-sm text-foreground/80">
               <li className="flex items-start gap-2">
                 <span className="text-blue-600 dark:text-blue-400 font-bold">•</span>
                 <span>Real-time AI monitoring of eye and head movement</span>

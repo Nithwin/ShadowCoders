@@ -49,8 +49,8 @@ export default function CodingQuestionPanel({
   onCloseTestCases,
 }: CodingQuestionPanelProps) {
   return (
-    <div className="border-r border-gray-300 flex flex-col overflow-hidden bg-white shadow-lg transition-all w-1/2">
-      <div className="px-6 py-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+    <div className="border-r border-border flex flex-col overflow-hidden bg-secondary shadow-lg transition-all w-1/2">
+      <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-gray-50 to-secondary flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className={`p-2 rounded-lg ${sqlDdl ? 'bg-purple-100' : 'bg-blue-100'}`}>
@@ -60,7 +60,7 @@ export default function CodingQuestionPanel({
                 <Code className="w-5 h-5 text-blue-600" />
               )}
             </div>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-xl font-bold text-foreground">
               {sqlDdl ? 'SQL Question' : 'Coding Question'}
             </h2>
           </div>
@@ -98,22 +98,22 @@ export default function CodingQuestionPanel({
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-white">
-        <div className="text-gray-900 leading-relaxed text-base">
+      <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-secondary">
+        <div className="text-foreground leading-relaxed text-base">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
               h1: ({ node, ...props }) => (
-                <h1 className="text-2xl font-bold text-gray-900 mt-8 mb-5" {...props} />
+                <h1 className="text-2xl font-bold text-foreground mt-8 mb-5" {...props} />
               ),
               h2: ({ node, ...props }) => (
-                <h2 className="text-xl font-bold text-gray-900 mt-7 mb-4" {...props} />
+                <h2 className="text-xl font-bold text-foreground mt-7 mb-4" {...props} />
               ),
               h3: ({ node, ...props }) => (
-                <h3 className="text-lg font-semibold text-gray-900 mt-6 mb-3" {...props} />
+                <h3 className="text-lg font-semibold text-foreground mt-6 mb-3" {...props} />
               ),
               p: ({ node, ...props }) => (
-                <p className="text-gray-900 leading-relaxed mb-4" {...props} />
+                <p className="text-foreground leading-relaxed mb-4" {...props} />
               ),
               code(props) {
                 const { children, className, node, ...rest } = props;
@@ -142,47 +142,47 @@ export default function CodingQuestionPanel({
                 );
               },
               pre: ({ node, ...props }) => (
-                <div className="my-5 rounded-lg overflow-hidden border border-gray-200 bg-white shadow-sm">
+                <div className="my-5 rounded-lg overflow-hidden border border-border bg-secondary shadow-sm">
                   <pre
                     {...props}
-                    className="p-4 overflow-x-auto text-gray-800 text-sm font-mono m-0 bg-white"
+                    className="p-4 overflow-x-auto text-foreground text-sm font-mono m-0 bg-secondary"
                   />
                 </div>
               ),
               ul: ({ node, ...props }) => (
                 <ul
-                  className="list-disc list-inside space-y-2 mb-4 text-gray-900 pl-4"
+                  className="list-disc list-inside space-y-2 mb-4 text-foreground pl-4"
                   {...props}
                 />
               ),
               ol: ({ node, ...props }) => (
                 <ol
-                  className="list-decimal list-inside space-y-2 mb-4 text-gray-900 pl-4"
+                  className="list-decimal list-inside space-y-2 mb-4 text-foreground pl-4"
                   {...props}
                 />
               ),
-              li: ({ node, ...props }) => <li className="text-gray-900 pl-1 mb-1" {...props} />,
+              li: ({ node, ...props }) => <li className="text-foreground pl-1 mb-1" {...props} />,
               blockquote: ({ node, ...props }) => (
                 <blockquote
-                  className="border-l-4 border-blue-300 pl-4 italic text-gray-700 my-4 bg-blue-50/50 py-3 rounded-r"
+                  className="border-l-4 border-blue-300 pl-4 italic text-foreground my-4 bg-blue-50/50 py-3 rounded-r"
                   {...props}
                 />
               ),
               table: ({ node, ...props }) => (
-                <div className="overflow-x-auto my-5 border border-gray-200 rounded-lg shadow-sm">
-                  <table className="min-w-full divide-y divide-gray-200" {...props} />
+                <div className="overflow-x-auto my-5 border border-border rounded-lg shadow-sm">
+                  <table className="min-w-full divide-y divide-border" {...props} />
                 </div>
               ),
-              thead: ({ node, ...props }) => <thead className="bg-gray-50" {...props} />,
+              thead: ({ node, ...props }) => <thead className="bg-muted" {...props} />,
               th: ({ node, ...props }) => (
                 <th
-                  className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                  className="px-6 py-3 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider"
                   {...props}
                 />
               ),
               td: ({ node, ...props }) => (
                 <td
-                  className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border-t border-gray-100"
+                  className="px-6 py-4 whitespace-nowrap text-sm text-foreground border-t border-border"
                   {...props}
                 />
               ),
@@ -210,9 +210,7 @@ export default function CodingQuestionPanel({
 
         <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="p-1.5 bg-blue-100 rounded-lg flex-shrink-0 mt-0.5">
-              <Info className="w-5 h-5 text-blue-600" />
-            </div>
+            <Info className="w-5 h-5 text-info" />
             <div className="text-sm text-blue-900">
               <p className="font-bold mb-3 text-base">💡 Important Notes:</p>
               <ul className="list-disc list-inside space-y-2 text-sm">

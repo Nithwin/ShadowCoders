@@ -19,7 +19,7 @@ interface ActivityHeatmapProps {
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const INTENSITY_CLASSES = [
-  'bg-gray-100',
+  'bg-muted',
   'bg-green-200',
   'bg-green-400',
   'bg-green-500',
@@ -133,11 +133,11 @@ export default function ActivityHeatmap({
   const totalCount = weeks.flat().reduce((sum, day) => sum + day.count, 0);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+    <div className="bg-secondary rounded-xl border border-border p-6 shadow-sm">
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">Activity Heatmap {year}</h3>
-          <span className="text-sm text-gray-500">
+          <h3 className="text-lg font-semibold text-foreground">Activity Heatmap {year}</h3>
+          <span className="text-sm text-muted-foreground">
             {totalCount} {totalCount === 1 ? 'activity' : 'activities'} in {year}
           </span>
         </div>
@@ -152,7 +152,7 @@ export default function ActivityHeatmap({
               return (
                 <div
                   key={`${month}-${weekIndex}`}
-                  className="text-xs text-gray-500 absolute"
+                  className="text-xs text-muted-foreground absolute"
                   style={{ left: `${weekIndex * 11}px` }}
                 >
                   {MONTHS[month]}
@@ -166,7 +166,10 @@ export default function ActivityHeatmap({
               {DAYS.map((day, idx) => {
                 if (idx % 2 === 0) {
                   return (
-                    <div key={day} className="h-3.5 text-xs text-gray-500 flex items-center">
+                    <div
+                      key={day}
+                      className="h-3.5 text-xs text-muted-foreground flex items-center"
+                    >
                       {day}
                     </div>
                   );
@@ -211,7 +214,7 @@ export default function ActivityHeatmap({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 mt-4 text-xs text-gray-500">
+      <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
         <span>Less</span>
         <div className="flex gap-1">
           {INTENSITY_CLASSES.map((className) => (

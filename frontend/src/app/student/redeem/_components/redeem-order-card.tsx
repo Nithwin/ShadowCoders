@@ -18,17 +18,17 @@ interface RedeemOrderCardProps {
  */
 export function RedeemOrderCard({ order }: RedeemOrderCardProps) {
   return (
-    <div className="bg-secondary rounded-xl p-5 sm:p-6 border-2 border-primary/10 shadow-md hover:shadow-lg transition-all duration-300 hover:border-primary/20">
+    <div className="bg-secondary rounded-xl p-5 sm:p-6 border border-border shadow-md hover:shadow-lg transition-all duration-300 hover:border-ring">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex-1 space-y-3">
           <div className="flex items-start justify-between gap-4">
-            <h3 className="text-lg sm:text-xl font-bold text-primary">{order.item.name}</h3>
+            <h3 className="text-lg sm:text-xl font-bold text-foreground">{order.item.name}</h3>
             <div className="flex-shrink-0">
               <OrderStatusBadge status={order.status} />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-sm text-primary/60">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-foreground/60">
             <span className="flex items-center gap-1.5">
               <Calendar className="w-4 h-4" />
               {new Date(order.createdAt).toLocaleDateString('en-US', {
@@ -50,11 +50,11 @@ export function RedeemOrderCard({ order }: RedeemOrderCardProps) {
           </div>
 
           {order.message && (
-            <div className="mt-3 p-3.5 bg-primary/5 border border-primary/10 rounded-lg">
-              <p className="text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
+            <div className="mt-3 p-3.5 bg-primary/5 border border-border rounded-lg">
+              <p className="text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wide">
                 Your Message
               </p>
-              <p className="text-sm text-primary/70 leading-relaxed">{order.message}</p>
+              <p className="text-sm text-foreground/70 leading-relaxed">{order.message}</p>
             </div>
           )}
         </div>
@@ -78,7 +78,7 @@ export function RedeemOrderCard({ order }: RedeemOrderCardProps) {
             href={order.reportUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-semibold text-sm transition-colors group/link"
+            className="inline-flex items-center gap-2 text-foreground hover:text-foreground/80 font-semibold text-sm transition-colors group/link"
           >
             View Report
             <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />

@@ -39,7 +39,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
 
   if (isLoading || !user || user.role === 'STAFF') {
     return (
-      <div className="flex-center h-screen bg-secondary">
+      <div className="flex-center h-dvh bg-background">
         <div>Loading student portal...</div>
       </div>
     );
@@ -51,11 +51,13 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
 
   return (
     <>
-      <div className="flex h-screen bg-[#f4f2fb] text-slate-900">
+      <div className="flex h-dvh bg-background text-foreground">
         <StudentSidebar />
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <StudentHeader />
-          <main className="flex-1 p-4 md:p-8 overflow-y-auto">{children}</main>
+          <main className="flex-1 overflow-y-auto">
+            <div className="mx-auto w-full max-w-[1800px] p-4 sm:p-6 lg:p-8">{children}</div>
+          </main>
         </div>
       </div>
       <LeetCodeIdPrompt />

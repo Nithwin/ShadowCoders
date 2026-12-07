@@ -191,16 +191,16 @@ export default function SectionManager({
   };
 
   return (
-    <div className="p-6 bg-secondary border border-primary/10 rounded-lg shadow-md">
+    <div className="p-6 bg-secondary border border-border rounded-lg shadow-md">
       <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
         <div>
-          <h2 className="text-2xl font-bold font-alan-sans text-primary">Manage Sections</h2>
-          <p className="text-sm text-primary/70 mt-1">
+          <h2 className="text-2xl font-bold font-alan-sans text-foreground">Manage Sections</h2>
+          <p className="text-sm text-foreground/70 mt-1">
             Build your exam section-wise: create custom sections and assign questions to each
             section.
           </p>
           <div className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded-full border border-primary/20">
+            <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-foreground px-2 py-1 rounded-full border border-border">
               <Clock3 className="w-3 h-3" />
               Timing:{' '}
               {timingMode === 'OVERALL_ONLY'
@@ -209,7 +209,7 @@ export default function SectionManager({
                   ? 'Per Section'
                   : 'Both'}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded-full border border-primary/20">
+            <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-foreground px-2 py-1 rounded-full border border-border">
               <Lock className="w-3 h-3" />
               Lock:{' '}
               {sectionLockPolicy === 'NONE'
@@ -227,7 +227,7 @@ export default function SectionManager({
       </div>
 
       {isLoading && (
-        <div className="flex justify-center items-center p-8 text-primary/70">
+        <div className="flex justify-center items-center p-8 text-foreground/70">
           <Loader2 className="w-6 h-6 animate-spin mr-3" />
           <span>Loading sections...</span>
         </div>
@@ -251,8 +251,8 @@ export default function SectionManager({
         <div className="space-y-4">
           {sections.length === 0 ? (
             <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg">
-              <p className="text-primary/60 text-lg mb-2">No sections created yet</p>
-              <p className="text-primary/50 text-sm">
+              <p className="text-foreground/60 text-lg mb-2">No sections created yet</p>
+              <p className="text-foreground/50 text-sm">
                 Start by creating a section like Grammar MCQ, Technical MCQ, Easy Coding, or
                 Advanced Coding.
               </p>
@@ -270,7 +270,7 @@ export default function SectionManager({
                   onDragStart={() => setDraggingSectionId(section.id)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => handleDropReorder(section.id)}
-                  className={`border border-primary/20 rounded-lg p-4 bg-primary/5 hover:bg-primary/10 transition-colors ${isReordering ? 'opacity-70' : ''}`}
+                  className={`border border-border rounded-lg p-4 bg-primary/5 hover:bg-primary/10 transition-colors ${isReordering ? 'opacity-70' : ''}`}
                 >
                   <div className="flex flex-col h-full">
                     <div className="flex-1">
@@ -278,12 +278,12 @@ export default function SectionManager({
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            className="p-1 rounded border border-primary/20 bg-white text-primary/70 cursor-grab active:cursor-grabbing"
+                            className="p-1 rounded border border-border bg-secondary text-foreground/70 cursor-grab active:cursor-grabbing"
                             title="Drag to reorder section"
                           >
                             <GripVertical className="w-4 h-4" />
                           </button>
-                          <span className="text-xs font-semibold bg-primary/20 text-primary px-2 py-1 rounded-full">
+                          <span className="text-xs font-semibold bg-primary/20 text-foreground px-2 py-1 rounded-full">
                             Order {section.order}
                           </span>
                         </div>
@@ -292,7 +292,7 @@ export default function SectionManager({
                             type="button"
                             onClick={() => moveSection(section.id, 'up')}
                             disabled={isReordering || sortedSections[0]?.id === section.id}
-                            className="p-1 rounded border border-primary/20 bg-white text-primary disabled:opacity-40"
+                            className="p-1 rounded border border-border bg-secondary text-foreground disabled:opacity-40"
                             title="Move up"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
@@ -304,7 +304,7 @@ export default function SectionManager({
                               isReordering ||
                               sortedSections[sortedSections.length - 1]?.id === section.id
                             }
-                            className="p-1 rounded border border-primary/20 bg-white text-primary disabled:opacity-40"
+                            className="p-1 rounded border border-border bg-secondary text-foreground disabled:opacity-40"
                             title="Move down"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
@@ -312,14 +312,14 @@ export default function SectionManager({
                         </div>
                       </div>
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="text-lg font-semibold text-primary">{section.title}</h3>
+                        <h3 className="text-lg font-semibold text-foreground">{section.title}</h3>
                       </div>
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="text-xs bg-primary/20 text-primary px-2 py-1 rounded-full">
+                        <span className="text-xs bg-primary/20 text-foreground px-2 py-1 rounded-full">
                           {section.questions.length} question
                           {section.questions.length !== 1 ? 's' : ''}
                         </span>
-                        <span className="text-xs text-primary/70 border border-primary/20 bg-white px-2 py-1 rounded-full">
+                        <span className="text-xs text-foreground/70 border border-border bg-secondary px-2 py-1 rounded-full">
                           {timingMode === 'OVERALL_ONLY'
                             ? 'Section timing disabled'
                             : section.durationMins
@@ -329,14 +329,14 @@ export default function SectionManager({
                       </div>
                       {section.questions.length > 0 && (
                         <div className="mt-3 pt-3 border-t border-primary/10">
-                          <p className="text-xs font-medium text-primary/60 mb-2">Questions:</p>
+                          <p className="text-xs font-medium text-foreground/60 mb-2">Questions:</p>
                           <div className="space-y-1 max-h-32 overflow-y-auto">
                             {section.questions.map((sq) => (
                               <div
                                 key={sq.questionId}
                                 className="flex items-center justify-between p-2 bg-primary/5 rounded text-sm"
                               >
-                                <span className="text-primary/80 truncate flex-1">
+                                <span className="text-foreground/80 truncate flex-1">
                                   {sq.order}. {sq.question.prompt || 'Untitled Question'}
                                 </span>
                                 <button
@@ -356,21 +356,21 @@ export default function SectionManager({
                       <div className="grid grid-cols-3 gap-2">
                         <Button
                           onClick={() => setSelectedSection(section)}
-                          className="bg-white border border-primary/20 text-primary hover:bg-primary/10"
+                          className="bg-secondary border border-border text-foreground hover:bg-primary/10"
                           title="Manage Questions"
                         >
                           <Plus className="w-4 h-4" />
                         </Button>
                         <Button
                           onClick={() => setEditingSection(section)}
-                          className="bg-white border border-primary/20 text-primary hover:bg-primary/10"
+                          className="bg-secondary border border-border text-foreground hover:bg-primary/10"
                           title="Edit Section"
                         >
                           <Edit className="w-4 h-4" />
                         </Button>
                         <Button
                           onClick={() => handleDelete(section.id)}
-                          className="bg-white border border-red-200 text-red-600 hover:bg-red-50"
+                          className="bg-secondary border border-red-200 text-red-600 hover:bg-red-50"
                           title="Delete Section"
                         >
                           <Trash2 className="w-4 h-4" />

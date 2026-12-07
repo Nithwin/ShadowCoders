@@ -40,7 +40,7 @@ export default function OptionListField({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-semibold text-primary">
+        <label className="block text-sm font-semibold text-foreground">
           Options <span className="text-red-500">*</span>
         </label>
         {fields.length < 8 && (
@@ -56,7 +56,7 @@ export default function OptionListField({
             type="checkbox"
             checked={selectedOptionIds.includes(field.id) || false}
             onChange={() => onToggle(field.id)}
-            className="mt-2 h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50"
+            className="mt-2 h-4 w-4 rounded border-primary/20 text-foreground focus:ring-primary/50"
           />
           <div className="flex-1">
             <Input

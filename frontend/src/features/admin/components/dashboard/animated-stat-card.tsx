@@ -8,7 +8,7 @@ type AnimatedStatCardProps = {
   title: string;
   value: number;
   icon: LucideIcon;
-  color: string; // any hex, e.g. "#2563eb"
+  color: string; // any hex, e.g. "var(--primary)"
   suffix?: string;
   growth?: number;
   idx?: number; // stagger index
@@ -72,20 +72,18 @@ export default function AnimatedStatCard({
       initial="hidden"
       animate="show"
       custom={idx}
-      className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_26px_rgba(2,6,23,0.35)] p-5 flex flex-col justify-between group hover:shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_14px_30px_rgba(2,6,23,0.45)] transition-shadow duration-200"
+      className="surface-card group flex flex-col justify-between rounded-3xl p-5 transition-shadow duration-200 hover:shadow-md"
     >
       <div className="flex items-start justify-between mb-4">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform duration-200"
-          style={{ backgroundColor: color + '12' }}
-        >
-          <Icon className="w-[18px] h-[18px]" style={{ color }} />
-        </div>
+        <Icon
+          className="h-6 w-6 transition-transform duration-200 group-hover:scale-105"
+          style={{ color }}
+        />
 
         {growth !== undefined && (
           <div
             className={`flex items-center gap-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-              growth >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
+              growth >= 0 ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'
             }`}
           >
             {growth >= 0 ? (
@@ -102,17 +100,13 @@ export default function AnimatedStatCard({
         <div className="flex items-baseline gap-1">
           <span
             ref={countRef}
-            className="text-[28px] font-extrabold tracking-tight text-gray-900 dark:text-slate-100"
+            className="text-[28px] font-extrabold tracking-tight text-foreground"
           >
             {value}
           </span>
-          {suffix && (
-            <span className="text-sm font-semibold text-gray-400 dark:text-slate-400">
-              {suffix}
-            </span>
-          )}
+          {suffix && <span className="text-sm font-semibold text-muted-foreground">{suffix}</span>}
         </div>
-        <p className="text-[13px] text-gray-500 dark:text-slate-400 font-medium mt-0.5">{title}</p>
+        <p className="text-[13px] text-muted-foreground font-medium mt-0.5">{title}</p>
       </div>
     </motion.div>
   );

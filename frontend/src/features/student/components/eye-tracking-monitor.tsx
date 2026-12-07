@@ -90,7 +90,7 @@ export function EyeTrackingMonitor({
 
             {isTracking && (
               <div className="absolute top-3 right-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600 shadow-lg">
-                <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                <div className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
                 <span className="text-xs font-bold text-white uppercase tracking-wide">Live</span>
               </div>
             )}
@@ -116,7 +116,7 @@ export function EyeTrackingMonitor({
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-gray-400">Alerts:</span>
+                <span className="text-[10px] text-muted-foreground">Alerts:</span>
                 <span
                   className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                     violationCount === 0
@@ -138,14 +138,12 @@ export function EyeTrackingMonitor({
         <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-40 animate-in slide-in-from-top duration-300 max-w-md mx-4">
           <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-500 rounded-xl shadow-2xl p-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-yellow-500 rounded-lg flex-shrink-0">
-                <AlertTriangle className="w-5 h-5 text-white" />
-              </div>
+              <AlertTriangle className="w-5 h-5 text-white" />
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-gray-900 mb-1 text-base">⚠️ Proctoring Alert</h3>
-                <p className="text-xs text-gray-800 font-medium break-words">{warningMessage}</p>
+                <h3 className="font-bold text-foreground mb-1 text-base">⚠️ Proctoring Alert</h3>
+                <p className="text-xs text-foreground font-medium break-words">{warningMessage}</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <p className="text-xs text-gray-600">
+                  <p className="text-xs text-muted-foreground">
                     Violations: <span className="font-bold text-red-600">{violationCount}</span>
                   </p>
                   <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap">

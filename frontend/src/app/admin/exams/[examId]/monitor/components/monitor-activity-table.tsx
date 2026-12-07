@@ -83,15 +83,17 @@ export default function MonitorActivityTable({
   };
 
   return (
-    <div className="bg-secondary rounded-2xl shadow-xl border-2 border-primary/10 overflow-hidden">
+    <div className="bg-secondary rounded-2xl shadow-xl border border-border overflow-hidden">
       <div className="p-6 border-b-2 border-primary/10 bg-gradient-to-r from-primary/10 to-primary/5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-primary">Student Activity</h2>
-            <p className="text-sm text-primary/60 mt-1">Real-time tracking of student progress</p>
+            <h2 className="text-2xl font-bold text-foreground">Student Activity</h2>
+            <p className="text-sm text-foreground/60 mt-1">
+              Real-time tracking of student progress
+            </p>
           </div>
           {showActivityCount && (
-            <div className="flex items-center gap-2 text-sm text-primary/60">
+            <div className="flex items-center gap-2 text-sm text-foreground/60">
               <Activity className="w-4 h-4" />
               <span>{activities.length} active</span>
             </div>
@@ -101,14 +103,14 @@ export default function MonitorActivityTable({
 
       {activities.length === 0 ? (
         <div className="p-16 text-center">
-          <Users className="w-16 h-16 text-primary/30 mx-auto mb-4" />
-          <p className="text-lg font-semibold text-primary mb-2">
+          <Users className="w-16 h-16 text-foreground/30 mx-auto mb-4" />
+          <p className="text-lg font-semibold text-foreground mb-2">
             {searchQuery ? 'No students found' : 'No students currently taking this exam'}
           </p>
           {searchQuery && (
             <button
               onClick={onClearSearch}
-              className="text-sm text-primary/60 hover:text-primary mt-2 underline"
+              className="text-sm text-foreground/60 hover:text-foreground mt-2 underline"
             >
               Clear search
             </button>
@@ -119,25 +121,25 @@ export default function MonitorActivityTable({
           <table className="w-full">
             <thead className="bg-primary/5 border-b-2 border-primary/10">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-bold text-primary/70 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-bold text-foreground/70 uppercase tracking-wider">
                   Student
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-primary/70 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-bold text-foreground/70 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-primary/70 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-bold text-foreground/70 uppercase tracking-wider">
                   Progress
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-primary/70 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-bold text-foreground/70 uppercase tracking-wider">
                   Current Question
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-primary/70 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-bold text-foreground/70 uppercase tracking-wider">
                   Time Spent
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-primary/70 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-bold text-foreground/70 uppercase tracking-wider">
                   Last Activity
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-primary/70 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-xs font-bold text-foreground/70 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -181,14 +183,12 @@ export default function MonitorActivityTable({
                   >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-primary/10 rounded-lg">
-                          <User className="w-4 h-4 text-primary" />
-                        </div>
+                        <User className="w-4 h-4 text-foreground" />
                         <div>
-                          <div className="text-sm font-bold text-primary">
+                          <div className="text-sm font-bold text-foreground">
                             {activity.studentName}
                           </div>
-                          <div className="text-xs text-primary/60">{activity.studentEmail}</div>
+                          <div className="text-xs text-foreground/60">{activity.studentEmail}</div>
                         </div>
                       </div>
                     </td>
@@ -202,7 +202,7 @@ export default function MonitorActivityTable({
                                 ? 'bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-700 border-green-500/30'
                                 : activity.status === 'idle'
                                   ? 'bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-700 border-yellow-500/30'
-                                  : 'bg-gradient-to-r from-gray-500/20 to-slate-500/20 text-gray-700 border-gray-500/30'
+                                  : 'bg-gradient-to-r from-gray-500/20 to-slate-500/20 text-foreground border-gray-500/30'
                           }`}
                         >
                           {isSubmitted && <CheckCircle2 className="w-3 h-3" />}
@@ -215,7 +215,7 @@ export default function MonitorActivityTable({
                           {isSubmitted ? 'SUBMITTED' : activity.status.toUpperCase()}
                         </span>
                         {isSubmitted && details && (
-                          <div className="text-xs text-gray-600 font-medium">
+                          <div className="text-xs text-muted-foreground font-medium">
                             Score:{' '}
                             {details.score !== null && details.maxScore !== null
                               ? `${details.score} / ${details.maxScore} (${Math.round((Number(details.score) / Number(details.maxScore)) * 100)}%)`
@@ -246,36 +246,36 @@ export default function MonitorActivityTable({
                             style={{ width: `${Math.max(progress, 5)}%` }}
                           />
                         </div>
-                        <span className="text-sm font-bold text-primary min-w-[45px]">
+                        <span className="text-sm font-bold text-foreground min-w-[45px]">
                           {progress}%
                         </span>
                       </div>
-                      <div className="text-xs text-primary/60 font-medium">
+                      <div className="text-xs text-foreground/60 font-medium">
                         {activity.answeredCount} / {activity.totalQuestions} answered
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <div className="px-2.5 py-1 bg-primary/10 rounded-lg border border-primary/20">
-                          <span className="text-sm font-bold text-primary">
+                        <div className="px-2.5 py-1 bg-primary/10 rounded-lg border border-border">
+                          <span className="text-sm font-bold text-foreground">
                             Q{activity.currentQuestionIndex + 1}
                           </span>
                         </div>
                         {activity.currentSection && (
-                          <div className="text-xs text-primary/60 font-medium">
+                          <div className="text-xs text-foreground/60 font-medium">
                             {activity.currentSection}
                           </div>
                         )}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                        <Clock className="w-4 h-4 text-primary/50" />
+                      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <Clock className="w-4 h-4 text-foreground/50" />
                         {formatTime(activity.timeSpent)}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-primary/70">{timeSinceText}</div>
+                      <div className="text-sm font-medium text-foreground/70">{timeSinceText}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex flex-col gap-2">

@@ -190,7 +190,7 @@ export default function ReportsDashboard() {
         </div>
       )}
 
-      <div className="flex justify-between items-center bg-white p-2 rounded-lg border border-gray-200 mb-6">
+      <div className="flex justify-between items-center bg-secondary p-2 rounded-lg border border-border mb-6">
         <div className="flex gap-1">
           {(['OPEN', 'RESOLVED', 'IGNORED', 'ALL'] as const).map((s) => (
             <button
@@ -200,7 +200,7 @@ export default function ReportsDashboard() {
                 setFilter(s);
               }}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50 ${
-                filter === s ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100 text-gray-600'
+                filter === s ? 'bg-blue-100 text-blue-700' : 'hover:bg-muted text-muted-foreground'
               }`}
             >
               {s}
@@ -218,7 +218,7 @@ export default function ReportsDashboard() {
 
       <div className="grid gap-4">
         {reports.length === 0 && !isLoading && (
-          <div className="text-center py-12 text-gray-500 bg-white rounded-lg border border-gray-200">
+          <div className="text-center py-12 text-muted-foreground bg-secondary rounded-lg border border-border">
             <CheckCircle size={48} className="mx-auto text-green-500 mb-3" />
             <h3 className="text-lg font-medium">No reports found</h3>
           </div>
@@ -227,19 +227,19 @@ export default function ReportsDashboard() {
         {reports.map((report) => (
           <div
             key={report.id}
-            className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6"
+            className="bg-secondary p-6 rounded-xl border border-border shadow-sm flex flex-col md:flex-row gap-6"
           >
             <div className="flex-1 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <span className="font-medium text-gray-900">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                    <span className="font-medium text-foreground">
                       {report.exam?.title || 'Unknown Exam'}
                     </span>
                     <span>•</span>
                     <span>{new Date(report.createdAt).toLocaleTimeString()}</span>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                  <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
                     <AlertTriangle size={18} className="text-amber-500" />
                     Issue with {report.question.type} Question
                   </h3>
@@ -249,16 +249,16 @@ export default function ReportsDashboard() {
                 </span>
               </div>
 
-              <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                <p className="text-gray-700 font-medium mb-1">Student Report:</p>
-                <p className="text-gray-600 italic">"{report.description}"</p>
-                <div className="mt-2 text-xs text-gray-400">
+              <div className="bg-muted p-4 rounded-lg border border-border">
+                <p className="text-foreground font-medium mb-1">Student Report:</p>
+                <p className="text-muted-foreground italic">"{report.description}"</p>
+                <div className="mt-2 text-xs text-muted-foreground">
                   Reported by {report.student.name} ({report.student.reg_no})
                 </div>
               </div>
 
               {/* Question Details Preview */}
-              <div className="text-sm text-gray-500 line-clamp-2">
+              <div className="text-sm text-muted-foreground line-clamp-2">
                 <span className="font-semibold">Prompt:</span> {report.question.prompt}
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function ReportsDashboard() {
             <div className="flex flex-col gap-3 justify-center min-w-[200px]">
               <button
                 onClick={() => router.push(`/admin/exams/${report.exam.id}/edit`)}
-                className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
+                className="flex items-center justify-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm font-medium"
               >
                 <Edit size={16} />
                 Edit Question
@@ -303,7 +303,7 @@ export default function ReportsDashboard() {
                 Reject (0 Marks)
               </button>
 
-              <div className="h-px bg-gray-200 my-1"></div>
+              <div className="h-px bg-muted my-1"></div>
 
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -315,7 +315,7 @@ export default function ReportsDashboard() {
                 </button>
                 <button
                   onClick={() => handleUpdateStatus(report.id, 'IGNORED')}
-                  className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+                  className="flex items-center justify-center gap-2 px-3 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-muted transition-colors text-sm font-medium"
                 >
                   <XCircle size={16} />
                   Ignore

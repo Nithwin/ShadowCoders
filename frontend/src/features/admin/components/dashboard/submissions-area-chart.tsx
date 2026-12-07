@@ -24,7 +24,7 @@ type Props = {
 export default function SubmissionsAreaChart({ data }: Props) {
   if (data.length === 0) {
     return (
-      <div className="h-[300px] flex items-center justify-center text-primary/50">
+      <div className="h-[300px] flex items-center justify-center text-foreground/50">
         <p>No submissions yet</p>
       </div>
     );
@@ -35,25 +35,25 @@ export default function SubmissionsAreaChart({ data }: Props) {
       <AreaChart data={data}>
         <defs>
           <linearGradient id="colorSubmissions" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+            <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
+            <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.3} />
-        <XAxis dataKey="name" stroke="#9ca3af" fontSize={12} />
-        <YAxis stroke="#9ca3af" fontSize={12} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
+        <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={12} />
+        <YAxis stroke="var(--muted-foreground)" fontSize={12} />
         <Tooltip
           contentStyle={{
-            backgroundColor: '#1f2937',
-            border: '1px solid #374151',
+            backgroundColor: 'var(--popover)',
+            border: '1px solid var(--border)',
             borderRadius: '8px',
           }}
-          labelStyle={{ color: '#f3f4f6' }}
+          labelStyle={{ color: 'var(--popover-foreground)' }}
         />
         <Area
           type="monotone"
           dataKey="count"
-          stroke="#10b981"
+          stroke="var(--primary)"
           fillOpacity={1}
           fill="url(#colorSubmissions)"
           strokeWidth={2}

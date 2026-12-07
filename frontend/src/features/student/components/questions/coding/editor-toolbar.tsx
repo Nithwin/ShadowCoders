@@ -74,7 +74,7 @@ export default function EditorToolbar({
         ))}
       </select>
 
-      <div className="px-3 py-1.5 bg-[#2d2d2d] text-gray-300 border border-gray-600 rounded text-xs font-semibold flex-shrink-0">
+      <div className="px-3 py-1.5 bg-[#2d2d2d] text-muted-foreground border border-gray-600 rounded text-xs font-semibold flex-shrink-0">
         Size: {codeByteSize} bytes
       </div>
 

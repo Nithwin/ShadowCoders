@@ -55,7 +55,7 @@ export default function ViewQuestionModal({
       case QType.MCQ:
         return <CheckCircle2 className="w-6 h-6 text-blue-600" />;
       default:
-        return <FileText className="w-6 h-6 text-gray-600" />;
+        return <FileText className="w-6 h-6 text-muted-foreground" />;
     }
   };
 
@@ -68,28 +68,28 @@ export default function ViewQuestionModal({
       case QType.MCQ:
         return 'bg-blue-50 text-blue-700 border-blue-200';
       default:
-        return 'bg-gray-50 text-gray-700 border-gray-200';
+        return 'bg-muted text-foreground border-border';
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+      <div className="bg-secondary rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+        <div className="flex items-center justify-between p-6 border-b border-border bg-gradient-to-r from-gray-50 to-secondary">
           <div className="flex items-center gap-4">
             <div className={`p-3 rounded-lg border-2 ${getQuestionTypeColor()}`}>
               {getQuestionTypeIcon()}
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">View Question</h2>
+              <h2 className="text-2xl font-bold text-foreground">View Question</h2>
               <div className="flex items-center gap-3 mt-1">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-semibold border ${getQuestionTypeColor()}`}
                 >
                   {question.type}
                 </span>
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-muted-foreground">
                   Question #{question.order} • {question.points}{' '}
                   {question.points === 1 ? 'point' : 'points'}
                 </span>
@@ -98,10 +98,10 @@ export default function ViewQuestionModal({
           </div>
           <button
             onClick={() => onOpenChange(false)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-muted rounded-lg transition-colors"
             title="Close"
           >
-            <X className="w-6 h-6 text-gray-600" />
+            <X className="w-6 h-6 text-muted-foreground" />
           </button>
         </div>
 
@@ -109,27 +109,30 @@ export default function ViewQuestionModal({
         <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
           {/* Question Prompt */}
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Eye className="w-5 h-5 text-gray-500" />
+            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+              <Eye className="w-5 h-5 text-muted-foreground" />
               Question Prompt
             </h3>
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+            <div className="bg-muted border border-border rounded-lg p-6">
               {question.type === QType.CODING ? (
-                <div className="text-gray-900 leading-relaxed">
+                <div className="text-foreground leading-relaxed">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
                       h1: ({ node, ...props }) => (
-                        <h1 className="text-2xl font-bold text-gray-900 mt-6 mb-4" {...props} />
+                        <h1 className="text-2xl font-bold text-foreground mt-6 mb-4" {...props} />
                       ),
                       h2: ({ node, ...props }) => (
-                        <h2 className="text-xl font-bold text-gray-900 mt-5 mb-3" {...props} />
+                        <h2 className="text-xl font-bold text-foreground mt-5 mb-3" {...props} />
                       ),
                       h3: ({ node, ...props }) => (
-                        <h3 className="text-lg font-semibold text-gray-900 mt-4 mb-2" {...props} />
+                        <h3
+                          className="text-lg font-semibold text-foreground mt-4 mb-2"
+                          {...props}
+                        />
                       ),
                       p: ({ node, ...props }) => (
-                        <p className="text-gray-900 leading-relaxed mb-4" {...props} />
+                        <p className="text-foreground leading-relaxed mb-4" {...props} />
                       ),
                       code(props) {
                         const { children, className, node, ...rest } = props;
@@ -160,47 +163,49 @@ export default function ViewQuestionModal({
                         );
                       },
                       pre: ({ node, ...props }) => (
-                        <div className="my-4 rounded-lg overflow-hidden border border-gray-200 bg-white shadow-sm">
+                        <div className="my-4 rounded-lg overflow-hidden border border-border bg-secondary shadow-sm">
                           <pre
                             {...props}
-                            className="p-4 overflow-x-auto text-gray-800 text-sm font-mono m-0 bg-white"
+                            className="p-4 overflow-x-auto text-foreground text-sm font-mono m-0 bg-secondary"
                           />
                         </div>
                       ),
                       ul: ({ node, ...props }) => (
                         <ul
-                          className="list-disc list-inside space-y-1 mb-3 text-gray-900 pl-4"
+                          className="list-disc list-inside space-y-1 mb-3 text-foreground pl-4"
                           {...props}
                         />
                       ),
                       ol: ({ node, ...props }) => (
                         <ol
-                          className="list-decimal list-inside space-y-1 mb-3 text-gray-900 pl-4"
+                          className="list-decimal list-inside space-y-1 mb-3 text-foreground pl-4"
                           {...props}
                         />
                       ),
-                      li: ({ node, ...props }) => <li className="text-gray-900 mb-1" {...props} />,
+                      li: ({ node, ...props }) => (
+                        <li className="text-foreground mb-1" {...props} />
+                      ),
                       blockquote: ({ node, ...props }) => (
                         <blockquote
-                          className="border-l-4 border-blue-300 pl-4 italic text-gray-700 my-4 bg-blue-50/50 py-2 rounded-r"
+                          className="border-l-4 border-blue-300 pl-4 italic text-foreground my-4 bg-blue-50/50 py-2 rounded-r"
                           {...props}
                         />
                       ),
                       table: ({ node, ...props }) => (
-                        <div className="overflow-x-auto my-4 border border-gray-200 rounded-lg">
-                          <table className="min-w-full divide-y divide-gray-200" {...props} />
+                        <div className="overflow-x-auto my-4 border border-border rounded-lg">
+                          <table className="min-w-full divide-y divide-border" {...props} />
                         </div>
                       ),
-                      thead: ({ node, ...props }) => <thead className="bg-gray-50" {...props} />,
+                      thead: ({ node, ...props }) => <thead className="bg-muted" {...props} />,
                       th: ({ node, ...props }) => (
                         <th
-                          className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
                           {...props}
                         />
                       ),
                       td: ({ node, ...props }) => (
                         <td
-                          className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 border-t border-gray-100"
+                          className="px-4 py-3 whitespace-nowrap text-sm text-foreground border-t border-border"
                           {...props}
                         />
                       ),
@@ -216,7 +221,7 @@ export default function ViewQuestionModal({
                   </ReactMarkdown>
                 </div>
               ) : (
-                <div className="text-gray-900 whitespace-pre-wrap leading-relaxed">
+                <div className="text-foreground whitespace-pre-wrap leading-relaxed">
                   {question.prompt || 'No prompt provided'}
                 </div>
               )}
@@ -226,7 +231,7 @@ export default function ViewQuestionModal({
           {/* Type-specific content */}
           {question.type === QType.MCQ && question.options && (
             <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Options</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-3">Options</h3>
               <div className="space-y-2">
                 {question.options.map((option, index) => {
                   const isCorrect = question.correctOptionIds?.includes(option.id);
@@ -234,19 +239,19 @@ export default function ViewQuestionModal({
                     <div
                       key={option.id}
                       className={`p-4 rounded-lg border-2 ${
-                        isCorrect ? 'bg-green-50 border-green-300' : 'bg-white border-gray-200'
+                        isCorrect ? 'bg-green-50 border-green-300' : 'bg-secondary border-border'
                       }`}
                     >
                       <div className="flex items-start gap-3">
                         <span
                           className={`font-semibold ${
-                            isCorrect ? 'text-green-700' : 'text-gray-600'
+                            isCorrect ? 'text-green-700' : 'text-muted-foreground'
                           }`}
                         >
                           {String.fromCharCode(65 + index)}.
                         </span>
                         <span
-                          className={`flex-1 ${isCorrect ? 'text-green-900 font-medium' : 'text-gray-900'}`}
+                          className={`flex-1 ${isCorrect ? 'text-green-900 font-medium' : 'text-foreground'}`}
                         >
                           {option.text}
                         </span>
@@ -267,7 +272,7 @@ export default function ViewQuestionModal({
             <>
               {question.config?.forbiddenKeywords && (
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Forbidden Keywords</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-3">Forbidden Keywords</h3>
                   <div className="bg-red-50 border border-red-200 rounded-lg p-4">
                     <span className="text-sm text-red-800 font-mono font-semibold">
                       {question.config.forbiddenKeywords
@@ -283,12 +288,12 @@ export default function ViewQuestionModal({
               {question.starterCode && (
                 <div className="mb-6">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-lg font-semibold text-gray-900">Starter Code</h3>
-                    <span className="text-xs font-semibold text-gray-600 bg-gray-100 border border-gray-200 rounded-full px-3 py-1">
+                    <h3 className="text-lg font-semibold text-foreground">Starter Code</h3>
+                    <span className="text-xs font-semibold text-muted-foreground bg-muted border border-border rounded-full px-3 py-1">
                       {new TextEncoder().encode(question.starterCode).length} bytes
                     </span>
                   </div>
-                  <div className="bg-[#1e1e1e] border border-gray-300 rounded-lg p-4 overflow-x-auto">
+                  <div className="bg-[#1e1e1e] border border-border rounded-lg p-4 overflow-x-auto">
                     <pre className="text-sm text-gray-100 font-mono">
                       <code>{question.starterCode}</code>
                     </pre>
@@ -298,12 +303,12 @@ export default function ViewQuestionModal({
 
               {question.testcases && question.testcases.length > 0 && (
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                  <h3 className="text-lg font-semibold text-foreground mb-3">
                     Test Cases ({question.testcases.length})
                   </h3>
                   <div className="space-y-4">
                     {question.testcases.map((testcase, index) => (
-                      <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                      <div key={index} className="bg-muted border border-border rounded-lg p-4">
                         <div className="flex items-center gap-2 mb-3">
                           <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
                             Test Case {index + 1}
@@ -314,25 +319,25 @@ export default function ViewQuestionModal({
                             </span>
                           )}
                           {testcase.timeoutMs && (
-                            <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-semibold">
+                            <span className="px-3 py-1 bg-muted text-foreground rounded-full text-xs font-semibold">
                               Timeout: {testcase.timeoutMs}ms
                             </span>
                           )}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <div className="text-xs font-semibold text-gray-600 mb-1 uppercase">
+                            <div className="text-xs font-semibold text-muted-foreground mb-1 uppercase">
                               Input
                             </div>
-                            <pre className="bg-white border border-gray-200 rounded p-3 text-sm font-mono text-gray-800 overflow-x-auto">
+                            <pre className="bg-secondary border border-border rounded p-3 text-sm font-mono text-foreground overflow-x-auto">
                               {testcase.input || '(empty)'}
                             </pre>
                           </div>
                           <div>
-                            <div className="text-xs font-semibold text-gray-600 mb-1 uppercase">
+                            <div className="text-xs font-semibold text-muted-foreground mb-1 uppercase">
                               Expected Output
                             </div>
-                            <pre className="bg-white border border-gray-200 rounded p-3 text-sm font-mono text-gray-800 overflow-x-auto">
+                            <pre className="bg-secondary border border-border rounded p-3 text-sm font-mono text-foreground overflow-x-auto">
                               {testcase.expectedOutput}
                             </pre>
                           </div>
@@ -347,19 +352,19 @@ export default function ViewQuestionModal({
 
           {question.type === QType.ESSAY && question.wordLimit && (
             <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Word Limit</h3>
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                <span className="text-gray-900 font-medium">{question.wordLimit} words</span>
+              <h3 className="text-lg font-semibold text-foreground mb-3">Word Limit</h3>
+              <div className="bg-muted border border-border rounded-lg p-4">
+                <span className="text-foreground font-medium">{question.wordLimit} words</span>
               </div>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-200 bg-gray-50 flex justify-end">
+        <div className="p-6 border-t border-border bg-muted flex justify-end">
           <button
             onClick={() => onOpenChange(false)}
-            className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+            className="px-6 py-2 bg-muted text-foreground rounded-lg hover:bg-border transition-colors font-medium"
           >
             Close
           </button>

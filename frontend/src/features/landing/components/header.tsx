@@ -31,7 +31,7 @@ const Header = () => {
             height={100}
             width={100}
             className="size-12 opacity-75"
-            src={'/images/codepath.png'}
+            src={'/images/logo.png'}
             alt="ShadowCoders Logo"
           />
           <p className="font-aerospace text-secondary/60 uppercase text-lg">ShadowCoders</p>
@@ -53,11 +53,11 @@ const Header = () => {
         <li className="relative">
           <button className="relative cursor-pointer">
             <Link href={'/login'}>
-              <span className="bg-gray-500/40 absolute h-14 w-5 -top-1 -left-1 -z-10 lg:z-0 rounded-lg"></span>
+              <span className="bg-muted0/40 absolute h-14 w-5 -top-1 -left-1 -z-10 lg:z-0 rounded-lg"></span>
               <p className="bg-gray-950/80 backdrop-blur-xl h-12 w-32 lg:w-28 flex-center rounded-lg hover:scale-105 transition-transform ease-in delay-100">
                 Begin
               </p>
-              <span className="bg-gray-500/40 absolute h-14 w-5 -top-1 -right-1 -z-10 rounded-lg"></span>
+              <span className="bg-muted0/40 absolute h-14 w-5 -top-1 -right-1 -z-10 rounded-lg"></span>
             </Link>
           </button>
         </li>

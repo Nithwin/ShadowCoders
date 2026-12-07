@@ -128,14 +128,14 @@ export default function ResourceMonitoringPage() {
   if (isLoading && !resources) {
     return (
       <div className="flex items-center justify-center h-64">
-        <RefreshCw className="w-8 h-8 animate-spin text-primary" />
+        <RefreshCw className="w-8 h-8 animate-spin text-foreground" />
       </div>
     );
   }
 
   if (error && !resources) {
     return (
-      <div className="text-primary">
+      <div className="text-foreground">
         <div className="bg-red-500/10 border border-red-500 rounded-lg p-4 mb-4">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-5 h-5 text-red-500" />
@@ -155,7 +155,7 @@ export default function ResourceMonitoringPage() {
   if (!resources) return null;
 
   return (
-    <div className="text-primary space-y-6">
+    <div className="text-foreground space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -180,21 +180,21 @@ export default function ResourceMonitoringPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-secondary/50 rounded-lg p-4 border border-secondary/20">
           <div className="flex items-center gap-2 mb-2">
-            <Server className="w-5 h-5 text-primary" />
+            <Server className="w-5 h-5 text-foreground" />
             <h3 className="font-semibold">Hostname</h3>
           </div>
           <p className="text-sm text-secondary/70">{resources.hostname}</p>
         </div>
         <div className="bg-secondary/50 rounded-lg p-4 border border-secondary/20">
           <div className="flex items-center gap-2 mb-2">
-            <Activity className="w-5 h-5 text-primary" />
+            <Activity className="w-5 h-5 text-foreground" />
             <h3 className="font-semibold">Platform</h3>
           </div>
           <p className="text-sm text-secondary/70">{resources.platform}</p>
         </div>
         <div className="bg-secondary/50 rounded-lg p-4 border border-secondary/20">
           <div className="flex items-center gap-2 mb-2">
-            <TrendingUp className="w-5 h-5 text-primary" />
+            <TrendingUp className="w-5 h-5 text-foreground" />
             <h3 className="font-semibold">Uptime</h3>
           </div>
           <p className="text-sm text-secondary/70">{formatUptime(resources.uptime)}</p>
@@ -204,7 +204,7 @@ export default function ResourceMonitoringPage() {
       {/* CPU Card */}
       <div className="bg-secondary/50 rounded-lg p-6 border border-secondary/20">
         <div className="flex items-center gap-2 mb-4">
-          <Cpu className="w-6 h-6 text-primary" />
+          <Cpu className="w-6 h-6 text-foreground" />
           <h2 className="text-xl font-bold">CPU</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
@@ -276,7 +276,7 @@ export default function ResourceMonitoringPage() {
       {/* Memory Card */}
       <div className="bg-secondary/50 rounded-lg p-6 border border-secondary/20">
         <div className="flex items-center gap-2 mb-4">
-          <Activity className="w-6 h-6 text-primary" />
+          <Activity className="w-6 h-6 text-foreground" />
           <h2 className="text-xl font-bold">Memory</h2>
         </div>
         <div className="space-y-3">
@@ -337,7 +337,7 @@ export default function ResourceMonitoringPage() {
       {/* Disk Card */}
       <div className="bg-secondary/50 rounded-lg p-6 border border-secondary/20">
         <div className="flex items-center gap-2 mb-4">
-          <HardDrive className="w-6 h-6 text-primary" />
+          <HardDrive className="w-6 h-6 text-foreground" />
           <h2 className="text-xl font-bold">Disk Storage</h2>
         </div>
         <div className="space-y-4">
@@ -382,7 +382,7 @@ export default function ResourceMonitoringPage() {
       {resources.network.length > 0 && (
         <div className="bg-secondary/50 rounded-lg p-6 border border-secondary/20">
           <div className="flex items-center gap-2 mb-4">
-            <Network className="w-6 h-6 text-primary" />
+            <Network className="w-6 h-6 text-foreground" />
             <h2 className="text-xl font-bold">Network</h2>
           </div>
           <div className="space-y-4">

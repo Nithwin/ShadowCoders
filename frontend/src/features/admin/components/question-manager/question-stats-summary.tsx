@@ -14,17 +14,17 @@ interface QuestionStatsSummaryProps {
  */
 export default function QuestionStatsSummary({ questions }: QuestionStatsSummaryProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-2 text-sm text-primary/80 bg-primary/5 px-4 py-2 rounded-lg border border-primary/10">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-2 text-sm text-foreground/80 bg-primary/5 px-4 py-2 rounded-lg border border-border">
       <div className="flex items-center gap-2">
-        <span className="font-semibold text-primary">Total:</span>
-        <span className="bg-white px-2 py-0.5 rounded border border-primary/20 font-mono text-xs">
+        <span className="font-semibold text-foreground">Total:</span>
+        <span className="bg-secondary px-2 py-0.5 rounded border border-border font-mono text-xs">
           {questions.length} Qs
         </span>
       </div>
       <div className="w-px h-4 bg-primary/20" />
       <div className="flex items-center gap-2">
-        <span className="font-semibold text-primary">Points:</span>
-        <span className="bg-white px-2 py-0.5 rounded border border-primary/20 font-mono text-xs text-green-700 font-bold">
+        <span className="font-semibold text-foreground">Points:</span>
+        <span className="bg-secondary px-2 py-0.5 rounded border border-border font-mono text-xs text-green-700 font-bold">
           {questions.reduce((sum, q) => sum + (Number(q.points) || 0), 0)} pts
         </span>
       </div>

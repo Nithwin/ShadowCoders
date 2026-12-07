@@ -50,30 +50,28 @@ export default function RedeemHistoryPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-lg font-medium text-primary/70">Loading order history...</p>
+          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
+          <p className="text-lg font-medium text-foreground/70">Loading order history...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="text-primary min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="text-foreground min-h-screen bg-background">
       <div className="mb-8">
         <Link
           href="/student/redeem"
-          className="inline-flex items-center gap-2 text-primary/70 hover:text-primary mb-6"
+          className="inline-flex items-center gap-2 text-foreground/70 hover:text-foreground mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Redeem
         </Link>
         <div className="mb-6">
-          <h1 className="text-5xl font-bold font-alan-sans mb-3 bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            Redeem History
-          </h1>
-          <p className="text-lg text-primary/70 font-medium">View all your redemption orders</p>
+          <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">Redeem History</h1>
+          <p className="text-lg text-foreground/70 font-medium">View all your redemption orders</p>
         </div>
 
         {orders.length > 0 ? (
@@ -81,12 +79,12 @@ export default function RedeemHistoryPage() {
             {orders.map((order) => (
               <div
                 key={order.id}
-                className="bg-secondary rounded-xl p-6 border-2 border-primary/10 shadow-lg"
+                className="bg-secondary rounded-xl p-6 border border-border shadow-lg"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
-                    <h3 className="text-lg font-bold text-primary mb-1">{order.item.name}</h3>
-                    <div className="flex items-center gap-4 text-sm text-primary/60">
+                    <h3 className="text-lg font-bold text-foreground mb-1">{order.item.name}</h3>
+                    <div className="flex items-center gap-4 text-sm text-foreground/60">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
                         {new Date(order.createdAt).toLocaleDateString('en-US', {
@@ -128,7 +126,7 @@ export default function RedeemHistoryPage() {
                       href={order.reportUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary hover:text-primary/80 font-medium text-sm flex items-center gap-2"
+                      className="text-foreground hover:text-foreground/80 font-medium text-sm flex items-center gap-2"
                     >
                       View Report
                       <span>→</span>
@@ -136,7 +134,7 @@ export default function RedeemHistoryPage() {
                   </div>
                 )}
                 {order.processedAt && (
-                  <div className="mt-4 text-xs text-primary/50">
+                  <div className="mt-4 text-xs text-foreground/50">
                     Processed on:{' '}
                     {new Date(order.processedAt).toLocaleDateString('en-US', {
                       year: 'numeric',
@@ -151,10 +149,10 @@ export default function RedeemHistoryPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-secondary rounded-xl border-2 border-primary/10">
-            <Gift className="w-16 h-16 mx-auto mb-4 text-primary/30" />
-            <p className="text-lg font-medium text-primary/70">No orders yet</p>
-            <p className="text-sm text-primary/50 mt-1">Redeem items to see your orders here</p>
+          <div className="text-center py-12 bg-secondary rounded-xl border border-border">
+            <Gift className="w-16 h-16 mx-auto mb-4 text-foreground/30" />
+            <p className="text-lg font-medium text-foreground/70">No orders yet</p>
+            <p className="text-sm text-foreground/50 mt-1">Redeem items to see your orders here</p>
           </div>
         )}
       </div>

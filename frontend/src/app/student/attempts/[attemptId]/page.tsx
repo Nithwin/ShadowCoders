@@ -352,7 +352,7 @@ export default function ExamAttemptPage() {
   return (
     <div
       ref={containerRef}
-      className="h-screen overflow-hidden bg-gray-50 text-gray-900 flex flex-col"
+      className="h-screen overflow-hidden bg-muted text-foreground flex flex-col"
     >
       <AttemptOverlays
         attemptId={attemptId}

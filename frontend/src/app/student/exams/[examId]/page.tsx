@@ -160,7 +160,7 @@ export default function ExamDetailPage() {
     if (!exam)
       return {
         label: 'Unknown',
-        color: 'bg-gray-100 text-gray-800',
+        color: 'bg-muted text-foreground',
         canStart: false,
         canResume: false,
         canRetake: false,
@@ -201,7 +201,7 @@ export default function ExamDetailPage() {
 
       return {
         label: 'Completed',
-        color: 'bg-gray-100 text-gray-800',
+        color: 'bg-muted text-foreground',
         canStart: false,
         message: 'You have completed this exam',
       };
@@ -224,7 +224,7 @@ export default function ExamDetailPage() {
     } else {
       return {
         label: 'Completed',
-        color: 'bg-gray-100 text-gray-800',
+        color: 'bg-muted text-foreground',
         canStart: false,
         message: 'This exam has ended',
       };
@@ -233,10 +233,10 @@ export default function ExamDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto text-primary">
+      <div className="max-w-4xl mx-auto text-foreground">
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary/50" />
-          <span className="ml-3 text-primary/70">Loading exam details...</span>
+          <Loader2 className="w-8 h-8 animate-spin text-foreground/50" />
+          <span className="ml-3 text-foreground/70">Loading exam details...</span>
         </div>
       </div>
     );
@@ -244,10 +244,10 @@ export default function ExamDetailPage() {
 
   if (error && !exam) {
     return (
-      <div className="max-w-4xl mx-auto text-primary">
+      <div className="max-w-4xl mx-auto text-foreground">
         <Link
           href="/student/exams"
-          className="inline-flex items-center gap-2 text-sm text-primary/70 hover:text-primary mb-6 transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Exams
@@ -269,10 +269,10 @@ export default function ExamDetailPage() {
   const status = getExamStatus();
 
   return (
-    <div className="max-w-4xl mx-auto text-primary">
+    <div className="max-w-4xl mx-auto text-foreground">
       <Link
         href="/student/exams"
-        className="inline-flex items-center gap-2 text-sm text-primary/70 hover:text-primary mb-6 transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Exams
@@ -299,7 +299,7 @@ export default function ExamDetailPage() {
         </div>
         {exam.description && (
           <div className="mb-4">
-            <ul className="list-disc list-inside space-y-1 text-primary/70 text-lg">
+            <ul className="list-disc list-inside space-y-1 text-foreground/70 text-lg">
               {exam.description
                 .split('\n')
                 .map((line) => line.trim())
@@ -330,7 +330,7 @@ export default function ExamDetailPage() {
         <div className="flex justify-end pt-3 border-t border-primary/10 gap-3">
           {exam?.hasAttempt && exam?.attemptId && exam?.attemptStatus === 'SUBMITTED' && (
             <Link href={`/student/attempts/${exam.attemptId}/results`}>
-              <Button className="min-w-[150px] bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20">
+              <Button className="min-w-[150px] bg-primary/10 text-foreground border border-border hover:bg-primary/20">
                 <CheckCircle2 className="w-4 h-4 mr-2" />
                 View Results
               </Button>
@@ -361,7 +361,7 @@ export default function ExamDetailPage() {
             </Button>
           ) : (
             !exam?.hasAttempt && (
-              <Button disabled className="bg-primary/10 text-primary/50 border-0 h-11">
+              <Button disabled className="bg-primary/10 text-foreground/50 border-0 h-11">
                 Exam Not Available
               </Button>
             )

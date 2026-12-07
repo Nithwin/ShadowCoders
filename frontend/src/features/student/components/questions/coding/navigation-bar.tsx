@@ -45,7 +45,7 @@ export default function CodingFooter({
         <div className="border-t border-gray-700 bg-[#252526] px-6 py-3 flex items-center justify-center flex-shrink-0">
           <button
             onClick={onShowResults}
-            className="flex items-center gap-2 px-4 py-2 bg-[#2d2d2d] hover:bg-[#3d3d3d] text-gray-300 border border-gray-600 rounded text-sm font-medium transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-[#2d2d2d] hover:bg-[#3d3d3d] text-muted-foreground border border-gray-600 rounded text-sm font-medium transition-all"
             title="Show test results"
           >
             <Eye className="w-4 h-4" />

@@ -35,32 +35,32 @@ export function ExamDetailInfo({ exam }: ExamDetailInfoProps) {
         </h2>
         <div className="grid grid-cols-2 gap-2">
           <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-            <Calendar className="w-4 h-4 text-primary/60 mt-0.5" />
+            <Calendar className="w-4 h-4 text-foreground/60 mt-0.5" />
             <div>
-              <p className="text-xs font-medium text-primary/70">Start Time</p>
-              <p className="text-sm text-primary font-semibold">{formatDate(exam.startAt)}</p>
+              <p className="text-xs font-medium text-foreground/70">Start Time</p>
+              <p className="text-sm text-foreground font-semibold">{formatDate(exam.startAt)}</p>
             </div>
           </div>
           <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-            <Calendar className="w-4 h-4 text-primary/60 mt-0.5" />
+            <Calendar className="w-4 h-4 text-foreground/60 mt-0.5" />
             <div>
-              <p className="text-xs font-medium text-primary/70">End Time</p>
-              <p className="text-sm text-primary font-semibold">{formatDate(exam.endAt)}</p>
+              <p className="text-xs font-medium text-foreground/70">End Time</p>
+              <p className="text-sm text-foreground font-semibold">{formatDate(exam.endAt)}</p>
             </div>
           </div>
           <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-            <Clock className="w-4 h-4 text-primary/60 mt-0.5" />
+            <Clock className="w-4 h-4 text-foreground/60 mt-0.5" />
             <div>
-              <p className="text-xs font-medium text-primary/70">Duration</p>
-              <p className="text-sm text-primary font-semibold">{exam.durationMins} minutes</p>
+              <p className="text-xs font-medium text-foreground/70">Duration</p>
+              <p className="text-sm text-foreground font-semibold">{exam.durationMins} minutes</p>
             </div>
           </div>
           {exam.maxAttempts && (
             <div className="flex items-start gap-2 p-2.5 bg-primary/5 rounded-lg">
-              <Award className="w-4 h-4 text-primary/60 mt-0.5" />
+              <Award className="w-4 h-4 text-foreground/60 mt-0.5" />
               <div>
-                <p className="text-xs font-medium text-primary/70">Attempts</p>
-                <p className="text-sm text-primary font-semibold">
+                <p className="text-xs font-medium text-foreground/70">Attempts</p>
+                <p className="text-sm text-foreground font-semibold">
                   {exam.attemptCount || 0} / {exam.maxAttempts}
                 </p>
               </div>
@@ -77,7 +77,7 @@ export function ExamDetailInfo({ exam }: ExamDetailInfoProps) {
 
       <div className="border-t border-primary/10 pt-4">
         <h2 className="text-lg font-semibold mb-2">Instructions</h2>
-        <ul className="space-y-1.5 text-sm text-primary/80 list-disc list-inside">
+        <ul className="space-y-1.5 text-sm text-foreground/80 list-disc list-inside">
           {exam.mode === 'DYNAMIC' ? (
             <>
               <li>

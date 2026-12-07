@@ -232,11 +232,11 @@ export default function ExamMonitorPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 p-8">
+      <div className="min-h-screen bg-background p-8">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-12 h-12 animate-spin text-primary mb-4" />
-            <span className="ml-3 text-lg font-medium text-primary/70">Loading monitor...</span>
+            <Loader2 className="w-12 h-12 animate-spin text-foreground mb-4" />
+            <span className="ml-3 text-lg font-medium text-foreground/70">Loading monitor...</span>
           </div>
         </div>
       </div>
@@ -245,7 +245,7 @@ export default function ExamMonitorPage() {
 
   if (error || !exam) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 p-8">
+      <div className="min-h-screen bg-background p-8">
         <div className="max-w-7xl mx-auto">
           <div className="bg-red-50 border-2 border-red-200 rounded-xl p-6 shadow-lg">
             <div className="flex items-center gap-2 mb-4">
@@ -461,22 +461,22 @@ export default function ExamMonitorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 text-primary">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-7xl mx-auto p-8">
         <div className="mb-8">
           <Link
             href="/admin/exams"
-            className="inline-flex items-center gap-2 text-sm text-primary/70 hover:text-primary mb-6 transition-colors group"
+            className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             Back to Exams
           </Link>
           <div className="mb-6">
-            <h1 className="text-5xl font-bold font-alan-sans mb-3 bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              Exam Monitor
-            </h1>
-            <p className="text-lg text-primary/70 font-medium">{exam.title}</p>
-            {exam.description && <p className="text-sm text-primary/60 mt-2">{exam.description}</p>}
+            <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">Exam Monitor</h1>
+            <p className="text-lg text-foreground/70 font-medium">{exam.title}</p>
+            {exam.description && (
+              <p className="text-sm text-foreground/60 mt-2">{exam.description}</p>
+            )}
           </div>
 
           <div
@@ -510,23 +510,23 @@ export default function ExamMonitorPage() {
           <>
             <MonitorStatsCards stats={stats} />
 
-            <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-primary/10">
+            <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center bg-secondary p-4 rounded-xl shadow-sm border border-border">
               <div className="flex flex-wrap gap-4 w-full md:w-auto items-center">
                 <div className="relative flex-1 md:flex-none">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary/40 w-4 h-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-foreground/40 w-4 h-4" />
                   <input
                     type="text"
                     placeholder="Search students..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9 pr-4 py-2 bg-primary/5 border border-primary/10 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-64"
+                    className="pl-9 pr-4 py-2 bg-primary/5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-64"
                   />
                 </div>
 
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value as any)}
-                  className="px-4 py-2 bg-primary/5 border border-primary/10 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-4 py-2 bg-primary/5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -562,12 +562,12 @@ export default function ExamMonitorPage() {
         )}
 
         {!stats && (
-          <div className="bg-secondary rounded-2xl shadow-xl border-2 border-primary/10 p-16 text-center">
-            <Activity className="w-16 h-16 text-primary/30 mx-auto mb-4 animate-pulse" />
-            <p className="text-lg font-semibold text-primary mb-2">
+          <div className="bg-secondary rounded-2xl shadow-xl border border-border p-16 text-center">
+            <Activity className="w-16 h-16 text-foreground/30 mx-auto mb-4 animate-pulse" />
+            <p className="text-lg font-semibold text-foreground mb-2">
               Waiting for student activity...
             </p>
-            <p className="text-sm text-primary/60">No students have started this exam yet</p>
+            <p className="text-sm text-foreground/60">No students have started this exam yet</p>
           </div>
         )}
       </div>

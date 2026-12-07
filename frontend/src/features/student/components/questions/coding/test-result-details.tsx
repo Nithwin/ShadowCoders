@@ -49,9 +49,7 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
         >
           {testResults.passed === testResults.total ? (
             <>
-              <div className="p-1.5 bg-emerald-600 rounded-full">
-                <CheckCircle2 className="w-4 h-4 text-white" />
-              </div>
+              <CheckCircle2 className="w-4 h-4 text-white" />
               <span>
                 {isCustomInputResult
                   ? 'Custom Input: Success ✅'
@@ -60,9 +58,7 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
             </>
           ) : (
             <>
-              <div className="p-1.5 bg-amber-600 rounded-full">
-                <XCircle className="w-4 h-4 text-white" />
-              </div>
+              <XCircle className="w-4 h-4 text-white" />
               <span>
                 {isCustomInputResult
                   ? 'Custom Input: Failed'
@@ -72,14 +68,14 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
           )}
         </div>
         {!isSubmitMode && (
-          <p className="text-xs mt-2 text-gray-300 font-medium bg-[#2d2d2d] rounded px-2 py-1.5 border border-gray-700">
+          <p className="text-xs mt-2 text-muted-foreground font-medium bg-[#2d2d2d] rounded px-2 py-1.5 border border-gray-700">
             {testResults.message}
           </p>
         )}
       </div>
 
       {testResults.complexity && (
-        <div className="p-4 rounded-lg border border-purple-500/30 bg-purple-900/10 shadow-sm">
+        <div className="p-4 rounded-lg border border-border bg-purple-900/10 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <span className="p-1.5 bg-purple-600 rounded">
               <Info className="w-3.5 h-3.5 text-white" />
@@ -89,20 +85,20 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
             </h4>
           </div>
           <div className="flex gap-4">
-            <div className="px-3 py-1.5 rounded bg-gray-800 border border-gray-700 text-xs text-gray-300 font-mono">
-              <span className="text-gray-500 mr-2">Time:</span>
+            <div className="px-3 py-1.5 rounded bg-gray-800 border border-gray-700 text-xs text-muted-foreground font-mono">
+              <span className="text-muted-foreground mr-2">Time:</span>
               <span className="text-emerald-400 font-bold">
                 {testResults.complexity.timeComplexity}
               </span>
             </div>
-            <div className="px-3 py-1.5 rounded bg-gray-800 border border-gray-700 text-xs text-gray-300 font-mono">
-              <span className="text-gray-500 mr-2">Space:</span>
+            <div className="px-3 py-1.5 rounded bg-gray-800 border border-gray-700 text-xs text-muted-foreground font-mono">
+              <span className="text-muted-foreground mr-2">Space:</span>
               <span className="text-blue-400 font-bold">
                 {testResults.complexity.spaceComplexity}
               </span>
             </div>
           </div>
-          <p className="mt-3 text-xs text-gray-400 leading-relaxed border-t border-purple-500/20 pt-2">
+          <p className="mt-3 text-xs text-muted-foreground leading-relaxed border-t border-purple-500/20 pt-2">
             {testResults.complexity.explanation}
           </p>
         </div>
@@ -111,19 +107,19 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
       {shouldShowDetails &&
         (resultsArray.length === 0 && isCustomInputResult ? (
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
               <div className="w-1 h-3 bg-indigo-500 rounded-full"></div>
               Custom Input Results
             </h4>
             <div className="p-3 rounded-lg border border-amber-600/30 bg-amber-900/10">
-              <p className="text-gray-300 text-xs">
+              <p className="text-muted-foreground text-xs">
                 No detailed results available. Check console for debug info.
               </p>
             </div>
           </div>
         ) : (
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
               <div className="w-1 h-3 bg-indigo-500 rounded-full"></div>
               {isSubmitMode ? 'Test Case Results' : 'Detailed Results'}
             </h4>

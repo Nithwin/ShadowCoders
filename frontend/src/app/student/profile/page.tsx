@@ -213,17 +213,17 @@ export default function StudentProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-900" />
+      <div className="min-h-screen flex items-center justify-center bg-muted">
+        <Loader2 className="w-8 h-8 animate-spin text-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans pb-12">
+    <div className="min-h-screen bg-muted text-foreground font-sans pb-12">
       <div className="h-56 relative overflow-hidden bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900">
         <div className="absolute inset-0 bg-[url('/patterns/grid.svg')] opacity-20"></div>
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white opacity-[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-secondary opacity-[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-cyan-400 opacity-[0.1] rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
       </div>
 

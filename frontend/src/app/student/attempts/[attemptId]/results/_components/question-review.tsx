@@ -58,7 +58,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h2 className="text-xl font-bold text-gray-900">Question Review</h2>
+        <h2 className="text-xl font-bold text-foreground">Question Review</h2>
 
         <div className="flex flex-wrap gap-2">
           {FILTERS.map(({ key, label, icon: Icon }) => (
@@ -68,7 +68,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 questionFilter === key
                   ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300 hover:shadow-sm'
+                  : 'bg-secondary text-foreground border border-border hover:border-border hover:shadow-sm'
               }`}
             >
               <span className="flex items-center gap-1.5">
@@ -104,11 +104,11 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
         return (
           <div
             key={question.id}
-            className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden transition-all hover:shadow-md"
+            className="bg-secondary rounded-lg border border-border shadow-sm overflow-hidden transition-all hover:shadow-md"
           >
             <button
               onClick={toggleExpand}
-              className="w-full p-6 text-left hover:bg-gray-50 transition-colors"
+              className="w-full p-6 text-left hover:bg-muted transition-colors"
             >
               <div className="flex items-start gap-4">
                 <div
@@ -118,7 +118,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                       : isPartial
                         ? 'bg-yellow-100 text-yellow-700'
                         : isNotAnswered
-                          ? 'bg-gray-100 text-gray-500'
+                          ? 'bg-muted text-muted-foreground'
                           : 'bg-red-100 text-red-700'
                   }`}
                 >
@@ -127,7 +127,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="text-xs font-semibold uppercase text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                    <span className="text-xs font-semibold uppercase text-muted-foreground bg-muted px-2 py-1 rounded">
                       {question.type}
                     </span>
                     {isCorrect && (
@@ -146,13 +146,13 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                       </span>
                     )}
                     {isNotAnswered && (
-                      <span className="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">
+                      <span className="text-xs font-semibold text-muted-foreground bg-muted px-2 py-1 rounded">
                         Not Answered
                       </span>
                     )}
                   </div>
 
-                  <div className="text-gray-900 font-medium mb-2">
+                  <div className="text-foreground font-medium mb-2">
                     {question.type === QType.CODING ? (
                       <div
                         dangerouslySetInnerHTML={{
@@ -165,7 +165,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end pl-4 border-l border-gray-200 min-w-20">
+                <div className="flex flex-col items-end pl-4 border-l border-border min-w-20">
                   <div
                     className={`text-2xl font-bold ${
                       isCorrect
@@ -173,13 +173,13 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                         : isPartial
                           ? 'text-yellow-600'
                           : isNotAnswered
-                            ? 'text-gray-400'
+                            ? 'text-muted-foreground'
                             : 'text-red-600'
                     }`}
                   >
                     {formatScore(ePoints)}
                   </div>
-                  <div className="text-xs font-semibold text-gray-500">
+                  <div className="text-xs font-semibold text-muted-foreground">
                     / {formatScore(qPoints)}
                   </div>
                 </div>
@@ -191,19 +191,19 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                 isExpanded ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'
               }`}
             >
-              <div className="px-6 pb-6 pt-0 border-t border-gray-100">
+              <div className="px-6 pb-6 pt-0 border-t border-border">
                 <div className="mt-4">
-                  <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
-                    <div className="text-xs font-semibold text-gray-500 uppercase mb-3">
+                  <div className="bg-muted rounded-lg border border-border p-4">
+                    <div className="text-xs font-semibold text-muted-foreground uppercase mb-3">
                       Your Answer
                     </div>
                     {!response ? (
-                      <div className="text-gray-400 italic">No answer submitted</div>
+                      <div className="text-muted-foreground italic">No answer submitted</div>
                     ) : (
                       <>
                         {question.type === QType.CODING ? (
                           <div className="relative">
-                            <pre className="text-sm font-mono text-gray-800 bg-white p-4 rounded border border-gray-200 overflow-x-auto">
+                            <pre className="text-sm font-mono text-foreground bg-secondary p-4 rounded border border-border overflow-x-auto">
                               {response.answer?.code || '// No code submitted'}
                             </pre>
                             <div className="absolute top-2 right-2 px-2 py-1 bg-gray-800 text-white rounded text-xs font-mono">
@@ -211,17 +211,19 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                             </div>
                           </div>
                         ) : question.type === QType.MCQ ? (
-                          <div className="text-gray-800 font-medium bg-white p-3 rounded border border-gray-200">
+                          <div className="text-foreground font-medium bg-secondary p-3 rounded border border-border">
                             {response.answer?.chosenOptionIds?.length ? (
                               `Selected: ${response.answer.chosenOptionIds.join(', ')}`
                             ) : (
-                              <span className="text-gray-400 italic">No option selected</span>
+                              <span className="text-muted-foreground italic">
+                                No option selected
+                              </span>
                             )}
                           </div>
                         ) : (
-                          <div className="text-gray-800 whitespace-pre-wrap bg-white p-3 rounded border border-gray-200">
+                          <div className="text-foreground whitespace-pre-wrap bg-secondary p-3 rounded border border-border">
                             {response.answer?.textAnswer || response.answer?.text || (
-                              <span className="text-gray-400 italic">No answer</span>
+                              <span className="text-muted-foreground italic">No answer</span>
                             )}
                           </div>
                         )}

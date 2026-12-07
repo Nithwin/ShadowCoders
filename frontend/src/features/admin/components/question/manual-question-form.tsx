@@ -287,13 +287,13 @@ export default function ManualQuestionForm({
     <Modal open={open} onOpenChange={onOpenChange} title="Add Question Manually">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Question Type <span className="text-red-500">*</span>
           </label>
           <select
             value={questionType}
             onChange={(e) => handleTypeChange(e.target.value as QType)}
-            className="flex h-10 w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            className="flex h-10 w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           >
             <option value={QType.MCQ}>Multiple Choice (MCQ)</option>
             <option value={QType.CODING}>Coding</option>
@@ -304,7 +304,7 @@ export default function ManualQuestionForm({
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Points <span className="text-red-500">*</span>
           </label>
           <Input
@@ -318,13 +318,13 @@ export default function ManualQuestionForm({
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Question Prompt <span className="text-red-500">*</span>
           </label>
           <textarea
             rows={4}
             {...register('prompt')}
-            className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+            className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
             placeholder="Enter your question here..."
           />
           {errors.prompt && <p className="mt-1.5 text-sm text-red-500">{errors.prompt?.message}</p>}
@@ -365,7 +365,7 @@ export default function ManualQuestionForm({
 
         {questionType === QType.ESSAY && (
           <div>
-            <label className="block text-sm font-semibold text-primary mb-2">
+            <label className="block text-sm font-semibold text-foreground mb-2">
               Word Limit (Optional)
             </label>
             <Input
@@ -381,7 +381,7 @@ export default function ManualQuestionForm({
         {questionType === QType.LISTENING && (
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">
+              <label className="block text-sm font-semibold text-foreground mb-2">
                 Audio File <span className="text-red-500">*</span>
               </label>
               {!audioAssetId ? (
@@ -401,8 +401,8 @@ export default function ManualQuestionForm({
                     htmlFor="audio-upload"
                     className={`cursor-pointer flex flex-col items-center gap-2 ${uploadingAudio ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
-                    <Upload className="w-8 h-8 text-primary/60" />
-                    <span className="text-sm text-primary/80">
+                    <Upload className="w-8 h-8 text-foreground/60" />
+                    <span className="text-sm text-foreground/80">
                       {uploadingAudio ? 'Uploading...' : 'Click to upload audio file'}
                     </span>
                   </label>
@@ -442,7 +442,7 @@ export default function ManualQuestionForm({
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">
+              <label className="block text-sm font-semibold text-foreground mb-2">
                 Max Listen Count (Optional)
               </label>
               <Input
@@ -452,7 +452,7 @@ export default function ManualQuestionForm({
                 placeholder="e.g. 3 (leave empty for unlimited)"
                 className="w-full"
               />
-              <p className="mt-1 text-xs text-primary/60">
+              <p className="mt-1 text-xs text-foreground/60">
                 Maximum number of times students can listen to the audio
               </p>
             </div>
@@ -472,7 +472,7 @@ export default function ManualQuestionForm({
         {questionType === QType.SPEAKING && (
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">
+              <label className="block text-sm font-semibold text-foreground mb-2">
                 Max Recording Duration (seconds) (Optional)
               </label>
               <Input
@@ -482,12 +482,12 @@ export default function ManualQuestionForm({
                 placeholder="e.g. 60"
                 className="w-full"
               />
-              <p className="mt-1 text-xs text-primary/60">
+              <p className="mt-1 text-xs text-foreground/60">
                 Maximum duration for student audio recording
               </p>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">
+              <label className="block text-sm font-semibold text-foreground mb-2">
                 Max Reattempts (Optional)
               </label>
               <Input
@@ -497,7 +497,7 @@ export default function ManualQuestionForm({
                 placeholder="e.g. 2 (leave empty for unlimited)"
                 className="w-full"
               />
-              <p className="mt-1 text-xs text-primary/60">
+              <p className="mt-1 text-xs text-foreground/60">
                 Maximum number of times students can re-record their answer
               </p>
             </div>
@@ -521,7 +521,7 @@ export default function ManualQuestionForm({
               reset();
               setQuestionType(QType.MCQ);
             }}
-            className="px-4 py-2 text-sm font-medium text-primary border border-primary/20 rounded-md hover:bg-primary/5"
+            className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-md hover:bg-primary/5"
           >
             Cancel
           </button>

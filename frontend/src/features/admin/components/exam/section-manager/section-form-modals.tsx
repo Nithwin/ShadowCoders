@@ -84,7 +84,7 @@ export function CreateSectionModal({
     <Modal open={open} onOpenChange={onOpenChange} title="Create Section">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Section Title <span className="text-red-500">*</span>
           </label>
           <Input {...register('title')} placeholder="e.g., Part 1: Multiple Choice" />
@@ -92,7 +92,7 @@ export function CreateSectionModal({
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Order <span className="text-red-500">*</span>
           </label>
           <Input type="number" min="1" {...register('order')} />
@@ -100,7 +100,7 @@ export function CreateSectionModal({
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Duration (minutes, Optional)
           </label>
           <Input
@@ -111,7 +111,7 @@ export function CreateSectionModal({
             disabled={timingMode === 'OVERALL_ONLY'}
           />
           {timingMode === 'OVERALL_ONLY' && (
-            <p className="mt-1 text-xs text-primary/60">
+            <p className="mt-1 text-xs text-foreground/60">
               Section timing is disabled in Overall Only mode.
             </p>
           )}
@@ -129,7 +129,7 @@ export function CreateSectionModal({
         <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
-            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
+            className="bg-secondary border border-border text-foreground hover:bg-muted"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >
@@ -222,7 +222,7 @@ export function EditSectionModal({
     <Modal open={open} onOpenChange={onOpenChange} title="Edit Section">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Section Title <span className="text-red-500">*</span>
           </label>
           <Input {...register('title')} />
@@ -230,7 +230,7 @@ export function EditSectionModal({
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Order <span className="text-red-500">*</span>
           </label>
           <Input type="number" min="1" {...register('order')} />
@@ -238,7 +238,7 @@ export function EditSectionModal({
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Duration (minutes, Optional)
           </label>
           <Input
@@ -248,7 +248,7 @@ export function EditSectionModal({
             disabled={timingMode === 'OVERALL_ONLY'}
           />
           {timingMode === 'OVERALL_ONLY' && (
-            <p className="mt-1 text-xs text-primary/60">
+            <p className="mt-1 text-xs text-foreground/60">
               Section timing is disabled in Overall Only mode.
             </p>
           )}
@@ -263,7 +263,7 @@ export function EditSectionModal({
         <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
-            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
+            className="bg-secondary border border-border text-foreground hover:bg-muted"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >

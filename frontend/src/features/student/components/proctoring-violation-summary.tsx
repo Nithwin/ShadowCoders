@@ -67,7 +67,7 @@ export function ProctoringViolationSummary({
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+      <div className="bg-secondary rounded-xl border border-border shadow-sm p-6">
         <div className="flex items-center justify-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
         </div>
@@ -89,7 +89,7 @@ export function ProctoringViolationSummary({
           {error?.includes('session') && (
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-gray-500 text-white rounded text-sm hover:bg-gray-600 transition"
+              className="px-4 py-2 bg-muted0 text-white rounded text-sm hover:bg-gray-600 transition"
             >
               Refresh Page
             </button>
@@ -102,19 +102,19 @@ export function ProctoringViolationSummary({
   const isClean = stats.totalViolations === 0;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+    <div className="bg-secondary rounded-xl border border-border shadow-sm p-6 space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
             <Activity className="w-5 h-5" />
             Proctoring Summary
           </h3>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Eye and head tracking results from your exam attempt
           </p>
         </div>
         {onClose && (
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground">
             ✕
           </button>
         )}
@@ -148,39 +148,39 @@ export function ProctoringViolationSummary({
 
       {!isClean && (
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-muted rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <Eye className="w-5 h-5 text-blue-600" />
-              <h4 className="font-medium text-gray-900">Eye Tracking</h4>
+              <h4 className="font-medium text-foreground">Eye Tracking</h4>
             </div>
-            <p className="text-2xl font-bold text-gray-900">{stats.totalEyeViolations}</p>
-            <p className="text-xs text-gray-500 mt-1">Looking away or eyes closed</p>
+            <p className="text-2xl font-bold text-foreground">{stats.totalEyeViolations}</p>
+            <p className="text-xs text-muted-foreground mt-1">Looking away or eyes closed</p>
           </div>
 
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-muted rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <User className="w-5 h-5 text-purple-600" />
-              <h4 className="font-medium text-gray-900">Head Position</h4>
+              <h4 className="font-medium text-foreground">Head Position</h4>
             </div>
-            <p className="text-2xl font-bold text-gray-900">{stats.totalHeadViolations}</p>
-            <p className="text-xs text-gray-500 mt-1">Head turned or face not detected</p>
+            <p className="text-2xl font-bold text-foreground">{stats.totalHeadViolations}</p>
+            <p className="text-xs text-muted-foreground mt-1">Head turned or face not detected</p>
           </div>
         </div>
       )}
 
       {!isClean && Object.keys(stats.eventCounts).length > 0 && (
         <div>
-          <h4 className="font-medium text-gray-900 mb-3">Violation Types</h4>
+          <h4 className="font-medium text-foreground mb-3">Violation Types</h4>
           <div className="space-y-2">
             {Object.entries(stats.eventCounts).map(([eventType, count]) => (
               <div key={eventType} className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">
+                <span className="text-muted-foreground">
                   {eventType
                     .replace(/_/g, ' ')
                     .toLowerCase()
                     .replace(/\b\w/g, (l) => l.toUpperCase())}
                 </span>
-                <span className="font-semibold text-gray-900">{count}</span>
+                <span className="font-semibold text-foreground">{count}</span>
               </div>
             ))}
           </div>
@@ -189,10 +189,10 @@ export function ProctoringViolationSummary({
 
       {!isClean && stats.events.length > 0 && (
         <div>
-          <h4 className="font-medium text-gray-900 mb-3">Recent Events</h4>
+          <h4 className="font-medium text-foreground mb-3">Recent Events</h4>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {stats.events.slice(0, 5).map((event) => (
-              <div key={event.id} className="flex items-start gap-3 text-sm p-2 rounded bg-gray-50">
+              <div key={event.id} className="flex items-start gap-3 text-sm p-2 rounded bg-muted">
                 <div
                   className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
                     event.severity === 'critical'
@@ -205,16 +205,16 @@ export function ProctoringViolationSummary({
                   }`}
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-gray-900 font-medium">
+                  <p className="text-foreground font-medium">
                     {event.eventType
                       .replace(/_/g, ' ')
                       .toLowerCase()
                       .replace(/\b\w/g, (l) => l.toUpperCase())}
                   </p>
                   {event.description && (
-                    <p className="text-gray-600 text-xs mt-0.5">{event.description}</p>
+                    <p className="text-muted-foreground text-xs mt-0.5">{event.description}</p>
                   )}
-                  <p className="text-gray-500 text-xs mt-1">
+                  <p className="text-muted-foreground text-xs mt-1">
                     {new Date(event.timestamp).toLocaleTimeString()}
                   </p>
                 </div>
@@ -224,7 +224,7 @@ export function ProctoringViolationSummary({
         </div>
       )}
 
-      <div className="text-xs text-gray-500 border-t border-gray-200 pt-4">
+      <div className="text-xs text-muted-foreground border-t border-border pt-4">
         <p>
           This data is recorded for academic integrity purposes. If you believe there's an error,
           please contact your instructor.

@@ -39,16 +39,16 @@ export default function Modal({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <Dialog.Content
-          className={`fixed left-[50%] top-[50%] z-50 w-full ${sizeClasses[size]} translate-x-[-50%] translate-y-[-50%] gap-0 border border-primary/20 bg-secondary shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-lg overflow-hidden flex flex-col`}
+          className={`fixed left-[50%] top-[50%] z-50 w-full ${sizeClasses[size]} translate-x-[-50%] translate-y-[-50%] gap-0 border border-border bg-secondary shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-lg overflow-hidden flex flex-col`}
           style={{ maxHeight, height: 'auto' }}
         >
           {/* Sticky Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-primary/10 bg-secondary flex-shrink-0">
-            <Dialog.Title className="text-2xl font-bold font-alan-sans text-primary">
+            <Dialog.Title className="text-2xl font-bold font-alan-sans text-foreground">
               {title}
             </Dialog.Title>
             <Dialog.Close asChild>
-              <button className="p-1 rounded-full text-primary/70 hover:bg-primary/10 transition-colors">
+              <button className="p-1 rounded-full text-foreground/70 hover:bg-primary/10 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </Dialog.Close>

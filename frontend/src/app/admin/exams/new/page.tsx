@@ -71,17 +71,17 @@ export default function CreateExamPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <span className="ml-2 text-primary">Loading template...</span>
+        <Loader2 className="w-8 h-8 animate-spin text-foreground" />
+        <span className="ml-2 text-foreground">Loading template...</span>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto text-primary">
+    <div className="max-w-4xl mx-auto text-foreground">
       <Link
         href="/admin/exams"
-        className="inline-flex items-center gap-2 text-sm text-primary/70 hover:text-primary mb-6 transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Exam List
@@ -91,7 +91,7 @@ export default function CreateExamPage() {
         <h1 className="text-4xl font-bold font-alan-sans mb-2">
           {templateId ? `Create Exam from Template` : 'Create New Exam'}
         </h1>
-        <p className="text-primary/70">
+        <p className="text-foreground/70">
           {templateId
             ? `Creating a new exam based on "${templateData?.title || 'template'}". Settings have been pre-filled.`
             : 'Configure the core exam settings. You can add sections and questions after saving.'}
@@ -100,29 +100,29 @@ export default function CreateExamPage() {
 
       <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-3">
         <div className="p-4 rounded-lg border border-primary/15 bg-primary/5">
-          <div className="flex items-center gap-2 text-primary mb-2">
+          <div className="flex items-center gap-2 text-foreground mb-2">
             <Settings2 className="w-4 h-4" />
             <p className="text-sm font-semibold">1. Configure Settings</p>
           </div>
-          <p className="text-xs text-primary/70">
+          <p className="text-xs text-foreground/70">
             Set timing, lock policy, randomization, and security options.
           </p>
         </div>
         <div className="p-4 rounded-lg border border-primary/15 bg-primary/5">
-          <div className="flex items-center gap-2 text-primary mb-2">
+          <div className="flex items-center gap-2 text-foreground mb-2">
             <Layers3 className="w-4 h-4" />
             <p className="text-sm font-semibold">2. Build Sections</p>
           </div>
-          <p className="text-xs text-primary/70">
+          <p className="text-xs text-foreground/70">
             Create custom sections like Grammar MCQ, Technical MCQ, Easy Coding, Advanced Coding.
           </p>
         </div>
         <div className="p-4 rounded-lg border border-primary/15 bg-primary/5">
-          <div className="flex items-center gap-2 text-primary mb-2">
+          <div className="flex items-center gap-2 text-foreground mb-2">
             <ListChecks className="w-4 h-4" />
             <p className="text-sm font-semibold">3. Add Questions</p>
           </div>
-          <p className="text-xs text-primary/70">
+          <p className="text-xs text-foreground/70">
             Add or generate questions and assign them section-wise for production-ready delivery.
           </p>
         </div>

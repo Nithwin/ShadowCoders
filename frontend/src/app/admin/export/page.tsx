@@ -198,54 +198,56 @@ export default function CustomExportPage() {
     return (
       <div className="flex-center min-h-screen">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-primary/70">Loading...</p>
+          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
+          <p className="text-foreground/70">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="text-primary">
+    <div className="text-foreground">
       <div className="mb-6">
         <Link
           href="/admin/submissions"
-          className="inline-flex items-center gap-2 text-primary/70 hover:text-primary mb-4"
+          className="inline-flex items-center gap-2 text-foreground/70 hover:text-foreground mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Submissions
         </Link>
         <h1 className="text-4xl font-bold font-alan-sans mb-2">Custom Excel Export</h1>
-        <p className="text-primary/70">Select fields and options to customize your Excel export</p>
+        <p className="text-foreground/70">
+          Select fields and options to customize your Excel export
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Configuration */}
         <div className="lg:col-span-2 space-y-6">
           {/* Exam Selection */}
-          <div className="bg-secondary rounded-xl p-6 border border-primary/10">
-            <h2 className="text-xl font-semibold text-primary mb-4">Exam Context</h2>
+          <div className="bg-secondary rounded-xl p-6 border border-border">
+            <h2 className="text-xl font-semibold text-foreground mb-4">Exam Context</h2>
             {isPreselected ? (
-              <div className="flex items-center gap-3 p-4 bg-primary/5 rounded-lg border border-primary/10">
+              <div className="flex items-center gap-3 p-4 bg-primary/5 rounded-lg border border-border">
                 <div className="bg-primary/10 p-2 rounded-full">
-                  <FileSpreadsheet className="w-5 h-5 text-primary" />
+                  <FileSpreadsheet className="w-5 h-5 text-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm text-primary/60">Exporting data for:</p>
-                  <p className="text-lg font-bold text-primary">
+                  <p className="text-sm text-foreground/60">Exporting data for:</p>
+                  <p className="text-lg font-bold text-foreground">
                     {exams.find((e) => e.id === selectedExamId)?.title || 'Loading...'}
                   </p>
                 </div>
               </div>
             ) : (
               <>
-                <p className="text-sm text-primary/60 mb-2">
+                <p className="text-sm text-foreground/60 mb-2">
                   Select the exam you want to export data from:
                 </p>
                 <select
                   value={selectedExamId}
                   onChange={(e) => setSelectedExamId(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full px-4 py-2 rounded-lg bg-primary/10 border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 >
                   <option value="">-- Select an exam --</option>
                   {exams.map((exam) => (
@@ -259,25 +261,25 @@ export default function CustomExportPage() {
           </div>
 
           {/* Field Selection */}
-          <div className="bg-secondary rounded-xl p-6 border border-primary/10">
+          <div className="bg-secondary rounded-xl p-6 border border-border">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold text-primary">Select Fields</h2>
+              <h2 className="text-xl font-semibold text-foreground">Select Fields</h2>
               <div className="flex gap-2">
                 <button
                   onClick={selectAllFields}
-                  className="text-xs px-3 py-1 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors"
+                  className="text-xs px-3 py-1 bg-primary/10 text-foreground rounded hover:bg-primary/20 transition-colors"
                 >
                   Select All
                 </button>
                 <button
                   onClick={deselectAllFields}
-                  className="text-xs px-3 py-1 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors"
+                  className="text-xs px-3 py-1 bg-primary/10 text-foreground rounded hover:bg-primary/20 transition-colors"
                 >
                   Deselect All
                 </button>
                 <button
                   onClick={resetToDefaults}
-                  className="text-xs px-3 py-1 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors"
+                  className="text-xs px-3 py-1 bg-primary/10 text-foreground rounded hover:bg-primary/20 transition-colors"
                 >
                   Reset
                 </button>
@@ -293,14 +295,14 @@ export default function CustomExportPage() {
                 >
                   <div className="mt-0.5">
                     {selectedFields.includes(field) ? (
-                      <CheckSquare className="w-5 h-5 text-primary" />
+                      <CheckSquare className="w-5 h-5 text-foreground" />
                     ) : (
-                      <Square className="w-5 h-5 text-primary/40" />
+                      <Square className="w-5 h-5 text-foreground/40" />
                     )}
                   </div>
                   <div className="flex-1">
-                    <div className="font-medium text-primary">{FIELD_LABELS[field]}</div>
-                    <div className="text-sm text-primary/60">{FIELD_DESCRIPTIONS[field]}</div>
+                    <div className="font-medium text-foreground">{FIELD_LABELS[field]}</div>
+                    <div className="text-sm text-foreground/60">{FIELD_DESCRIPTIONS[field]}</div>
                   </div>
                 </div>
               ))}
@@ -308,19 +310,19 @@ export default function CustomExportPage() {
           </div>
 
           {/* Additional Options */}
-          <div className="bg-secondary rounded-xl p-6 border border-primary/10">
-            <h2 className="text-xl font-semibold text-primary mb-4">Additional Options</h2>
+          <div className="bg-secondary rounded-xl p-6 border border-border">
+            <h2 className="text-xl font-semibold text-foreground mb-4">Additional Options</h2>
             <div className="space-y-3">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includeSummary}
                   onChange={(e) => setIncludeSummary(e.target.checked)}
-                  className="w-5 h-5 rounded border-primary/20 text-primary focus:ring-primary/50"
+                  className="w-5 h-5 rounded border-primary/20 text-foreground focus:ring-primary/50"
                 />
                 <div>
-                  <div className="font-medium text-primary">Include Summary Row</div>
-                  <div className="text-sm text-primary/60">
+                  <div className="font-medium text-foreground">Include Summary Row</div>
+                  <div className="text-sm text-foreground/60">
                     Add average scores and totals at the bottom
                   </div>
                 </div>
@@ -330,11 +332,11 @@ export default function CustomExportPage() {
                   type="checkbox"
                   checked={includeExamInfo}
                   onChange={(e) => setIncludeExamInfo(e.target.checked)}
-                  className="w-5 h-5 rounded border-primary/20 text-primary focus:ring-primary/50"
+                  className="w-5 h-5 rounded border-primary/20 text-foreground focus:ring-primary/50"
                 />
                 <div>
-                  <div className="font-medium text-primary">Include Exam Info Sheet</div>
-                  <div className="text-sm text-primary/60">
+                  <div className="font-medium text-foreground">Include Exam Info Sheet</div>
+                  <div className="text-sm text-foreground/60">
                     Add a separate sheet with exam details
                   </div>
                 </div>
@@ -344,20 +346,22 @@ export default function CustomExportPage() {
                   type="checkbox"
                   checked={roundScores}
                   onChange={(e) => setRoundScores(e.target.checked)}
-                  className="w-5 h-5 rounded border-primary/20 text-primary focus:ring-primary/50"
+                  className="w-5 h-5 rounded border-primary/20 text-foreground focus:ring-primary/50"
                 />
                 <div>
-                  <div className="font-medium text-primary">Round Scores</div>
-                  <div className="text-sm text-primary/60">Export whole numbers (no decimals)</div>
+                  <div className="font-medium text-foreground">Round Scores</div>
+                  <div className="text-sm text-foreground/60">
+                    Export whole numbers (no decimals)
+                  </div>
                 </div>
               </label>
 
               <div className="space-y-2 mt-4">
-                <h3 className="font-medium text-primary">Sort Order</h3>
+                <h3 className="font-medium text-foreground">Sort Order</h3>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full px-4 py-2 rounded-lg bg-primary/10 border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 >
                   <option value="submittedAt_desc">Submitted Date (Newest First)</option>
                   <option value="score_desc">Score (High to Low)</option>
@@ -372,10 +376,10 @@ export default function CustomExportPage() {
         {/* Right Column - Preview & Export */}
         <div className="space-y-6">
           {/* Selected Fields Preview */}
-          <div className="bg-secondary rounded-xl p-6 border border-primary/10">
-            <h2 className="text-xl font-semibold text-primary mb-4">Selected Fields</h2>
+          <div className="bg-secondary rounded-xl p-6 border border-border">
+            <h2 className="text-xl font-semibold text-foreground mb-4">Selected Fields</h2>
             {selectedFields.length === 0 ? (
-              <p className="text-primary/50 text-sm">No fields selected</p>
+              <p className="text-foreground/50 text-sm">No fields selected</p>
             ) : (
               <div className="space-y-2">
                 {selectedFields.map((field) => (
@@ -383,25 +387,26 @@ export default function CustomExportPage() {
                     key={field}
                     className="flex items-center gap-2 px-3 py-2 bg-primary/5 rounded-lg"
                   >
-                    <CheckSquare className="w-4 h-4 text-primary" />
-                    <span className="text-sm text-primary">{FIELD_LABELS[field]}</span>
+                    <CheckSquare className="w-4 h-4 text-foreground" />
+                    <span className="text-sm text-foreground">{FIELD_LABELS[field]}</span>
                   </div>
                 ))}
               </div>
             )}
             <div className="mt-4 pt-4 border-t border-primary/10">
-              <div className="text-sm text-primary/60">
-                Total: <span className="font-semibold text-primary">{selectedFields.length}</span>{' '}
-                field{selectedFields.length !== 1 ? 's' : ''}
+              <div className="text-sm text-foreground/60">
+                Total:{' '}
+                <span className="font-semibold text-foreground">{selectedFields.length}</span> field
+                {selectedFields.length !== 1 ? 's' : ''}
               </div>
             </div>
           </div>
 
           {/* Export Button */}
-          <div className="bg-gradient-to-br from-green-500/10 to-green-600/5 rounded-xl p-6 border border-green-500/20">
+          <div className="surface-card rounded-xl p-6">
             <div className="flex items-center gap-3 mb-4">
               <FileSpreadsheet className="w-6 h-6 text-green-500" />
-              <h2 className="text-xl font-semibold text-primary">Ready to Export</h2>
+              <h2 className="text-xl font-semibold text-foreground">Ready to Export</h2>
             </div>
             <Button
               onClick={handleExport}

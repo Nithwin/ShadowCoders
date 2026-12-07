@@ -141,14 +141,14 @@ export default function ManageSectionQuestionsModal({
     <Modal open={open} onOpenChange={onOpenChange} title={`Manage Questions - ${section.title}`}>
       <div className="space-y-4">
         <div>
-          <p className="text-sm text-primary/70 mb-3">
+          <p className="text-sm text-foreground/70 mb-3">
             Search, filter, and bulk-select questions for this section. The save order follows your
             current selected list order.
           </p>
           <div className="space-y-3 mb-3">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-primary/50 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-foreground/50 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -159,7 +159,7 @@ export default function ManageSectionQuestionsModal({
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="h-10 rounded-md border border-primary/20 bg-primary/10 px-3 text-sm text-primary"
+                className="h-10 rounded-md border border-border bg-primary/10 px-3 text-sm text-foreground"
               >
                 {questionTypes.map((type) => (
                   <option key={type} value={type}>
@@ -172,7 +172,7 @@ export default function ManageSectionQuestionsModal({
                 onChange={(e) =>
                   setAssignmentFilter(e.target.value as 'ALL' | 'ASSIGNED' | 'UNASSIGNED')
                 }
-                className="h-10 rounded-md border border-primary/20 bg-primary/10 px-3 text-sm text-primary"
+                className="h-10 rounded-md border border-border bg-primary/10 px-3 text-sm text-foreground"
               >
                 <option value="ALL">All</option>
                 <option value="ASSIGNED">Assigned</option>
@@ -183,25 +183,25 @@ export default function ManageSectionQuestionsModal({
               <button
                 type="button"
                 onClick={selectAllVisible}
-                className="px-2.5 py-1 rounded border border-primary/20 bg-white text-primary hover:bg-primary/10"
+                className="px-2.5 py-1 rounded border border-border bg-secondary text-foreground hover:bg-primary/10"
               >
                 Select all visible
               </button>
               <button
                 type="button"
                 onClick={clearVisibleSelection}
-                className="px-2.5 py-1 rounded border border-primary/20 bg-white text-primary hover:bg-primary/10"
+                className="px-2.5 py-1 rounded border border-border bg-secondary text-foreground hover:bg-primary/10"
               >
                 Clear visible
               </button>
-              <span className="px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary">
+              <span className="px-2.5 py-1 rounded-full bg-primary/10 border border-border text-foreground">
                 Selected {selectedQuestionIds.length} total ({visibleSelectedCount} visible)
               </span>
             </div>
           </div>
-          <div className="max-h-96 overflow-y-auto space-y-2 border border-primary/20 rounded-md p-3">
+          <div className="max-h-96 overflow-y-auto space-y-2 border border-border rounded-md p-3">
             {filteredQuestions.length === 0 ? (
-              <p className="text-sm text-primary/60 text-center py-4">
+              <p className="text-sm text-foreground/60 text-center py-4">
                 No questions matched your filters.
               </p>
             ) : (
@@ -219,17 +219,17 @@ export default function ManageSectionQuestionsModal({
                       checked={isSelected}
                       onChange={() => handleToggleQuestion(question.id)}
                       onClick={(e) => e.stopPropagation()}
-                      className="h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50"
+                      className="h-4 w-4 rounded border-primary/20 text-foreground focus:ring-primary/50"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-primary truncate">
+                      <p className="text-sm font-medium text-foreground truncate">
                         {question.prompt || 'Untitled Question'}
                       </p>
                       <div className="flex gap-2 mt-1">
-                        <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">
+                        <span className="text-xs bg-primary/20 text-foreground px-2 py-0.5 rounded">
                           {question.type}
                         </span>
-                        <span className="text-xs text-primary/60 border border-primary/20 bg-white px-2 py-0.5 rounded">
+                        <span className="text-xs text-foreground/60 border border-border bg-secondary px-2 py-0.5 rounded">
                           {question.points} pts
                         </span>
                         {isInSection && (
@@ -255,7 +255,7 @@ export default function ManageSectionQuestionsModal({
         <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
-            className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
+            className="bg-secondary border border-border text-foreground hover:bg-muted"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >

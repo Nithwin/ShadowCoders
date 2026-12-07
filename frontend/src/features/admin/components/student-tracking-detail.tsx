@@ -205,10 +205,10 @@ export default function StudentTrackingDetail({
   if (isLoading && !attempt) {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+        <div className="bg-secondary rounded-lg p-8 max-w-md w-full mx-4">
           <div className="animate-pulse text-center">
-            <div className="h-8 bg-gray-200 rounded w-3/4 mx-auto mb-4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+            <div className="h-8 bg-muted rounded w-3/4 mx-auto mb-4"></div>
+            <div className="h-4 bg-muted rounded w-1/2 mx-auto"></div>
           </div>
         </div>
       </div>
@@ -218,14 +218,14 @@ export default function StudentTrackingDetail({
   if (error && !attempt) {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+        <div className="bg-secondary rounded-lg p-8 max-w-md w-full mx-4">
           <div className="text-center">
             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Error Loading Details</h3>
-            <p className="text-gray-600 mb-4">{error}</p>
+            <p className="text-muted-foreground mb-4">{error}</p>
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
+              className="px-4 py-2 bg-muted text-foreground rounded hover:bg-border"
             >
               Close
             </button>
@@ -240,13 +240,13 @@ export default function StudentTrackingDetail({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col">
+      <div className="bg-secondary rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+        <div className="p-6 border-b border-border flex items-center justify-between">
           <div className="flex-1">
-            <h2 className="text-2xl font-bold text-gray-900">Student Tracking Details</h2>
+            <h2 className="text-2xl font-bold text-foreground">Student Tracking Details</h2>
             {attempt && (
-              <div className="mt-2 flex items-center gap-4 text-sm text-gray-600">
+              <div className="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
                 <div>
                   <span className="font-medium">Student:</span> {attempt.student.name} (
                   {attempt.student.email})
@@ -272,37 +272,34 @@ export default function StudentTrackingDetail({
               </div>
             )}
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-          >
+          <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors">
             <X className="w-6 h-6" />
           </button>
         </div>
 
         {/* Progress Summary */}
         {attempt && (
-          <div className="p-6 bg-gray-50 border-b border-gray-200">
+          <div className="p-6 bg-muted border-b border-border">
             <div className="grid grid-cols-4 gap-4">
               <div className="text-center">
-                <div className="text-2xl font-bold text-gray-900">{answeredCount}</div>
-                <div className="text-sm text-gray-600">Answered</div>
+                <div className="text-2xl font-bold text-foreground">{answeredCount}</div>
+                <div className="text-sm text-muted-foreground">Answered</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-gray-900">
+                <div className="text-2xl font-bold text-foreground">
                   {questions.length - answeredCount}
                 </div>
-                <div className="text-sm text-gray-600">Not Answered</div>
+                <div className="text-sm text-muted-foreground">Not Answered</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-gray-900">{questions.length}</div>
-                <div className="text-sm text-gray-600">Total Questions</div>
+                <div className="text-2xl font-bold text-foreground">{questions.length}</div>
+                <div className="text-sm text-muted-foreground">Total Questions</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-gray-900">
+                <div className="text-2xl font-bold text-foreground">
                   {questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0}%
                 </div>
-                <div className="text-sm text-gray-600">Progress</div>
+                <div className="text-sm text-muted-foreground">Progress</div>
               </div>
             </div>
           </div>
@@ -311,7 +308,7 @@ export default function StudentTrackingDetail({
         {/* Questions List */}
         <div className="flex-1 overflow-y-auto p-6">
           {sortedQuestions.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p>No questions found</p>
             </div>
@@ -325,30 +322,32 @@ export default function StudentTrackingDetail({
                   <div
                     key={question.id}
                     className={`border rounded-lg p-4 ${
-                      isAnswered ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-white'
+                      isAnswered ? 'border-green-200 bg-green-50' : 'border-border bg-secondary'
                     }`}
                   >
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
                         <div
                           className={`p-2 rounded ${
-                            isAnswered ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                            isAnswered
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-muted text-muted-foreground'
                           }`}
                         >
                           {getQuestionTypeIcon(question.type)}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-gray-900">
+                            <span className="font-semibold text-foreground">
                               Question {index + 1} ({question.type})
                             </span>
                             {isAnswered ? (
                               <CheckCircle2 className="w-5 h-5 text-green-600" />
                             ) : (
-                              <AlertCircle className="w-5 h-5 text-gray-400" />
+                              <AlertCircle className="w-5 h-5 text-muted-foreground" />
                             )}
                           </div>
-                          <div className="text-sm text-gray-600">
+                          <div className="text-sm text-muted-foreground">
                             {question.points} point{question.points !== 1 ? 's' : ''}
                           </div>
                         </div>
@@ -356,7 +355,7 @@ export default function StudentTrackingDetail({
                     </div>
 
                     <div className="mb-3">
-                      <p className="text-gray-700 whitespace-pre-wrap">
+                      <p className="text-foreground whitespace-pre-wrap">
                         {question.prompt.substring(0, 300)}
                         {question.prompt.length > 300 && '...'}
                       </p>
@@ -365,12 +364,12 @@ export default function StudentTrackingDetail({
                     <div
                       className={`p-3 rounded ${
                         isAnswered
-                          ? 'bg-white border border-green-200'
-                          : 'bg-gray-50 border border-gray-200'
+                          ? 'bg-secondary border border-green-200'
+                          : 'bg-muted border border-border'
                       }`}
                     >
-                      <div className="text-sm font-medium text-gray-700 mb-1">Answer:</div>
-                      <div className="text-gray-900 font-mono text-sm">
+                      <div className="text-sm font-medium text-foreground mb-1">Answer:</div>
+                      <div className="text-foreground font-mono text-sm">
                         {isAnswered
                           ? formatAnswer(response.answer, question.type)
                           : 'Not answered yet'}
@@ -384,10 +383,10 @@ export default function StudentTrackingDetail({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-200 bg-gray-50 flex justify-end">
+        <div className="p-4 border-t border-border bg-muted flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition-colors"
+            className="px-6 py-2 bg-muted text-foreground rounded hover:bg-border transition-colors"
           >
             Close
           </button>

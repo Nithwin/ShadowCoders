@@ -44,13 +44,9 @@ export default function GenerationPage() {
   return (
     <div className="container mx-auto p-6 max-w-3xl space-y-8">
       <div className="flex items-center gap-3">
-        <div className="p-3 bg-blue-500/10 rounded-xl">
-          <Zap className="w-8 h-8 text-blue-500" />
-        </div>
+        <Zap className="w-8 h-8 text-info" />
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            Question Generator
-          </h1>
+          <h1 className="text-3xl font-bold text-foreground">Question Generator</h1>
           <p className="text-muted-foreground">
             Bulk generate unique coding questions using AI to populate the adaptive pool.
           </p>
@@ -125,8 +121,8 @@ export default function GenerationPage() {
           </div>
 
           {result.errors && result.errors.length > 0 && (
-            <div className="p-4 border rounded-lg bg-gray-50 text-sm space-y-2">
-              <p className="font-semibold text-gray-700">Error Log:</p>
+            <div className="p-4 border rounded-lg bg-muted text-sm space-y-2">
+              <p className="font-semibold text-foreground">Error Log:</p>
               <ul className="list-disc pl-5 text-red-600 font-mono">
                 {result.errors.map((e: string, i: number) => (
                   <li key={i}>{e}</li>

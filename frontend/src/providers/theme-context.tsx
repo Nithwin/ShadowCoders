@@ -52,6 +52,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     root.classList.remove('light', 'dark');
     root.classList.add(targetTheme);
+    root.style.colorScheme = targetTheme;
 
     localStorage.setItem('theme', theme);
   }, [theme, mounted]);
@@ -64,6 +65,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setResolvedTheme(newTheme);
         document.documentElement.classList.remove('light', 'dark');
         document.documentElement.classList.add(newTheme);
+        document.documentElement.style.colorScheme = newTheme;
       }
     };
 

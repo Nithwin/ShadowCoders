@@ -254,20 +254,20 @@ export default function EditExamPage() {
 
   if (isLoadingExam) {
     return (
-      <div className="max-w-5xl mx-auto text-primary">
+      <div className="max-w-5xl mx-auto text-foreground">
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary/50" />
-          <span className="ml-3 text-primary/70">Loading exam data...</span>
+          <Loader2 className="w-8 h-8 animate-spin text-foreground/50" />
+          <span className="ml-3 text-foreground/70">Loading exam data...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto text-primary">
+    <div className="max-w-5xl mx-auto text-foreground">
       <Link
         href="/admin/exams"
-        className="inline-flex items-center gap-2 text-sm text-primary/70 hover:text-primary mb-6 transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Exam List
@@ -277,7 +277,7 @@ export default function EditExamPage() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-4xl font-bold font-alan-sans mb-2">Edit Exam</h1>
-            <p className="text-primary/70">
+            <p className="text-foreground/70">
               Manage exam settings, questions, sections, and assignments.
             </p>
             {examData && (
@@ -446,30 +446,32 @@ export default function EditExamPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-primary/70 mb-1">Template Title</label>
+            <label className="block text-sm font-medium text-foreground/70 mb-1">
+              Template Title
+            </label>
             <input
               type="text"
               value={templateTitle}
               onChange={(e) => setTemplateTitle(e.target.value)}
-              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-accent/50 transition-colors"
+              className="w-full px-3 py-2 bg-secondary/5 border border-white/10 rounded-lg focus:outline-none focus:border-accent/50 transition-colors"
               placeholder="e.g. Midterm Exam Template"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary/70 mb-1">
+            <label className="block text-sm font-medium text-foreground/70 mb-1">
               Description (Optional)
             </label>
             <textarea
               value={templateDescription}
               onChange={(e) => setTemplateDescription(e.target.value)}
-              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-accent/50 transition-colors min-h-[100px]"
+              className="w-full px-3 py-2 bg-secondary/5 border border-white/10 rounded-lg focus:outline-none focus:border-accent/50 transition-colors min-h-[100px]"
               placeholder="Describe what this template contains..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary/70 mb-2">Visibility</label>
+            <label className="block text-sm font-medium text-foreground/70 mb-2">Visibility</label>
             <div className="flex gap-4">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -477,9 +479,9 @@ export default function EditExamPage() {
                   name="visibility"
                   checked={!isTemplatePublic}
                   onChange={() => setIsTemplatePublic(false)}
-                  className="w-4 h-4 text-accent focus:ring-accent/50 bg-white/5 border-white/10"
+                  className="w-4 h-4 text-accent focus:ring-accent/50 bg-secondary/5 border-white/10"
                 />
-                <span className="text-sm text-primary">Private (Only me)</span>
+                <span className="text-sm text-foreground">Private (Only me)</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -487,9 +489,9 @@ export default function EditExamPage() {
                   name="visibility"
                   checked={isTemplatePublic}
                   onChange={() => setIsTemplatePublic(true)}
-                  className="w-4 h-4 text-accent focus:ring-accent/50 bg-white/5 border-white/10"
+                  className="w-4 h-4 text-accent focus:ring-accent/50 bg-secondary/5 border-white/10"
                 />
-                <span className="text-sm text-primary">Public (All staff)</span>
+                <span className="text-sm text-foreground">Public (All staff)</span>
               </label>
             </div>
           </div>
@@ -497,7 +499,7 @@ export default function EditExamPage() {
           <div className="flex justify-end gap-3 pt-4">
             <Button
               onClick={() => setIsTemplateModalOpen(false)}
-              className="!bg-white !text-black border border-gray-200 hover:!bg-gray-100"
+              className="!bg-secondary !text-foreground border border-border hover:!bg-muted"
             >
               Cancel
             </Button>
@@ -537,16 +539,16 @@ export default function EditExamPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary/70 mb-1">
+            <label className="block text-sm font-medium text-foreground/70 mb-1">
               Custom Prompt (Optional)
             </label>
             <textarea
               value={manualPrompt}
               onChange={(e) => setManualPrompt(e.target.value)}
-              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-accent/50 transition-colors min-h-[100px] text-primary"
+              className="w-full px-3 py-2 bg-secondary/5 border border-white/10 rounded-lg focus:outline-none focus:border-accent/50 transition-colors min-h-[100px] text-foreground"
               placeholder="e.g. Generate questions focused on time complexity of sorting algorithms..."
             />
-            <p className="text-xs text-primary/60 mt-1">
+            <p className="text-xs text-foreground/60 mt-1">
               Leave empty to generate based solely on the configured topics.
             </p>
           </div>
@@ -554,7 +556,7 @@ export default function EditExamPage() {
           <div className="flex justify-end gap-3 pt-4">
             <Button
               onClick={() => setIsGenerationModalOpen(false)}
-              className="!bg-white !text-black border border-gray-200 hover:!bg-gray-100"
+              className="!bg-secondary !text-foreground border border-border hover:!bg-muted"
             >
               Cancel
             </Button>

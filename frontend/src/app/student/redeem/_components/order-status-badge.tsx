@@ -16,7 +16,7 @@ interface OrderStatusBadgeProps {
  * @returns The status badge.
  */
 export function OrderStatusBadge({ status, compact = false }: OrderStatusBadgeProps) {
-  let color = 'text-gray-600 bg-gray-50 border-gray-200';
+  let color = 'text-muted-foreground bg-muted border-border';
   let icon: React.ReactNode = null;
 
   switch (status) {

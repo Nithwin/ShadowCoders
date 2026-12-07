@@ -116,56 +116,48 @@ export default function StudentResultsPage() {
   }, [filteredAttempts]);
 
   return (
-    <div className="text-primary min-h-screen bg-linear-to-br from-background via-background to-primary/5">
+    <div className="text-foreground min-h-screen bg-linear-to-br from-background via-background to-primary/5">
       <div className="mb-8">
         <div className="mb-6">
           <h1 className="text-5xl font-bold font-alan-sans mb-3 bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
             My Results
           </h1>
-          <p className="text-lg text-primary/70 font-medium">
+          <p className="text-lg text-foreground/70 font-medium">
             View your exam results and performance
           </p>
         </div>
 
         {!isLoading && filteredAttempts.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-linear-to-br from-blue-500/10 to-blue-600/5 rounded-xl p-5 border border-blue-500/20 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="bg-linear-to-br from-blue-500/10 to-blue-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
               <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-blue-500/20 rounded-lg">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                </div>
+                <FileText className="w-5 h-5 text-info" />
               </div>
-              <p className="text-3xl font-bold text-primary mb-1">{stats.totalAttempts}</p>
-              <p className="text-sm text-primary/60 font-medium">Total Attempts</p>
+              <p className="text-3xl font-bold text-foreground mb-1">{stats.totalAttempts}</p>
+              <p className="text-sm text-foreground/60 font-medium">Total Attempts</p>
             </div>
-            <div className="bg-linear-to-br from-green-500/10 to-emerald-600/5 rounded-xl p-5 border border-green-500/20 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="bg-linear-to-br from-green-500/10 to-emerald-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
               <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-green-500/20 rounded-lg">
-                  <TrendingUp className="w-5 h-5 text-green-600" />
-                </div>
+                <TrendingUp className="w-5 h-5 text-success" />
               </div>
-              <p className="text-3xl font-bold text-primary mb-1">
+              <p className="text-3xl font-bold text-foreground mb-1">
                 {isNaN(stats.avgScore) ? '0' : stats.avgScore.toFixed(1)}%
               </p>
-              <p className="text-sm text-primary/60 font-medium">Average Score</p>
+              <p className="text-sm text-foreground/60 font-medium">Average Score</p>
             </div>
-            <div className="bg-linear-to-br from-yellow-500/10 to-orange-600/5 rounded-xl p-5 border border-yellow-500/20 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="bg-linear-to-br from-yellow-500/10 to-orange-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
               <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-yellow-500/20 rounded-lg">
-                  <Trophy className="w-5 h-5 text-yellow-600" />
-                </div>
+                <Trophy className="w-5 h-5 text-warning" />
               </div>
-              <p className="text-3xl font-bold text-primary mb-1">{stats.highestScore}%</p>
-              <p className="text-sm text-primary/60 font-medium">Highest Score</p>
+              <p className="text-3xl font-bold text-foreground mb-1">{stats.highestScore}%</p>
+              <p className="text-sm text-foreground/60 font-medium">Highest Score</p>
             </div>
-            <div className="bg-linear-to-br from-purple-500/10 to-purple-600/5 rounded-xl p-5 border border-purple-500/20 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="bg-linear-to-br from-purple-500/10 to-purple-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
               <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-purple-500/20 rounded-lg">
-                  <Target className="w-5 h-5 text-purple-600" />
-                </div>
+                <Target className="w-5 h-5 text-primary" />
               </div>
-              <p className="text-3xl font-bold text-primary mb-1">{stats.passedAttempts}</p>
-              <p className="text-sm text-primary/60 font-medium">
+              <p className="text-3xl font-bold text-foreground mb-1">{stats.passedAttempts}</p>
+              <p className="text-sm text-foreground/60 font-medium">
                 Passed ({stats.passedAttempts}/{stats.submittedAttempts})
               </p>
             </div>
@@ -176,7 +168,7 @@ export default function StudentResultsPage() {
           <div className="mb-6">
             <label
               htmlFor="exam-select"
-              className="block text-sm font-semibold text-primary/70 mb-2"
+              className="block text-sm font-semibold text-foreground/70 mb-2"
             >
               Filter by Exam
             </label>
@@ -185,7 +177,7 @@ export default function StudentResultsPage() {
                 id="exam-select"
                 value={selectedExamId}
                 onChange={(e) => setSelectedExamId(e.target.value)}
-                className="w-full appearance-none bg-secondary border-2 border-primary/10 rounded-xl px-4 py-3 pr-10 text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 cursor-pointer transition-all shadow-sm hover:shadow-md font-medium"
+                className="w-full appearance-none bg-secondary border border-border rounded-xl px-4 py-3 pr-10 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 cursor-pointer transition-all shadow-sm hover:shadow-md font-medium"
               >
                 <option value="all">All Exams</option>
                 {uniqueExams.map((exam) => (
@@ -194,7 +186,7 @@ export default function StudentResultsPage() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/40 pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40 pointer-events-none" />
             </div>
           </div>
         )}
@@ -202,8 +194,8 @@ export default function StudentResultsPage() {
 
       <div>
         {isLoading && (
-          <div className="p-16 text-center text-primary/70">
-            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
+          <div className="p-16 text-center text-foreground/70">
+            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
             <p className="text-lg font-medium">Loading results...</p>
           </div>
         )}
@@ -217,17 +209,19 @@ export default function StudentResultsPage() {
         )}
         {!isLoading && !error && attempts.length === 0 && (
           <div className="p-16 text-center bg-secondary rounded-xl border-2 border-dashed border-primary/20">
-            <FileText className="w-20 h-20 mx-auto mb-4 text-primary/30" />
-            <p className="text-xl font-semibold text-primary mb-2">No results yet</p>
-            <p className="text-sm text-primary/60">Complete an exam to see your results here.</p>
+            <FileText className="w-20 h-20 mx-auto mb-4 text-foreground/30" />
+            <p className="text-xl font-semibold text-foreground mb-2">No results yet</p>
+            <p className="text-sm text-foreground/60">Complete an exam to see your results here.</p>
           </div>
         )}
 
         {!isLoading && !error && attempts.length > 0 && filteredAttempts.length === 0 && (
           <div className="p-16 text-center bg-secondary rounded-xl border-2 border-dashed border-primary/20">
-            <FileText className="w-20 h-20 mx-auto mb-4 text-primary/30" />
-            <p className="text-xl font-semibold text-primary mb-2">No results for selected exam</p>
-            <p className="text-sm text-primary/60">
+            <FileText className="w-20 h-20 mx-auto mb-4 text-foreground/30" />
+            <p className="text-xl font-semibold text-foreground mb-2">
+              No results for selected exam
+            </p>
+            <p className="text-sm text-foreground/60">
               Try selecting a different exam from the dropdown.
             </p>
           </div>
@@ -242,13 +236,13 @@ export default function StudentResultsPage() {
               return (
                 <div
                   key={attempt.id}
-                  className="group bg-secondary rounded-2xl shadow-lg hover:shadow-2xl border border-primary/10 hover:border-primary/30 transition-all duration-300 overflow-hidden hover:scale-[1.02]"
+                  className="group bg-secondary rounded-2xl shadow-lg hover:shadow-2xl border border-border hover:border-ring transition-all duration-300 overflow-hidden hover:scale-[1.02]"
                 >
                   <div className="bg-linear-to-r from-primary/10 to-primary/5 p-5 border-b border-primary/10">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-2 flex-wrap">
-                          <h3 className="text-xl font-bold text-primary truncate">
+                          <h3 className="text-xl font-bold text-foreground truncate">
                             {attempt.exam.title}
                           </h3>
                           <span
@@ -274,8 +268,8 @@ export default function StudentResultsPage() {
                     {attempt.score !== null && attempt.maxScore !== null ? (
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm font-semibold text-primary/70">Score</span>
-                          <span className="text-2xl font-bold text-primary">
+                          <span className="text-sm font-semibold text-foreground/70">Score</span>
+                          <span className="text-2xl font-bold text-foreground">
                             {formatScore(attempt.score)} / {formatScore(attempt.maxScore)}
                           </span>
                         </div>
@@ -290,30 +284,30 @@ export default function StudentResultsPage() {
                           </div>
                         </div>
                         {percentage <= 15 && (
-                          <p className="text-xs font-semibold mt-1 text-primary/60 ml-2">
+                          <p className="text-xs font-semibold mt-1 text-foreground/60 ml-2">
                             {percentage}%
                           </p>
                         )}
                       </div>
                     ) : (
                       <div className="text-center py-3">
-                        <p className="text-sm font-medium text-primary/60">Not graded yet</p>
+                        <p className="text-sm font-medium text-foreground/60">Not graded yet</p>
                       </div>
                     )}
 
                     <div className="space-y-2 pt-2 border-t border-primary/10">
                       <div className="flex items-center gap-2 text-sm">
-                        <Clock className="w-4 h-4 text-primary/50" />
-                        <span className="text-primary/70">Started:</span>
-                        <span className="text-primary font-medium ml-auto">
+                        <Clock className="w-4 h-4 text-foreground/50" />
+                        <span className="text-foreground/70">Started:</span>
+                        <span className="text-foreground font-medium ml-auto">
                           {formatResultDate(attempt.startedAt)}
                         </span>
                       </div>
                       {attempt.submittedAt && (
                         <div className="flex items-center gap-2 text-sm">
                           <CheckCircle2 className="w-4 h-4 text-green-500" />
-                          <span className="text-primary/70">Submitted:</span>
-                          <span className="text-primary font-medium ml-auto">
+                          <span className="text-foreground/70">Submitted:</span>
+                          <span className="text-foreground font-medium ml-auto">
                             {formatResultDate(attempt.submittedAt)}
                           </span>
                         </div>

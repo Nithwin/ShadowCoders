@@ -139,7 +139,7 @@ export function renderInlineMarkdown(text: string): string {
   return text
     .replace(
       /`([^`]+)`/g,
-      '<code class="bg-gray-100 px-1 py-0.5 rounded font-mono text-sm text-pink-600">$1</code>',
+      '<code class="bg-muted px-1 py-0.5 rounded font-mono text-sm text-pink-600">$1</code>',
     )
     .replace(/\n/g, '<br/>');
 }

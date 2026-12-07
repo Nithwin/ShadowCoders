@@ -84,13 +84,11 @@ export default function StudentExamsPage() {
   };
 
   return (
-    <div className="text-primary min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="text-foreground min-h-screen bg-background">
       <div className="mb-8">
         <div className="mb-6">
-          <h1 className="text-5xl font-bold font-alan-sans mb-3 bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            My Exams
-          </h1>
-          <p className="text-lg text-primary/70 font-medium">View and manage your exams</p>
+          <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">My Exams</h1>
+          <p className="text-lg text-foreground/70 font-medium">View and manage your exams</p>
         </div>
 
         {!isLoading && exams.length > 0 && (
@@ -98,7 +96,7 @@ export default function StudentExamsPage() {
         )}
 
         <div className="flex flex-col md:flex-row justify-between gap-4 mb-6">
-          <div className="flex bg-primary/10 p-1 rounded-xl border border-primary/20 shadow-sm">
+          <div className="flex bg-primary/10 p-1 rounded-xl border border-border shadow-sm">
             {FILTERS.map((filter) => (
               <button
                 key={filter.key}
@@ -109,7 +107,7 @@ export default function StudentExamsPage() {
                 className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
                   activeFilter === filter.key
                     ? 'bg-gradient-to-r from-primary to-primary/90 text-secondary shadow-lg'
-                    : 'text-primary/70 hover:bg-primary/10 hover:text-primary'
+                    : 'text-foreground/70 hover:bg-primary/10 hover:text-foreground'
                 }`}
               >
                 {filter.label}
@@ -121,17 +119,17 @@ export default function StudentExamsPage() {
               type="text"
               placeholder="Search exams..."
               onChange={(e) => debouncedSetSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-xl bg-secondary border-2 border-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all shadow-sm hover:shadow-md"
+              className="w-full pl-11 pr-4 py-3 rounded-xl bg-secondary border border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all shadow-sm hover:shadow-md"
             />
-            <Search className="w-5 h-5 text-primary/40 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-5 h-5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
         </div>
       </div>
 
       <div>
         {isLoading && (
-          <div className="p-16 text-center text-primary/70">
-            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
+          <div className="p-16 text-center text-foreground/70">
+            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
             <p className="text-lg font-medium">Loading exams...</p>
           </div>
         )}
@@ -145,9 +143,9 @@ export default function StudentExamsPage() {
         )}
         {!isLoading && !error && exams.length === 0 && (
           <div className="p-16 text-center bg-secondary rounded-xl border-2 border-dashed border-primary/20">
-            <FileText className="w-20 h-20 mx-auto mb-4 text-primary/30" />
-            <p className="text-xl font-semibold text-primary mb-2">No exams found</p>
-            <p className="text-sm text-primary/60">
+            <FileText className="w-20 h-20 mx-auto mb-4 text-foreground/30" />
+            <p className="text-xl font-semibold text-foreground mb-2">No exams found</p>
+            <p className="text-sm text-foreground/60">
               There are no {activeFilter.toLowerCase()} exams available.
             </p>
           </div>

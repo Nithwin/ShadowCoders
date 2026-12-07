@@ -16,13 +16,13 @@ type CustomInputProps = {
 export default function CustomInput({ value, onChange }: CustomInputProps) {
   return (
     <div className="bg-[#1e1e1e] p-4 border-b border-gray-700">
-      <label className="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-wide">
+      <label className="block text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wide">
         Input
       </label>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-24 bg-[#0d0d0d] text-gray-300 border border-gray-700 rounded p-3 font-mono text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
+        className="w-full h-24 bg-[#0d0d0d] text-muted-foreground border border-gray-700 rounded p-3 font-mono text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
         placeholder="Enter your custom input here..."
       />
     </div>

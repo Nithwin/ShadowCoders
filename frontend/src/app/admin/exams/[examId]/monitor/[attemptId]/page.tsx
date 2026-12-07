@@ -177,7 +177,7 @@ export default function StudentTrackingDetailPage() {
       case 'FILL':
         return 'bg-yellow-100 text-yellow-700 border-yellow-200';
       default:
-        return 'bg-gray-100 text-gray-700 border-gray-200';
+        return 'bg-muted text-foreground border-border';
     }
   };
 
@@ -236,11 +236,11 @@ export default function StudentTrackingDetailPage() {
 
   if (isLoading && !attempt) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
+      <div className="min-h-screen bg-muted p-8">
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-4"></div>
-            <div className="h-64 bg-gray-200 rounded"></div>
+            <div className="h-8 bg-muted rounded w-1/4 mb-4"></div>
+            <div className="h-64 bg-muted rounded"></div>
           </div>
         </div>
       </div>
@@ -249,7 +249,7 @@ export default function StudentTrackingDetailPage() {
 
   if (error && !attempt) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
+      <div className="min-h-screen bg-muted p-8">
         <div className="max-w-7xl mx-auto">
           <div className="bg-red-50 border border-red-200 rounded-lg p-6">
             <div className="flex items-center gap-3 mb-4">
@@ -285,11 +285,11 @@ export default function StudentTrackingDetailPage() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-secondary rounded-xl shadow-sm border border-border p-6">
           <div className="flex items-center justify-between mb-6">
             <Link
               href={`/admin/exams/${examId}/monitor`}
-              className="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+              className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
               Back to Monitoring
@@ -310,34 +310,28 @@ export default function StudentTrackingDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Student Info */}
             <div className="space-y-4">
-              <h1 className="text-3xl font-bold text-gray-900">Student Tracking Details</h1>
+              <h1 className="text-3xl font-bold text-foreground">Student Tracking Details</h1>
               {attempt && (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="p-2 bg-blue-100 rounded-lg">
-                      <User className="w-5 h-5 text-blue-600" />
-                    </div>
+                  <div className="flex items-center gap-3 text-foreground">
+                    <User className="w-5 h-5 text-muted-foreground" />
                     <div>
-                      <div className="text-sm text-gray-500">Student Name</div>
+                      <div className="text-sm text-muted-foreground">Student Name</div>
                       <div className="font-semibold">{attempt.student.name}</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="p-2 bg-green-100 rounded-lg">
-                      <Mail className="w-5 h-5 text-green-600" />
-                    </div>
+                  <div className="flex items-center gap-3 text-foreground">
+                    <Mail className="w-5 h-5 text-muted-foreground" />
                     <div>
-                      <div className="text-sm text-gray-500">Email</div>
+                      <div className="text-sm text-muted-foreground">Email</div>
                       <div className="font-semibold">{attempt.student.email}</div>
                     </div>
                   </div>
                   {attempt.student.reg_no && (
-                    <div className="flex items-center gap-3 text-gray-700">
-                      <div className="p-2 bg-purple-100 rounded-lg">
-                        <Hash className="w-5 h-5 text-purple-600" />
-                      </div>
+                    <div className="flex items-center gap-3 text-foreground">
+                      <Hash className="w-5 h-5 text-muted-foreground" />
                       <div>
-                        <div className="text-sm text-gray-500">Registration Number</div>
+                        <div className="text-sm text-muted-foreground">Registration Number</div>
                         <div className="font-semibold">{attempt.student.reg_no}</div>
                       </div>
                     </div>
@@ -348,7 +342,7 @@ export default function StudentTrackingDetailPage() {
 
             {/* Progress Stats */}
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-gray-900">Progress Overview</h2>
+              <h2 className="text-xl font-semibold text-foreground">Progress Overview</h2>
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4 border border-green-200">
                   <div className="text-3xl font-bold text-green-700">{answeredCount}</div>
@@ -373,10 +367,12 @@ export default function StudentTrackingDetailPage() {
               {/* Progress Bar */}
               <div className="mt-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700">Overall Progress</span>
-                  <span className="text-sm font-semibold text-gray-900">{progressPercentage}%</span>
+                  <span className="text-sm font-medium text-foreground">Overall Progress</span>
+                  <span className="text-sm font-semibold text-foreground">
+                    {progressPercentage}%
+                  </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
                   <div
                     className="bg-gradient-to-r from-green-500 to-green-600 h-full transition-all duration-500 rounded-full"
                     style={{ width: `${progressPercentage}%` }}
@@ -386,11 +382,11 @@ export default function StudentTrackingDetailPage() {
 
               {/* Time Info */}
               {attempt && (
-                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                  <Clock className="w-5 h-5 text-gray-600" />
+                <div className="flex items-center gap-3 p-3 bg-muted rounded-lg border border-border">
+                  <Clock className="w-5 h-5 text-muted-foreground" />
                   <div>
-                    <div className="text-sm text-gray-500">Time Spent</div>
-                    <div className="font-semibold text-gray-900">{getTimeSpent()}</div>
+                    <div className="text-sm text-muted-foreground">Time Spent</div>
+                    <div className="font-semibold text-foreground">{getTimeSpent()}</div>
                   </div>
                 </div>
               )}
@@ -399,16 +395,16 @@ export default function StudentTrackingDetailPage() {
         </div>
 
         {/* Questions List */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-secondary rounded-xl shadow-sm border border-border p-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Questions & Answers</h2>
-            <div className="text-sm text-gray-600">
+            <h2 className="text-2xl font-bold text-foreground">Questions & Answers</h2>
+            <div className="text-sm text-muted-foreground">
               Showing {sortedQuestions.length} question{sortedQuestions.length !== 1 ? 's' : ''}
             </div>
           </div>
 
           {sortedQuestions.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <FileText className="w-16 h-16 mx-auto mb-4 opacity-50" />
               <p className="text-lg">No questions found</p>
             </div>
@@ -423,8 +419,8 @@ export default function StudentTrackingDetailPage() {
                     key={question.id}
                     className={`border-2 rounded-xl p-6 transition-all hover:shadow-md ${
                       isAnswered
-                        ? 'border-green-300 bg-gradient-to-br from-green-50 to-white'
-                        : 'border-gray-200 bg-white'
+                        ? 'border-green-300 bg-gradient-to-br from-green-50 to-secondary'
+                        : 'border-border bg-secondary'
                     }`}
                   >
                     <div className="flex items-start justify-between mb-4">
@@ -436,7 +432,7 @@ export default function StudentTrackingDetailPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-3 mb-1">
-                            <span className="text-lg font-bold text-gray-900">
+                            <span className="text-lg font-bold text-foreground">
                               Question {index + 1}
                             </span>
                             <span
@@ -450,43 +446,43 @@ export default function StudentTrackingDetailPage() {
                                 Answered
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold">
+                              <span className="inline-flex items-center gap-1 px-3 py-1 bg-muted text-muted-foreground rounded-full text-xs font-semibold">
                                 <AlertCircle className="w-3 h-3" />
                                 Not Answered
                               </span>
                             )}
                           </div>
-                          <div className="text-sm text-gray-600">
+                          <div className="text-sm text-muted-foreground">
                             {question.points} point{question.points !== 1 ? 's' : ''}
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                      <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">
+                    <div className="mb-4 p-4 bg-muted rounded-lg border border-border">
+                      <p className="text-foreground whitespace-pre-wrap leading-relaxed">
                         {question.prompt}
                       </p>
                     </div>
 
                     <div
                       className={`p-4 rounded-lg border-2 ${
-                        isAnswered ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'
+                        isAnswered ? 'bg-green-50 border-green-200' : 'bg-muted border-border'
                       }`}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <MessageSquare
-                          className={`w-4 h-4 ${isAnswered ? 'text-green-600' : 'text-gray-400'}`}
+                          className={`w-4 h-4 ${isAnswered ? 'text-green-600' : 'text-muted-foreground'}`}
                         />
                         <span
-                          className={`text-sm font-semibold ${isAnswered ? 'text-green-700' : 'text-gray-500'}`}
+                          className={`text-sm font-semibold ${isAnswered ? 'text-green-700' : 'text-muted-foreground'}`}
                         >
                           Student Answer:
                         </span>
                       </div>
                       <div
                         className={`font-mono text-sm whitespace-pre-wrap break-words ${
-                          isAnswered ? 'text-gray-900' : 'text-gray-400 italic'
+                          isAnswered ? 'text-foreground' : 'text-muted-foreground italic'
                         }`}
                       >
                         {isAnswered

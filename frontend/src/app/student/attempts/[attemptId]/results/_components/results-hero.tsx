@@ -64,16 +64,14 @@ export function ResultsHero({
       {results.submissionType === 'AUTO' && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
           <div className="flex items-start gap-4">
-            <div className="p-3 bg-amber-100 rounded-lg text-amber-600">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
+            <AlertTriangle className="w-6 h-6" />
             <div className="flex-1">
               <h3 className="text-lg font-bold text-amber-900 mb-1">Auto-Submitted</h3>
               <p className="text-amber-800 mb-2">
                 This exam was automatically submitted by the system.
               </p>
               {results.submissionReason && (
-                <div className="bg-white border border-amber-200 rounded-lg p-3 text-sm font-medium text-amber-900">
+                <div className="bg-secondary border border-amber-200 rounded-lg p-3 text-sm font-medium text-amber-900">
                   Reason: {results.submissionReason}
                 </div>
               )}
@@ -82,7 +80,7 @@ export function ResultsHero({
         </div>
       )}
 
-      <div className="relative bg-gradient-to-br from-white via-white to-gray-50 rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+      <div className="relative bg-gradient-to-br from-white via-secondary to-gray-50 rounded-2xl border border-border shadow-lg overflow-hidden">
         <Confetti active={showConfetti} duration={3000} />
 
         <div className="p-8 lg:p-12">
@@ -98,14 +96,14 @@ export function ResultsHero({
 
             <div className="flex-1 text-center lg:text-left">
               <div className="mb-4">
-                <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-2">
+                <h2 className="text-4xl lg:text-5xl font-bold text-foreground mb-2">
                   {performanceMessage}
                 </h2>
-                <p className="text-lg text-gray-600">
+                <p className="text-lg text-muted-foreground">
                   You scored{' '}
-                  <span className="font-bold text-gray-900">{formatScore(results.score)}</span> out
-                  of{' '}
-                  <span className="font-bold text-gray-900">{formatScore(results.maxScore)}</span>{' '}
+                  <span className="font-bold text-foreground">{formatScore(results.score)}</span>{' '}
+                  out of{' '}
+                  <span className="font-bold text-foreground">{formatScore(results.maxScore)}</span>{' '}
                   points
                 </p>
               </div>
@@ -120,10 +118,10 @@ export function ResultsHero({
 
               <div className="mt-6 flex flex-wrap gap-6 justify-center lg:justify-start">
                 {results.submittedAt && (
-                  <div className="flex items-center gap-2 text-gray-600">
+                  <div className="flex items-center gap-2 text-muted-foreground">
                     <Clock className="w-5 h-5" />
                     <div>
-                      <div className="text-xs text-gray-500">Submitted</div>
+                      <div className="text-xs text-muted-foreground">Submitted</div>
                       <div className="text-sm font-medium">
                         {formatResultDate(results.submittedAt)}
                       </div>
@@ -134,10 +132,10 @@ export function ResultsHero({
                 {results.rank !== null &&
                   results.rank !== undefined &&
                   results.totalParticipants !== undefined && (
-                    <div className="flex items-center gap-2 text-gray-600">
+                    <div className="flex items-center gap-2 text-muted-foreground">
                       <Medal className="w-5 h-5" />
                       <div>
-                        <div className="text-xs text-gray-500">Your Rank</div>
+                        <div className="text-xs text-muted-foreground">Your Rank</div>
                         <div className="text-sm font-medium">
                           #{results.rank} of {results.totalParticipants}
                         </div>

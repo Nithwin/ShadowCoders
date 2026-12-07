@@ -45,7 +45,11 @@ const aerospace = localFont({
 export const metadata: Metadata = {
   title: 'ShadowCoders',
   description: 'A Platform which takes your skills to whole another level',
-  icons: '/images/logo-v2.png',
+  icons: {
+    icon: '/images/logo.png',
+    shortcut: '/images/logo.png',
+    apple: '/images/logo.png',
+  },
   other: {
     // Keep the platform out of search indexes, including preview and LAN deployments.
     'x-robots-tag': 'noindex, nofollow',
@@ -69,6 +73,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Apply the saved theme before paint to avoid a light flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(d?'dark':'light');r.style.colorScheme=d?'dark':'light';}catch(e){}`,
+          }}
+        />
         {/* Feature Policy - suppress warnings for unsupported features */}
         <meta httpEquiv="Permissions-Policy" content="identity-credentials-get=()" />
       </head>

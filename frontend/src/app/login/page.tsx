@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/providers/auth-context';
 import { useRouter } from 'next/navigation';
 import AuthStatusScreen from '@/app/login/auth-status-screen';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 /**
  * Login route. Submits credentials through the auth context and sends the user
@@ -59,12 +60,15 @@ export default function LoginPage() {
   return (
     <main
       id="login"
-      className="flex-center min-h-screen p-4 bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-900"
+      className="flex-center relative min-h-screen p-4 bg-gradient-to-b from-muted to-background"
     >
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <div className="box">
         <div className="flex flex-col items-center gap-2 mb-3">
           <Image
-            src={'/images/codepath.png'}
+            src={'/images/logo.png'}
             width={48}
             height={48}
             alt="ShadowCoders Logo"
@@ -72,9 +76,7 @@ export default function LoginPage() {
             style={{ height: 'auto' }}
           />
           <h1>ShadowCoders</h1>
-          <p className="text-center text-gray-500 dark:text-slate-400 text-xs -mt-0.5">
-            Welcome back
-          </p>
+          <p className="text-center text-muted-foreground text-xs -mt-0.5">Welcome back</p>
         </div>
 
         <form id="form" onSubmit={handleSubmit}>

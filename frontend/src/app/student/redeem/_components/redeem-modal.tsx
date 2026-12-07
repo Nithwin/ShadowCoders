@@ -51,20 +51,18 @@ export function RedeemModal({
         }
       }}
     >
-      <div className="bg-secondary rounded-2xl p-6 sm:p-8 max-w-md w-full border-2 border-primary/20 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+      <div className="bg-secondary rounded-2xl p-6 sm:p-8 max-w-md w-full border border-border shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between mb-6">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2.5 bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl">
-                <Gift className="w-5 h-5 text-primary" />
-              </div>
-              <h2 className="text-2xl font-bold text-primary">Redeem {item.name}</h2>
+              <Gift className="w-5 h-5 text-foreground" />
+              <h2 className="text-2xl font-bold text-foreground">Redeem {item.name}</h2>
             </div>
-            <p className="text-sm text-primary/60 ml-12">Complete your redemption request</p>
+            <p className="text-sm text-foreground/60 ml-12">Complete your redemption request</p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-primary/10 rounded-lg transition-colors text-primary/60 hover:text-primary"
+            className="p-2 hover:bg-primary/10 rounded-lg transition-colors text-foreground/60 hover:text-foreground"
           >
             <X className="w-5 h-5" />
           </button>
@@ -72,38 +70,36 @@ export function RedeemModal({
 
         <div className="space-y-5 mb-6">
           <div>
-            <label className="block text-sm font-semibold text-primary mb-2.5">
+            <label className="block text-sm font-semibold text-foreground mb-2.5">
               Leave Date
-              <span className="text-primary/50 font-normal ml-1">(optional)</span>
+              <span className="text-foreground/50 font-normal ml-1">(optional)</span>
             </label>
             <input
               type="date"
               value={leaveDate}
               onChange={(e) => onLeaveDateChange(e.target.value)}
               min={new Date().toISOString().split('T')[0]}
-              className="w-full px-4 py-3 bg-background border-2 border-primary/20 rounded-xl text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium"
+              className="w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-primary mb-2.5">
+            <label className="block text-sm font-semibold text-foreground mb-2.5">
               Message / Reason
-              <span className="text-primary/50 font-normal ml-1">(optional)</span>
+              <span className="text-foreground/50 font-normal ml-1">(optional)</span>
             </label>
             <textarea
               value={message}
               onChange={(e) => onMessageChange(e.target.value)}
               placeholder="Enter your reason for leave or any additional message..."
               rows={4}
-              className="w-full px-4 py-3 bg-background border-2 border-primary/20 rounded-xl text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none font-medium placeholder:text-primary/40"
+              className="w-full px-4 py-3 bg-background border border-border rounded-xl text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none font-medium placeholder:text-foreground/40"
             />
           </div>
 
           <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border-2 border-yellow-200/50 rounded-xl p-4 shadow-sm">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg shadow-sm">
-                <Coins className="w-4 h-4 text-white" fill="currentColor" />
-              </div>
+              <Coins className="w-4 h-4 text-white" fill="currentColor" />
               <div className="flex-1">
                 <p className="text-xs font-semibold text-yellow-900/60 uppercase tracking-wide mb-1">
                   Redemption Cost
@@ -134,7 +130,7 @@ export function RedeemModal({
         <div className="flex gap-3 pt-4 border-t border-primary/10">
           <button
             onClick={onClose}
-            className="flex-1 px-5 py-3 bg-primary/10 text-primary rounded-xl hover:bg-primary/20 transition-all font-semibold"
+            className="flex-1 px-5 py-3 bg-primary/10 text-foreground rounded-xl hover:bg-primary/20 transition-all font-semibold"
           >
             Cancel
           </button>

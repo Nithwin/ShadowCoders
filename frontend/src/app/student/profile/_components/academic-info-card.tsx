@@ -24,17 +24,17 @@ interface AcademicInfoCardProps {
  */
 export function AcademicInfoCard({ user, formData, isEditing, onChange }: AcademicInfoCardProps) {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
-        <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-          <GraduationCap className="w-4 h-4 text-gray-500" />
+    <div className="bg-secondary rounded-xl shadow-sm border border-border overflow-hidden">
+      <div className="px-5 py-4 border-b border-border bg-muted/50 flex items-center justify-between">
+        <h3 className="font-semibold text-foreground flex items-center gap-2">
+          <GraduationCap className="w-4 h-4 text-muted-foreground" />
           Academic Info
         </h3>
       </div>
 
       <div className="p-5 space-y-4">
         <div className="group">
-          <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
             Registration Number
           </label>
           {isEditing ? (
@@ -43,18 +43,18 @@ export function AcademicInfoCard({ user, formData, isEditing, onChange }: Academ
                 name="reg_no"
                 value={formData.reg_no}
                 disabled
-                className="w-full bg-gray-100 border border-gray-200 rounded-md px-3 py-1.5 text-sm text-gray-500 cursor-not-allowed"
+                className="w-full bg-muted border border-border rounded-md px-3 py-1.5 text-sm text-muted-foreground cursor-not-allowed"
               />
-              <Lock className="w-3 h-3 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-3 h-3 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2" />
             </div>
           ) : (
-            <p className="text-gray-900 font-mono font-medium">{user.reg_no || 'Not set'}</p>
+            <p className="text-foreground font-mono font-medium">{user.reg_no || 'Not set'}</p>
           )}
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="group">
-            <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
               Year
             </label>
             {isEditing ? (
@@ -63,19 +63,19 @@ export function AcademicInfoCard({ user, formData, isEditing, onChange }: Academ
                 name="year"
                 value={formData.year}
                 onChange={onChange}
-                className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                className="w-full bg-muted border border-border rounded-md px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
               />
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-lg font-bold text-gray-900">{user.year || '-'}</span>
-                <span className="text-xs text-gray-500 font-medium bg-gray-100 px-1.5 py-0.5 rounded">
+                <span className="text-lg font-bold text-foreground">{user.year || '-'}</span>
+                <span className="text-xs text-muted-foreground font-medium bg-muted px-1.5 py-0.5 rounded">
                   YEAR
                 </span>
               </div>
             )}
           </div>
           <div className="group">
-            <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
               Section
             </label>
             {isEditing ? (
@@ -83,12 +83,12 @@ export function AcademicInfoCard({ user, formData, isEditing, onChange }: Academ
                 name="section"
                 value={formData.section}
                 onChange={onChange}
-                className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                className="w-full bg-muted border border-border rounded-md px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
               />
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-lg font-bold text-gray-900">{user.section || '-'}</span>
-                <span className="text-xs text-gray-500 font-medium bg-gray-100 px-1.5 py-0.5 rounded">
+                <span className="text-lg font-bold text-foreground">{user.section || '-'}</span>
+                <span className="text-xs text-muted-foreground font-medium bg-muted px-1.5 py-0.5 rounded">
                   SEC
                 </span>
               </div>
@@ -97,7 +97,7 @@ export function AcademicInfoCard({ user, formData, isEditing, onChange }: Academ
         </div>
 
         <div className="group">
-          <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
             Department
           </label>
           {isEditing ? (
@@ -105,10 +105,10 @@ export function AcademicInfoCard({ user, formData, isEditing, onChange }: Academ
               name="department"
               value={formData.department}
               onChange={onChange}
-              className="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+              className="w-full bg-muted border border-border rounded-md px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
             />
           ) : (
-            <p className="text-gray-900 font-medium">{user.department || 'Not set'}</p>
+            <p className="text-foreground font-medium">{user.department || 'Not set'}</p>
           )}
         </div>
       </div>

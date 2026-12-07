@@ -167,18 +167,16 @@ export default function EssayQuestion({
   }, [onChange]);
 
   return (
-    <div className="flex flex-col md:flex-row h-full overflow-hidden bg-gray-50">
+    <div className="flex flex-col md:flex-row h-full overflow-hidden bg-muted">
       <div
-        className="border-r border-gray-300 flex flex-col overflow-hidden bg-white shadow-lg transition-all !w-full md:!w-[var(--left-panel-width)]"
+        className="border-r border-border flex flex-col overflow-hidden bg-secondary shadow-lg transition-all !w-full md:!w-[var(--left-panel-width)]"
         style={{ '--left-panel-width': `${100 - textareaWidth}%` } as React.CSSProperties}
       >
-        <div className="px-4 py-3 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+        <div className="px-4 py-3 border-b border-border bg-gradient-to-r from-gray-50 to-secondary flex-shrink-0">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="p-1.5 bg-blue-100 rounded-lg">
-                <FileText className="w-4 h-4 text-blue-600" />
-              </div>
-              <h2 className="text-sm font-bold text-gray-900">Essay Question</h2>
+              <FileText className="w-4 h-4 text-info" />
+              <h2 className="text-sm font-bold text-foreground">Essay Question</h2>
             </div>
             <div className="flex items-center gap-3">
               {reportButton}
@@ -194,7 +192,7 @@ export default function EssayQuestion({
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 custom-scrollbar bg-white">
+        <div className="flex-1 overflow-y-auto px-4 py-4 custom-scrollbar bg-secondary">
           <QuestionPrompt prompt={prompt} size="compact" />
         </div>
       </div>
@@ -206,15 +204,13 @@ export default function EssayQuestion({
       />
 
       <div
-        className="flex flex-col overflow-hidden bg-white shadow-lg transition-all !w-full md:!w-[var(--right-panel-width)]"
+        className="flex flex-col overflow-hidden bg-secondary shadow-lg transition-all !w-full md:!w-[var(--right-panel-width)]"
         style={{ '--right-panel-width': `${textareaWidth}%` } as React.CSSProperties}
       >
-        <div className="bg-gradient-to-r from-gray-50 to-white px-4 py-3 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
+        <div className="bg-gradient-to-r from-gray-50 to-secondary px-4 py-3 border-b border-border flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-blue-100 rounded-lg">
-              <FileText className="w-4 h-4 text-blue-600" />
-            </div>
-            <span className="text-sm font-bold text-gray-900">Your Answer</span>
+            <FileText className="w-4 h-4 text-info" />
+            <span className="text-sm font-bold text-foreground">Your Answer</span>
           </div>
           <div className="flex items-center gap-3">
             {wordLimit && (
@@ -230,7 +226,7 @@ export default function EssayQuestion({
                 >
                   {wordCount} / {wordLimit} words
                 </div>
-                <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all rounded-full ${
                       isOverLimit
@@ -245,7 +241,7 @@ export default function EssayQuestion({
               </div>
             )}
             {!wordLimit && (
-              <div className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold border border-gray-300">
+              <div className="px-4 py-2 bg-muted text-foreground rounded-lg text-sm font-semibold border border-border">
                 Word Count: {wordCount}
               </div>
             )}
@@ -255,7 +251,7 @@ export default function EssayQuestion({
                 onClick={handleClear}
                 disabled={isSubmitting || !text.trim()}
                 type="button"
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 border border-gray-400 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 disabled:hover:bg-gray-200"
+                className="px-4 py-2 bg-muted hover:bg-border text-foreground border border-gray-400 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 disabled:hover:bg-muted"
               >
                 <X className="w-4 h-4" />
                 Clear
@@ -308,7 +304,7 @@ export default function EssayQuestion({
               if (submitSuccess) setSubmitSuccess(false);
               if (submitError) setSubmitError('');
             }}
-            className="flex-1 w-full px-4 py-4 bg-white text-gray-900 focus:outline-none resize-none leading-relaxed text-sm border-0 custom-scrollbar"
+            className="flex-1 w-full px-4 py-4 bg-secondary text-foreground focus:outline-none resize-none leading-relaxed text-sm border-0 custom-scrollbar"
             placeholder="Write your answer here... Be clear, concise, and address all aspects of the question."
           />
         </div>
@@ -329,12 +325,12 @@ export default function EssayQuestion({
         )}
 
         {(onNext || onPrev || onSubmit) && (
-          <div className="border-t border-gray-300 bg-white px-6 py-5 flex items-center justify-between flex-shrink-0 shadow-lg">
+          <div className="border-t border-border bg-secondary px-6 py-5 flex items-center justify-between flex-shrink-0 shadow-lg">
             <button
               onClick={onPrev}
               disabled={!canGoPrev}
               type="button"
-              className="border-2 border-gray-400 bg-white text-gray-800 hover:bg-gray-50 hover:border-gray-500 disabled:opacity-50 disabled:cursor-not-allowed px-8 py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition-all min-w-[140px] flex items-center justify-center"
+              className="border-2 border-gray-400 bg-secondary text-foreground hover:bg-muted hover:border-gray-500 disabled:opacity-50 disabled:cursor-not-allowed px-8 py-3 rounded-lg font-semibold shadow-sm hover:shadow-md transition-all min-w-[140px] flex items-center justify-center"
               style={{ color: '#1f2937', backgroundColor: '#ffffff', borderColor: '#9ca3af' }}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />

@@ -292,7 +292,7 @@ export default function ExamForm({
       />
 
       {/* Tab Content */}
-      <div className="p-6 bg-secondary border border-primary/10 rounded-lg shadow-md space-y-6">
+      <div className="p-6 bg-secondary border border-border rounded-lg shadow-md space-y-6">
         {activeTab === 'basic' && <ExamBasicInfo register={register} errors={errors} />}
 
         {activeTab === 'timing' && <ExamTiming register={register} errors={errors} watch={watch} />}

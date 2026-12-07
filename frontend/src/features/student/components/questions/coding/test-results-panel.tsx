@@ -48,7 +48,7 @@ export default function TestResultsPanel({
     <div className="border-t border-gray-700 bg-[#1e1e1e] flex flex-col max-h-[40%] min-h-[200px] transition-all duration-300">
       <div className="bg-[#252526] border-b border-gray-700 px-6 py-3 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-3">
-          <Terminal className="w-5 h-5 text-gray-300" />
+          <Terminal className="w-5 h-5 text-muted-foreground" />
           <span className="text-sm font-bold text-gray-200">Test Results</span>
         </div>
 
@@ -60,12 +60,12 @@ export default function TestResultsPanel({
               onChange={(e) => onShowCustomInputChange(e.target.checked)}
               className="w-4 h-4 rounded border-gray-600 bg-[#2d2d2d] text-blue-600 focus:ring-blue-500 focus:ring-offset-[#252526]"
             />
-            <span className="text-xs font-medium text-gray-300">Custom Input</span>
+            <span className="text-xs font-medium text-muted-foreground">Custom Input</span>
           </label>
 
           <button
             onClick={onHide}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#2d2d2d] hover:bg-[#3d3d3d] text-gray-300 border border-gray-600 rounded text-xs font-medium transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#2d2d2d] hover:bg-[#3d3d3d] text-muted-foreground border border-gray-600 rounded text-xs font-medium transition-all"
             title="Hide test results to see more code"
           >
             <EyeOff className="w-3.5 h-3.5" />
@@ -104,16 +104,22 @@ export default function TestResultsPanel({
         {testResults && <TestResultDetails testResults={testResults} isSubmitMode={isSubmitMode} />}
         {output && !testResults && !error && (
           <div className="bg-[#2d2d2d] p-5 rounded-xl border-2 border-gray-700">
-            <pre className="text-sm text-gray-300 font-mono whitespace-pre-wrap">{output}</pre>
+            <pre className="text-sm text-muted-foreground font-mono whitespace-pre-wrap">
+              {output}
+            </pre>
           </div>
         )}
         {!testResults && !output && !error && (
           <div className="text-center py-16">
             <div className="inline-flex items-center justify-center w-20 h-20 bg-[#2d2d2d] rounded-full mb-4">
-              <Terminal className="w-10 h-10 text-gray-500 opacity-60" />
+              <Terminal className="w-10 h-10 text-muted-foreground opacity-60" />
             </div>
-            <p className="text-base font-semibold text-gray-400 mb-2">No test results yet</p>
-            <p className="text-sm text-gray-500">Click &quot;Run&quot; to test your solution</p>
+            <p className="text-base font-semibold text-muted-foreground mb-2">
+              No test results yet
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Click &quot;Run&quot; to test your solution
+            </p>
           </div>
         )}
       </div>

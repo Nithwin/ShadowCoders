@@ -85,26 +85,26 @@ export default function RedeemPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="relative mb-6">
             <div className="absolute inset-0 bg-yellow-500/20 rounded-full blur-2xl animate-pulse"></div>
-            <Loader2 className="w-16 h-16 animate-spin mx-auto text-primary relative z-10" />
+            <Loader2 className="w-16 h-16 animate-spin mx-auto text-foreground relative z-10" />
           </div>
-          <p className="text-xl font-semibold text-primary/80">Loading your rewards...</p>
-          <p className="text-sm text-primary/50 mt-2">Preparing amazing items for you</p>
+          <p className="text-xl font-semibold text-foreground/80">Loading your rewards...</p>
+          <p className="text-sm text-foreground/50 mt-2">Preparing amazing items for you</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="text-primary min-h-screen bg-gradient-to-br from-background via-background to-primary/5 pb-12">
+    <div className="text-foreground min-h-screen bg-background pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8 pt-8">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl sm:text-4xl font-bold font-alan-sans text-primary">
+              <h1 className="text-3xl sm:text-4xl font-bold font-alan-sans text-foreground">
                 Rewards Store
               </h1>
             </div>
@@ -113,10 +113,10 @@ export default function RedeemPage() {
               <div className="flex items-center gap-2 sm:gap-3">
                 <Coins className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-600" fill="currentColor" />
                 <div>
-                  <p className="text-xs text-primary/60 font-medium mb-0.5">Balance</p>
-                  <p className="text-lg sm:text-xl font-bold text-primary">
+                  <p className="text-xs text-foreground/60 font-medium mb-0.5">Balance</p>
+                  <p className="text-lg sm:text-xl font-bold text-foreground">
                     {points.toLocaleString()}{' '}
-                    <span className="text-sm font-normal text-primary/70">pts</span>
+                    <span className="text-sm font-normal text-foreground/70">pts</span>
                   </p>
                 </div>
               </div>
@@ -136,14 +136,14 @@ export default function RedeemPage() {
         <div className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-1">
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-1">
                 Available Rewards
               </h2>
-              <p className="text-sm text-primary/60">Choose from our curated selection</p>
+              <p className="text-sm text-foreground/60">Choose from our curated selection</p>
             </div>
-            <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-lg border border-primary/10">
-              <Gift className="w-4 h-4 text-primary" />
-              <span className="text-sm font-semibold text-primary">{items.length} items</span>
+            <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-lg border border-border">
+              <Gift className="w-4 h-4 text-foreground" />
+              <span className="text-sm font-semibold text-foreground">{items.length} items</span>
             </div>
           </div>
 
@@ -162,13 +162,13 @@ export default function RedeemPage() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-16 bg-secondary rounded-2xl border-2 border-primary/10 shadow-lg">
+            <div className="text-center py-16 bg-secondary rounded-2xl border border-border shadow-lg">
               <div className="relative inline-block mb-6">
                 <div className="absolute inset-0 bg-primary/10 rounded-full blur-2xl"></div>
-                <Gift className="w-20 h-20 mx-auto text-primary/30 relative z-10" />
+                <Gift className="w-20 h-20 mx-auto text-foreground/30 relative z-10" />
               </div>
-              <h3 className="text-xl font-bold text-primary mb-2">No Rewards Available</h3>
-              <p className="text-primary/60 max-w-md mx-auto">
+              <h3 className="text-xl font-bold text-foreground mb-2">No Rewards Available</h3>
+              <p className="text-foreground/60 max-w-md mx-auto">
                 Check back soon for new exciting rewards to redeem with your points!
               </p>
             </div>
@@ -178,13 +178,13 @@ export default function RedeemPage() {
         <div>
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-primary mb-1">Recent Orders</h2>
-              <p className="text-sm text-primary/60">Track your redemption requests</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-1">Recent Orders</h2>
+              <p className="text-sm text-foreground/60">Track your redemption requests</p>
             </div>
             {orders.length > 5 && (
               <Link
                 href="/student/redeem/history"
-                className="hidden sm:flex items-center gap-2 px-4 py-2 text-primary hover:text-primary/80 font-semibold text-sm transition-colors"
+                className="hidden sm:flex items-center gap-2 px-4 py-2 text-foreground hover:text-foreground/80 font-semibold text-sm transition-colors"
               >
                 View All
                 <ArrowRight className="w-4 h-4" />
@@ -201,7 +201,7 @@ export default function RedeemPage() {
               {orders.length > 5 && (
                 <Link
                   href="/student/redeem/history"
-                  className="block text-center py-5 text-primary hover:text-primary/80 font-semibold transition-colors sm:hidden"
+                  className="block text-center py-5 text-foreground hover:text-foreground/80 font-semibold transition-colors sm:hidden"
                 >
                   View All Orders
                   <ArrowRight className="w-4 h-4 inline-block ml-2" />
@@ -209,17 +209,17 @@ export default function RedeemPage() {
               )}
             </div>
           ) : (
-            <div className="text-center py-16 bg-secondary rounded-2xl border-2 border-primary/10 shadow-lg">
+            <div className="text-center py-16 bg-secondary rounded-2xl border border-border shadow-lg">
               <div className="relative inline-block mb-6">
                 <div className="absolute inset-0 bg-primary/10 rounded-full blur-2xl"></div>
-                <ShoppingCart className="w-20 h-20 mx-auto text-primary/30 relative z-10" />
+                <ShoppingCart className="w-20 h-20 mx-auto text-foreground/30 relative z-10" />
               </div>
-              <h3 className="text-xl font-bold text-primary mb-2">No Orders Yet</h3>
-              <p className="text-primary/60 max-w-md mx-auto mb-4">
+              <h3 className="text-xl font-bold text-foreground mb-2">No Orders Yet</h3>
+              <p className="text-foreground/60 max-w-md mx-auto mb-4">
                 Start redeeming items to see your order history here
               </p>
               {items.length > 0 && (
-                <p className="text-sm text-primary/50">
+                <p className="text-sm text-foreground/50">
                   Browse available rewards above to get started!
                 </p>
               )}

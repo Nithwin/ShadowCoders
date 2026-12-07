@@ -53,7 +53,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
     }
     return {
       label: 'Completed',
-      color: 'bg-gray-100 text-gray-800',
+      color: 'bg-muted text-foreground',
       icon: <CheckCircle2 className="w-4 h-4" />,
       canStart: false,
       canRetake: false,
@@ -80,7 +80,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
   }
   return {
     label: 'Completed',
-    color: 'bg-gray-100 text-gray-800',
+    color: 'bg-muted text-foreground',
     icon: <CheckCircle2 className="w-4 h-4" />,
     canStart: false,
     canRetake: false,

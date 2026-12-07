@@ -68,9 +68,9 @@ export function EditMcqFields({
     <div className="space-y-4 border rounded-lg p-4 border-primary/10 bg-primary/5">
       <div>
         <div className="flex justify-between items-center mb-3">
-          <label className="block text-sm font-semibold text-primary">
+          <label className="block text-sm font-semibold text-foreground">
             Options <span className="text-red-500">*</span>
-            <span className="ml-2 text-xs font-normal text-primary/60">
+            <span className="ml-2 text-xs font-normal text-foreground/60">
               ({optionFields.length} option{optionFields.length !== 1 ? 's' : ''})
             </span>
           </label>
@@ -92,7 +92,7 @@ export function EditMcqFields({
             return (
               <div
                 key={field.id}
-                className="flex gap-2 items-start p-3 border border-primary/20 rounded-lg bg-white/50 hover:border-primary/30 transition-colors"
+                className="flex gap-2 items-start p-3 border border-border rounded-lg bg-secondary/50 hover:border-ring transition-colors"
               >
                 <div className="flex-1 min-w-0">
                   <Input
@@ -107,7 +107,7 @@ export function EditMcqFields({
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
                     correctOptionIds.includes(optionId)
                       ? 'bg-green-600 text-white hover:bg-green-700'
-                      : 'bg-primary/10 text-primary hover:bg-primary/20'
+                      : 'bg-primary/10 text-foreground hover:bg-primary/20'
                   }`}
                 >
                   {correctOptionIds.includes(optionId) ? '✓ Correct' : 'Mark Correct'}
@@ -180,22 +180,22 @@ export function EditCodingFields({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-primary/10 pt-6">
       <div className="space-y-6">
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Starter Code (Optional)
           </label>
           <textarea
             {...register('starterCode')}
             rows={12}
-            className="flex w-full rounded-md border border-primary/20 bg-primary/10 px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[250px]"
+            className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[250px]"
             placeholder="function solution() {&#10;  // Your code here&#10;}"
           />
-          <p className="mt-1 text-xs text-primary/60">
+          <p className="mt-1 text-xs text-foreground/60">
             Starter code size: {new TextEncoder().encode(starterCode).length} bytes
           </p>
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">
+          <label className="block text-sm font-semibold text-foreground mb-2">
             Forbidden Keywords (Optional)
           </label>
           <div className="mb-2 flex flex-wrap gap-2">
@@ -209,7 +209,7 @@ export function EditCodingFields({
                   className={`px-2.5 py-1 rounded-md text-xs border transition-colors ${
                     isSelected
                       ? 'bg-primary text-white border-primary'
-                      : 'bg-primary/5 text-primary/80 border-primary/20 hover:bg-primary/10'
+                      : 'bg-primary/5 text-foreground/80 border-primary/20 hover:bg-primary/10'
                   }`}
                 >
                   {keyword}
@@ -222,7 +222,7 @@ export function EditCodingFields({
             placeholder="e.g. sort, reverse, split (comma separated)"
             className="w-full"
           />
-          <p className="mt-1 text-xs text-primary/60">
+          <p className="mt-1 text-xs text-foreground/60">
             Students will be blocked from running or submitting code containing these words.
           </p>
         </div>
@@ -230,9 +230,9 @@ export function EditCodingFields({
 
       <div className="space-y-4 flex flex-col h-full">
         <div className="flex justify-between items-center">
-          <label className="block text-sm font-semibold text-primary">
+          <label className="block text-sm font-semibold text-foreground">
             Test Cases <span className="text-red-500">*</span>
-            <span className="ml-2 text-xs font-normal text-primary/60">
+            <span className="ml-2 text-xs font-normal text-foreground/60">
               ({testcaseFields.length} test case{testcaseFields.length !== 1 ? 's' : ''})
             </span>
           </label>
@@ -242,14 +242,14 @@ export function EditCodingFields({
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto max-h-[600px] custom-scrollbar pr-2 space-y-4 bg-primary/5 p-4 rounded-lg border border-primary/10">
+        <div className="flex-1 overflow-y-auto max-h-[600px] custom-scrollbar pr-2 space-y-4 bg-primary/5 p-4 rounded-lg border border-border">
           {testcaseFields.map((field, index) => (
             <div
               key={field.id}
-              className="border border-primary/20 rounded-lg p-4 bg-white shadow-sm space-y-3 hover:border-primary/30 transition-colors"
+              className="border border-border rounded-lg p-4 bg-secondary shadow-sm space-y-3 hover:border-ring transition-colors"
             >
               <div className="flex justify-between items-center">
-                <span className="text-sm font-semibold text-primary">
+                <span className="text-sm font-semibold text-foreground">
                   Test Case {index + 1}
                   {watch(`testcases.${index}.isHidden`) && (
                     <span className="ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs font-medium">
@@ -268,22 +268,24 @@ export function EditCodingFields({
               </div>
               <div className="grid grid-cols-1 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-primary/70 mb-1.5">Input</label>
+                  <label className="block text-xs font-medium text-foreground/70 mb-1.5">
+                    Input
+                  </label>
                   <textarea
                     {...register(`testcases.${index}.input`)}
                     rows={3}
-                    className="flex w-full rounded-md border border-primary/20 bg-secondary px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+                    className="flex w-full rounded-md border border-border bg-secondary px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
                     placeholder="Enter input (e.g., '5\n10')"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-primary/70 mb-1.5">
+                  <label className="block text-xs font-medium text-foreground/70 mb-1.5">
                     Expected Output
                   </label>
                   <textarea
                     {...register(`testcases.${index}.expectedOutput`)}
                     rows={3}
-                    className="flex w-full rounded-md border border-primary/20 bg-secondary px-3 py-2 text-sm font-mono text-primary placeholder:text-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+                    className="flex w-full rounded-md border border-border bg-secondary px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
                     placeholder="Enter expected output"
                   />
                 </div>
@@ -293,12 +295,14 @@ export function EditCodingFields({
                   <input
                     type="checkbox"
                     {...register(`testcases.${index}.isHidden`)}
-                    className="h-4 w-4 rounded border-primary/20 text-primary focus:ring-primary/50 cursor-pointer"
+                    className="h-4 w-4 rounded border-primary/20 text-foreground focus:ring-primary/50 cursor-pointer"
                   />
-                  <span className="text-sm text-primary/80">Hidden test case</span>
+                  <span className="text-sm text-foreground/80">Hidden test case</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <label className="text-xs text-primary/70 whitespace-nowrap">Timeout (ms):</label>
+                  <label className="text-xs text-foreground/70 whitespace-nowrap">
+                    Timeout (ms):
+                  </label>
                   <Input
                     type="number"
                     {...register(`testcases.${index}.timeoutMs`, { valueAsNumber: true })}
@@ -311,7 +315,7 @@ export function EditCodingFields({
             </div>
           ))}
           {testcaseFields.length === 0 && (
-            <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg text-primary/60 text-sm">
+            <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg text-foreground/60 text-sm">
               No test cases yet. Click &quot;Add Test Case&quot; to add one.
             </div>
           )}
@@ -340,7 +344,9 @@ interface EditEssayFieldsProps {
 export function EditEssayFields({ register, errors }: EditEssayFieldsProps) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-primary mb-2">Word Limit (Optional)</label>
+      <label className="block text-sm font-semibold text-foreground mb-2">
+        Word Limit (Optional)
+      </label>
       <Input type="number" min="1" {...register('wordLimit')} placeholder="e.g. 500" />
       {'wordLimit' in errors && errors.wordLimit && (
         <p className="mt-1 text-sm text-red-500">{String(errors.wordLimit.message ?? '')}</p>

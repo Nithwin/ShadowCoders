@@ -114,18 +114,18 @@ export default function ExamHeader({
 
   return (
     <div
-      className={`bg-white border-b border-gray-200 shadow-md sticky top-0 flex-shrink-0 ${isFullscreen ? 'z-[100]' : 'z-40'}`}
+      className={`bg-secondary border-b border-border shadow-md sticky top-0 flex-shrink-0 ${isFullscreen ? 'z-[100]' : 'z-40'}`}
     >
-      <div className="bg-gray-100 border-b border-gray-200">
+      <div className="bg-muted border-b border-border">
         <div className="max-w-[1920px] mx-auto px-4 py-1">
           <div className="flex items-center gap-3">
-            <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
               <div
                 className="h-full bg-blue-600 transition-all duration-300 rounded-full"
                 style={{ width: `${(answeredCount / totalQuestions) * 100}%` }}
               />
             </div>
-            <span className="text-[10px] font-bold text-gray-700 bg-white px-2 py-0.5 rounded-full border border-gray-300 whitespace-nowrap">
+            <span className="text-[10px] font-bold text-foreground bg-secondary px-2 py-0.5 rounded-full border border-border whitespace-nowrap">
               {answeredCount}/{totalQuestions}
             </span>
           </div>
@@ -136,7 +136,7 @@ export default function ExamHeader({
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-lg md:text-xl font-bold text-gray-900">{examTitle}</h1>
+              <h1 className="text-lg md:text-xl font-bold text-foreground">{examTitle}</h1>
               <div className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-semibold border border-blue-200">
                 Q {currentQuestionIndex + 1} / {totalQuestions}
               </div>
@@ -191,7 +191,7 @@ export default function ExamHeader({
                           }
                           return 'bg-gray-600 text-white border-gray-700 shadow-sm';
                         } else {
-                          return 'bg-white text-gray-700 border-gray-300 hover:border-gray-400 hover:bg-gray-50';
+                          return 'bg-secondary text-foreground border-border hover:border-gray-400 hover:bg-muted';
                         }
                       };
 
@@ -233,7 +233,7 @@ export default function ExamHeader({
                 <button
                   onClick={onEnterFullscreen}
                   type="button"
-                  className="border border-gray-400 bg-white text-gray-800 hover:bg-gray-100 hover:border-gray-500 px-3 py-1.5 rounded font-semibold transition-all shadow-sm flex items-center justify-center text-sm"
+                  className="border border-gray-400 bg-secondary text-foreground hover:bg-muted hover:border-gray-500 px-3 py-1.5 rounded font-semibold transition-all shadow-sm flex items-center justify-center text-sm"
                   style={{ color: '#1f2937', backgroundColor: '#ffffff', borderColor: '#9ca3af' }}
                 >
                   <Maximize className="w-3.5 h-3.5 mr-1.5" />

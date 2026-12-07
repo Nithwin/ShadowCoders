@@ -30,7 +30,7 @@ export function RedeemItemCard({ item, points, isRedeeming, onRedeem }: RedeemIt
       className={`group relative bg-secondary rounded-2xl p-6 sm:p-7 border-2 transition-all duration-300 flex flex-col h-full min-h-[340px] ${
         isDisabled
           ? 'border-primary/10 shadow-md opacity-75'
-          : 'border-primary/20 shadow-lg hover:shadow-2xl hover:border-primary/30 hover:-translate-y-1'
+          : 'border-primary/20 shadow-lg hover:shadow-2xl hover:border-ring hover:-translate-y-1'
       }`}
     >
       {!isDisabled && (
@@ -44,21 +44,21 @@ export function RedeemItemCard({ item, points, isRedeeming, onRedeem }: RedeemIt
               isDisabled ? 'bg-primary/5' : 'bg-gradient-to-br from-primary/10 to-primary/5'
             }`}
           >
-            <Gift className={`w-6 h-6 ${isDisabled ? 'text-primary/40' : 'text-primary'}`} />
+            <Gift className={`w-6 h-6 ${isDisabled ? 'text-foreground/40' : 'text-foreground'}`} />
           </div>
           <div
             className={`flex items-center gap-2 px-3.5 py-2 rounded-full border transition-all duration-300 ${
               canAfford
                 ? 'bg-gradient-to-r from-yellow-500/20 to-yellow-500/15 border-yellow-500/40 shadow-sm'
-                : 'bg-gray-100 border-gray-300'
+                : 'bg-muted border-border'
             }`}
           >
             <Coins
-              className={`w-4 h-4 ${canAfford ? 'text-yellow-600' : 'text-gray-500'}`}
+              className={`w-4 h-4 ${canAfford ? 'text-yellow-600' : 'text-muted-foreground'}`}
               fill="currentColor"
             />
             <span
-              className={`font-bold text-sm ${canAfford ? 'text-yellow-700' : 'text-gray-600'}`}
+              className={`font-bold text-sm ${canAfford ? 'text-yellow-700' : 'text-muted-foreground'}`}
             >
               {item.pointsCost.toLocaleString()}
             </span>
@@ -67,13 +67,13 @@ export function RedeemItemCard({ item, points, isRedeeming, onRedeem }: RedeemIt
 
         <div className="flex-grow">
           <h3
-            className={`text-xl sm:text-2xl font-bold mb-3 ${isDisabled ? 'text-primary/60' : 'text-primary'}`}
+            className={`text-xl sm:text-2xl font-bold mb-3 ${isDisabled ? 'text-foreground/60' : 'text-foreground'}`}
           >
             {item.name}
           </h3>
           {item.description && (
             <p
-              className={`text-sm leading-relaxed ${isDisabled ? 'text-primary/50' : 'text-primary/70'}`}
+              className={`text-sm leading-relaxed ${isDisabled ? 'text-foreground/50' : 'text-foreground/70'}`}
             >
               {item.description}
             </p>
@@ -86,7 +86,7 @@ export function RedeemItemCard({ item, points, isRedeeming, onRedeem }: RedeemIt
             disabled={isDisabled}
             className={`w-full px-5 py-3.5 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
               isDisabled
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                ? 'bg-muted text-muted-foreground cursor-not-allowed'
                 : 'bg-primary text-secondary hover:bg-primary/90 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0'
             }`}
           >

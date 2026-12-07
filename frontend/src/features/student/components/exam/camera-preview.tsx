@@ -208,20 +208,22 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
     return (
       <div className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 p-8 shadow-xl">
         <div className="flex items-center gap-4 mb-6">
-          <div className="p-3 bg-blue-500 rounded-xl shadow-lg">
-            <Video className="w-6 h-6 text-white" />
-          </div>
+          <Video className="w-6 h-6 text-white" />
           <div>
-            <h3 className="text-xl font-bold text-gray-800">AI Eye Tracking Setup</h3>
-            <p className="text-sm text-gray-600">Initializing camera...</p>
+            <h3 className="text-xl font-bold text-foreground">AI Eye Tracking Setup</h3>
+            <p className="text-sm text-muted-foreground">Initializing camera...</p>
           </div>
         </div>
 
         <div className="bg-gray-900 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
           <div className="text-center">
             <Loader2 className="w-12 h-12 text-blue-400 animate-spin mx-auto mb-3" />
-            <p className="text-gray-300 text-base font-medium">Requesting camera permission...</p>
-            <p className="text-gray-500 text-sm mt-2">Please allow camera access when prompted</p>
+            <p className="text-muted-foreground text-base font-medium">
+              Requesting camera permission...
+            </p>
+            <p className="text-muted-foreground text-sm mt-2">
+              Please allow camera access when prompted
+            </p>
           </div>
         </div>
       </div>
@@ -232,12 +234,10 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
     return (
       <div className="bg-linear-to-br from-red-50 to-rose-50 rounded-xl border-2 border-red-300 p-8 shadow-xl">
         <div className="flex items-center gap-4 mb-6">
-          <div className="p-3 bg-red-500 rounded-xl shadow-lg">
-            <AlertCircle className="w-6 h-6 text-white" />
-          </div>
+          <AlertCircle className="w-6 h-6 text-white" />
           <div>
-            <h3 className="text-xl font-bold text-gray-800">Camera Access Required</h3>
-            <p className="text-sm text-gray-600">Eye tracking needs camera permission</p>
+            <h3 className="text-xl font-bold text-foreground">Camera Access Required</h3>
+            <p className="text-sm text-muted-foreground">Eye tracking needs camera permission</p>
           </div>
         </div>
 
@@ -254,8 +254,8 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
 
         <div className="bg-gray-900 rounded-xl overflow-hidden aspect-video flex items-center justify-center mb-6">
           <div className="text-center px-4">
-            <Camera className="w-16 h-16 text-gray-600 mx-auto mb-3" />
-            <p className="text-gray-400 text-base font-medium">Camera access denied</p>
+            <Camera className="w-16 h-16 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground text-base font-medium">Camera access denied</p>
           </div>
         </div>
 
@@ -268,7 +268,7 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
           Retry Camera Access
         </Button>
 
-        <div className="mt-6 bg-white rounded-lg p-4 text-sm text-gray-700">
+        <div className="mt-6 bg-secondary rounded-lg p-4 text-sm text-foreground">
           <p className="font-bold mb-2">How to enable camera:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Click the camera icon 🎥 in your browser's address bar</li>
@@ -284,12 +284,12 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
     return (
       <div className="bg-linear-to-br from-green-50 to-emerald-50 rounded-xl border-2 border-green-300 p-8 shadow-xl">
         <div className="flex items-center gap-4 mb-6">
-          <div className="p-3 bg-green-500 rounded-xl shadow-lg animate-pulse">
-            <CheckCircle2 className="w-6 h-6 text-white" />
-          </div>
+          <CheckCircle2 className="w-6 h-6 text-white" />
           <div className="flex-1">
-            <h3 className="text-xl font-bold text-gray-800">✅ Camera Active</h3>
-            <p className="text-sm text-gray-600">Position your face in the center of the frame</p>
+            <h3 className="text-xl font-bold text-foreground">✅ Camera Active</h3>
+            <p className="text-sm text-muted-foreground">
+              Position your face in the center of the frame
+            </p>
           </div>
         </div>
 
@@ -309,14 +309,14 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
             <div className="absolute inset-0 flex items-center justify-center bg-gray-900/90">
               <div className="text-center">
                 <Loader2 className="w-12 h-12 text-green-400 animate-spin mx-auto mb-3" />
-                <p className="text-gray-300 text-base font-medium">Initializing video...</p>
+                <p className="text-muted-foreground text-base font-medium">Initializing video...</p>
               </div>
             </div>
           )}
 
           {isVideoReady && (
             <div className="absolute top-4 right-4 flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 shadow-lg">
-              <div className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+              <div className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse" />
               <span className="text-sm font-bold text-white uppercase tracking-wider">Live</span>
             </div>
           )}

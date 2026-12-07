@@ -57,10 +57,10 @@ export function ProfileHeaderCard({
   onFileChange,
 }: ProfileHeaderCardProps) {
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 mb-8">
+    <div className="bg-secondary rounded-2xl shadow-lg border border-border p-6 sm:p-8 mb-8">
       <div className="flex flex-col md:flex-row items-center md:items-end gap-8">
         <div className="relative group">
-          <div className="w-32 h-32 sm:w-44 sm:h-44 rounded-full border-[6px] border-white shadow-xl bg-gray-100 overflow-hidden relative">
+          <div className="w-32 h-32 sm:w-44 sm:h-44 rounded-full border-[6px] border-white shadow-xl bg-muted overflow-hidden relative">
             {formData.pictureUrl ? (
               <img
                 src={getAbsoluteImageUrl(formData.pictureUrl)}
@@ -74,9 +74,9 @@ export function ProfileHeaderCard({
               />
             ) : null}
             <div
-              className={`w-full h-full flex items-center justify-center bg-gray-100 ${formData.pictureUrl ? 'hidden' : 'flex'}`}
+              className={`w-full h-full flex items-center justify-center bg-muted ${formData.pictureUrl ? 'hidden' : 'flex'}`}
             >
-              <UserCircle className="w-24 h-24 text-gray-300" />
+              <UserCircle className="w-24 h-24 text-muted-foreground" />
             </div>
 
             {isEditing && (
@@ -95,32 +95,32 @@ export function ProfileHeaderCard({
 
         <div className="flex-1 text-center md:text-left pb-4 space-y-3">
           <div className="space-y-1">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight flex items-center justify-center md:justify-start gap-3">
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight flex items-center justify-center md:justify-start gap-3">
               {user.name}
               {user.role === 'STUDENT' && (
                 <CheckCircle2 className="w-6 h-6 text-blue-600 fill-blue-50" />
               )}
             </h1>
-            <p className="text-lg text-gray-500 font-medium">{user.reg_no || 'Student'}</p>
+            <p className="text-lg text-muted-foreground font-medium">{user.reg_no || 'Student'}</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-gray-600">
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 border border-gray-200 font-medium text-gray-700">
-              <Shield className="w-3.5 h-3.5 text-gray-500" />
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted border border-border font-medium text-foreground">
+              <Shield className="w-3.5 h-3.5 text-muted-foreground" />
               {user.role}
             </span>
-            <div className="h-4 w-px bg-gray-300 hidden md:block"></div>
+            <div className="h-4 w-px bg-border hidden md:block"></div>
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-100 border border-yellow-200 font-medium text-yellow-700">
               <Coins className="w-3.5 h-3.5 text-yellow-600" />
               {points} Points
             </span>
-            <div className="h-4 w-px bg-gray-300 hidden md:block"></div>
+            <div className="h-4 w-px bg-border hidden md:block"></div>
             <span className="flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-gray-400" />
+              <Briefcase className="w-4 h-4 text-muted-foreground" />
               <span className="font-medium">{user.department || 'Department N/A'}</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-gray-400" />
+              <MapPin className="w-4 h-4 text-muted-foreground" />
               <span>{user.section ? `Section ${user.section}` : 'Section N/A'}</span>
             </span>
           </div>
@@ -152,7 +152,7 @@ export function ProfileHeaderCard({
               <button
                 onClick={onCancel}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-6 py-2.5 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-sm font-semibold rounded-lg shadow-sm transition-all"
+                className="flex items-center gap-2 px-6 py-2.5 bg-secondary hover:bg-muted text-foreground border border-border text-sm font-semibold rounded-lg shadow-sm transition-all"
               >
                 <X className="w-4 h-4" />
                 Cancel

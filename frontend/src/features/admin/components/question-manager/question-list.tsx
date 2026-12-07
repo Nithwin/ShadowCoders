@@ -50,13 +50,13 @@ export default function QuestionList({
   return (
     <div className="border-t border-primary/10">
       {isSaving && (
-        <div className="flex justify-center items-center p-8 text-primary/70">
+        <div className="flex justify-center items-center p-8 text-foreground/70">
           <Loader2 className="w-6 h-6 animate-spin mr-3" />
           <span>Processing...</span>
         </div>
       )}
       {isLoading && !isSaving && (
-        <div className="flex justify-center items-center p-8 text-primary/70">
+        <div className="flex justify-center items-center p-8 text-foreground/70">
           <Loader2 className="w-6 h-6 animate-spin mr-3" />
           <span>Loading questions...</span>
         </div>
@@ -71,7 +71,7 @@ export default function QuestionList({
       {!isLoading && !error && !isSaving && (
         <>
           {questions.length > 0 && (
-            <div className="grid grid-cols-[auto_auto_1fr_auto] gap-4 p-3 border-b border-primary/10 bg-primary/5 text-xs font-semibold text-primary/70 uppercase tracking-wider">
+            <div className="grid grid-cols-[auto_auto_1fr_auto] gap-4 p-3 border-b border-primary/10 bg-primary/5 text-xs font-semibold text-foreground/70 uppercase tracking-wider">
               <div className="flex items-center pl-2">
                 <input
                   type="checkbox"
@@ -89,8 +89,8 @@ export default function QuestionList({
           <div className="divide-y divide-primary/10">
             {questions.length === 0 ? (
               <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg m-4">
-                <p className="text-primary/60 text-lg mb-2">No questions found</p>
-                <p className="text-primary/50 text-sm">
+                <p className="text-foreground/60 text-lg mb-2">No questions found</p>
+                <p className="text-foreground/50 text-sm">
                   {filterType !== 'ALL'
                     ? 'Try changing the filter or add new questions'
                     : 'Get started by adding questions manually or generating them with AI'}
@@ -113,7 +113,7 @@ export default function QuestionList({
                     />
                   </div>
 
-                  <div className="w-8 text-center text-sm font-medium text-primary/60">
+                  <div className="w-8 text-center text-sm font-medium text-foreground/60">
                     {index + 1}
                   </div>
 
@@ -127,14 +127,14 @@ export default function QuestionList({
                               ? 'bg-purple-50 text-purple-700 border-purple-200'
                               : q.type === QType.ESSAY
                                 ? 'bg-orange-50 text-orange-700 border-orange-200'
-                                : 'bg-gray-100 text-gray-800 border-gray-200'
+                                : 'bg-muted text-foreground border-border'
                         }`}
                       >
                         {q.type}
                       </span>
                     </div>
                     <p
-                      className="text-sm font-medium text-primary line-clamp-2"
+                      className="text-sm font-medium text-foreground line-clamp-2"
                       title={q.prompt || ''}
                     >
                       {q.prompt || 'Untitled Question'}
@@ -142,7 +142,7 @@ export default function QuestionList({
                   </div>
 
                   <div className="flex items-center gap-4">
-                    <div className="text-sm font-medium text-primary w-16 text-right">
+                    <div className="text-sm font-medium text-foreground w-16 text-right">
                       {q.points} pts
                     </div>
                     <div className="flex items-center gap-1">

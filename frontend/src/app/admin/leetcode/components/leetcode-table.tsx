@@ -35,27 +35,27 @@ export default function LeetCodeTable({
   onPageChange,
 }: LeetCodeTableProps) {
   return (
-    <div className="bg-white rounded-2xl border border-primary/10 shadow-sm overflow-hidden">
+    <div className="bg-secondary rounded-2xl border border-border shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="bg-secondary/50 border-b border-primary/10">
-              <th className="px-6 py-4 text-left text-xs font-semibold text-primary/60 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-foreground/60 uppercase tracking-wider">
                 Student
               </th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-primary/60 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-foreground/60 uppercase tracking-wider">
                 LeetCode ID
               </th>
-              <th className="px-6 py-4 text-center text-xs font-semibold text-primary/60 uppercase tracking-wider">
+              <th className="px-6 py-4 text-center text-xs font-semibold text-foreground/60 uppercase tracking-wider">
                 Solved
               </th>
-              <th className="px-6 py-4 text-center text-xs font-semibold text-primary/60 uppercase tracking-wider">
+              <th className="px-6 py-4 text-center text-xs font-semibold text-foreground/60 uppercase tracking-wider">
                 Rating
               </th>
-              <th className="px-6 py-4 text-center text-xs font-semibold text-primary/60 uppercase tracking-wider">
+              <th className="px-6 py-4 text-center text-xs font-semibold text-foreground/60 uppercase tracking-wider">
                 Contests
               </th>
-              <th className="px-6 py-4 text-right text-xs font-semibold text-primary/60 uppercase tracking-wider">
+              <th className="px-6 py-4 text-right text-xs font-semibold text-foreground/60 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
@@ -63,13 +63,13 @@ export default function LeetCodeTable({
           <tbody className="divide-y divide-primary/5">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-primary/60">
+                <td colSpan={6} className="px-6 py-8 text-center text-foreground/60">
                   Loading data...
                 </td>
               </tr>
             ) : students.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-primary/60">
+                <td colSpan={6} className="px-6 py-8 text-center text-foreground/60">
                   No students found matching your criteria
                 </td>
               </tr>
@@ -86,14 +86,14 @@ export default function LeetCodeTable({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-primary font-bold text-sm">
+                          <span className="text-foreground font-bold text-sm">
                             {student.name?.charAt(0) || '?'}
                           </span>
                         )}
                       </div>
                       <div>
-                        <p className="font-medium text-primary">{student.name}</p>
-                        <p className="text-xs text-primary/60">{student.reg_no}</p>
+                        <p className="font-medium text-foreground">{student.name}</p>
+                        <p className="text-xs text-foreground/60">{student.reg_no}</p>
                       </div>
                     </div>
                   </td>
@@ -109,13 +109,13 @@ export default function LeetCodeTable({
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
-                      <span className="text-primary/40 italic">Not linked</span>
+                      <span className="text-foreground/40 italic">Not linked</span>
                     )}
                   </td>
                   <td className="px-6 py-4">
                     {student.leetcodeStats ? (
                       <div className="flex flex-col items-center gap-1">
-                        <span className="font-bold text-primary">
+                        <span className="font-bold text-foreground">
                           {student.leetcodeStats.total}
                         </span>
                         <div className="flex gap-1 text-[10px]">
@@ -131,35 +131,35 @@ export default function LeetCodeTable({
                         </div>
                       </div>
                     ) : (
-                      <div className="text-center text-primary/40">-</div>
+                      <div className="text-center text-foreground/40">-</div>
                     )}
                   </td>
                   <td className="px-6 py-4 text-center">
                     {student.leetcodeStats?.contest?.rating ? (
-                      <span className="font-medium text-primary">
+                      <span className="font-medium text-foreground">
                         {Math.round(student.leetcodeStats.contest.rating)}
                       </span>
                     ) : (
-                      <span className="text-primary/40">-</span>
+                      <span className="text-foreground/40">-</span>
                     )}
                   </td>
                   <td className="px-6 py-4 text-center">
                     {student.leetcodeStats?.contest ? (
                       <div className="flex flex-col items-center">
-                        <span className="font-medium text-primary">
+                        <span className="font-medium text-foreground">
                           {student.leetcodeStats.contest.attended}
                         </span>
-                        <span className="text-[10px] text-primary/60">
+                        <span className="text-[10px] text-foreground/60">
                           W: {student.leetcodeStats.contest.weeklyAttended || 0} | B:{' '}
                           {student.leetcodeStats.contest.biweeklyAttended || 0}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-primary/40">-</span>
+                      <span className="text-foreground/40">-</span>
                     )}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button className="p-2 hover:bg-secondary rounded-lg transition-colors text-primary/60 hover:text-primary">
+                    <button className="p-2 hover:bg-secondary rounded-lg transition-colors text-foreground/60 hover:text-foreground">
                       <MoreVertical className="w-4 h-4" />
                     </button>
                   </td>
@@ -171,7 +171,7 @@ export default function LeetCodeTable({
       </div>
 
       <div className="px-6 py-4 border-t border-primary/10 flex items-center justify-between bg-secondary/20">
-        <p className="text-sm text-primary/60">
+        <p className="text-sm text-foreground/60">
           Showing <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> to{' '}
           <span className="font-medium">{Math.min(currentPage * itemsPerPage, totalFiltered)}</span>{' '}
           of <span className="font-medium">{totalFiltered}</span> results
@@ -182,14 +182,14 @@ export default function LeetCodeTable({
             disabled={currentPage === 1}
             className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            <ChevronLeft className="w-5 h-5 text-primary" />
+            <ChevronLeft className="w-5 h-5 text-foreground" />
           </button>
           <button
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
             className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            <ChevronRight className="w-5 h-5 text-primary" />
+            <ChevronRight className="w-5 h-5 text-foreground" />
           </button>
         </div>
       </div>

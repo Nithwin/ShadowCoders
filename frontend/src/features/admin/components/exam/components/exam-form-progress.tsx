@@ -51,10 +51,10 @@ export function ExamFormProgress({
       {/* Progress Bar */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-primary/70">
+          <span className="text-foreground/70">
             Step {currentStep} of {totalSteps}
           </span>
-          <span className="text-primary/70 font-medium">
+          <span className="text-foreground/70 font-medium">
             {Math.round(completionPercentage)}% Complete
           </span>
         </div>

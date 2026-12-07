@@ -16,7 +16,7 @@ type Props = {
 export default function PerformanceBarChart({ data }: Props) {
   if (!data.some((d) => d.value > 0)) {
     return (
-      <div className="h-[300px] flex items-center justify-center text-primary/50">
+      <div className="h-[300px] flex items-center justify-center text-foreground/50">
         <p>No performance data yet</p>
       </div>
     );
@@ -25,18 +25,24 @@ export default function PerformanceBarChart({ data }: Props) {
   return (
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={data} layout="vertical">
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.3} />
-        <XAxis type="number" stroke="#9ca3af" fontSize={12} />
-        <YAxis dataKey="name" type="category" stroke="#9ca3af" fontSize={12} width={120} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
+        <XAxis type="number" stroke="var(--muted-foreground)" fontSize={12} />
+        <YAxis
+          dataKey="name"
+          type="category"
+          stroke="var(--muted-foreground)"
+          fontSize={12}
+          width={120}
+        />
         <Tooltip
           contentStyle={{
-            backgroundColor: '#1f2937',
-            border: '1px solid #374151',
+            backgroundColor: 'var(--popover)',
+            border: '1px solid var(--border)',
             borderRadius: '8px',
           }}
-          labelStyle={{ color: '#f3f4f6' }}
+          labelStyle={{ color: 'var(--popover-foreground)' }}
         />
-        <Bar dataKey="value" fill="#8b5cf6" radius={[0, 8, 8, 0]} />
+        <Bar dataKey="value" fill="var(--primary)" radius={[0, 8, 8, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
