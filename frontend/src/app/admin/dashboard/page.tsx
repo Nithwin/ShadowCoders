@@ -19,10 +19,6 @@ import {
   Clock,
   ArrowRight,
   Sparkles,
-  CalendarDays,
-  Zap,
-  Target,
-  GraduationCap,
 } from 'lucide-react';
 import AnimatedStatCard from '@/features/admin/components/dashboard/animated-stat-card';
 import { PageHeader } from '@/components/ui/page-header';
@@ -217,34 +213,6 @@ export default function AdminDashboardPage() {
       .slice(0, 8);
   }, [exams]);
 
-  const insights = useMemo(() => {
-    if (!overview) return [];
-    const o = overview.overview;
-    const activeExams = exams.filter((e) => e.status === 'PUBLISHED').length;
-    const avgScore =
-      leaderboard.length > 0
-        ? Math.round(leaderboard.reduce((s, l) => s + l.averageScore, 0) / leaderboard.length)
-        : 0;
-    const completionRate =
-      o.totalStudents > 0
-        ? Math.round(
-            (o.totalSubmissions / Math.max(o.totalStudents * Math.max(exams.length, 1), 1)) * 100,
-          )
-        : 0;
-    return [
-      { label: 'Active Exams', value: activeExams, icon: Zap, accent: '#2563eb' },
-      { label: 'This Week', value: o.submissionsThisWeek, icon: CalendarDays, accent: '#0d9488' },
-      { label: 'Avg Score', value: avgScore, icon: Target, accent: '#7c3aed', suffix: '%' },
-      {
-        label: 'Completion',
-        value: completionRate,
-        icon: GraduationCap,
-        accent: '#d97706',
-        suffix: '%',
-      },
-    ];
-  }, [overview, exams, leaderboard]);
-
   const greeting = useMemo(() => {
     const h = new Date().getHours();
     if (h < 12) return 'Good morning';
@@ -338,33 +306,6 @@ export default function AdminDashboardPage() {
           suffix="min"
         />
       </div>
-
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        custom={5}
-        className="grid grid-cols-2 gap-3 md:grid-cols-4"
-      >
-        {insights.map((item) => (
-          <div key={item.label} className="surface-card flex items-center gap-3 px-4 py-3">
-            <item.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <div>
-              <p className="mb-1 text-[11px] font-medium leading-none text-muted-foreground">
-                {item.label}
-              </p>
-              <p className="text-lg font-bold leading-none text-foreground">
-                {item.value}
-                {item.suffix && (
-                  <span className="ml-0.5 text-xs font-semibold text-muted-foreground">
-                    {item.suffix}
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-        ))}
-      </motion.div>
 
       <div className="grid grid-cols-12 items-start gap-4 md:gap-5 2xl:gap-6">
         <div className="col-span-12 lg:col-span-8">

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Activity,
   AlertTriangle,
   ClipboardCheck,
   Code2,
@@ -23,7 +22,6 @@ const links: SidebarLink[] = [
   { name: 'Reattempts', href: '/admin/reattempts', icon: RefreshCw },
   { name: 'LeetCode Stats', href: '/admin/leetcode', icon: Code2 },
   { name: 'Users', href: '/admin/users', icon: UserIcon },
-  { name: 'Resource Monitoring', href: '/admin/resources', icon: Activity },
   { name: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 

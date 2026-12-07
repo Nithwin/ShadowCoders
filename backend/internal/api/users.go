@@ -23,7 +23,7 @@ func (s *Server) listUsers(w http.ResponseWriter, r *http.Request) {
 		q = q.Where("year = ?", v)
 	}
 	sortBy := r.URL.Query().Get("sortBy")
-	allowed := map[string]bool{"createdAt": true, "name": true, "email": true, "role": true, "year": true, "department": true, "points": true}
+	allowed := map[string]bool{"createdAt": true, "name": true, "email": true, "role": true, "year": true, "department": true}
 	if !allowed[sortBy] {
 		sortBy = "createdAt"
 	}
@@ -109,7 +109,7 @@ func (s *Server) updateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	updates := map[string]any{}
-	for _, k := range []string{"name", "role", "department", "section", "year", "pictureUrl", "leetcodeId", "reg_no", "points"} {
+	for _, k := range []string{"name", "role", "department", "section", "year", "pictureUrl", "leetcodeId", "reg_no"} {
 		if v, ok := req[k]; ok {
 			col := map[string]string{"pictureUrl": "picture_url", "leetcodeId": "leetcode_id", "reg_no": "reg_no"}[k]
 			if col == "" {
@@ -162,7 +162,6 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
 		tx.Where("student_id = ?", id).Delete(&models.QuestionReport{})
 		tx.Where("user_id = ?", id).Delete(&models.RefreshToken{})
 		tx.Where("user_id = ?", id).Delete(&models.Notification{})
-		tx.Where("user_id = ?", id).Delete(&models.PointsHistory{})
 		return tx.Delete(&models.User{}, "id = ?", id).Error
 	})
 	if err != nil {

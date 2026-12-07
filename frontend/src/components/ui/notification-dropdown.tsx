@@ -29,8 +29,6 @@ export default function NotificationDropdown() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'REDEEM':
-        return <Gift className="w-4 h-4 text-purple-600" />;
       case 'ALERT':
         return <AlertTriangle className="w-4 h-4 text-red-600" />;
       default:
@@ -86,14 +84,7 @@ export default function NotificationDropdown() {
                       !notification.isRead && 'bg-blue-50/50 dark:bg-blue-900/10',
                     )}
                   >
-                    <div
-                      className={cn(
-                        'p-2 rounded-full h-fit flex-shrink-0',
-                        notification.type === 'REDEEM'
-                          ? 'bg-purple-100 dark:bg-purple-900/30'
-                          : 'bg-muted dark:bg-muted',
-                      )}
-                    >
+                    <div className={cn('p-2 rounded-full h-fit flex-shrink-0', 'bg-muted')}>
                       {getIcon(notification.type)}
                     </div>
                     <div className="flex-1 min-w-0">

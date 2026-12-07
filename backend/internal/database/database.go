@@ -42,6 +42,18 @@ func Migrate(db *gorm.DB) error {
 		return fmt.Errorf("auto migrate: %w", err)
 	}
 
+	// Removed reward features: drop their tables and the old balance column.
+	for _, stmt := range []string{
+		`DROP TABLE IF EXISTS redeem_items`,
+		`DROP TABLE IF EXISTS redeem_orders`,
+		`DROP TABLE IF EXISTS points_history`,
+		`ALTER TABLE users DROP COLUMN IF EXISTS points`,
+	} {
+		if err := db.Exec(stmt).Error; err != nil {
+			return fmt.Errorf("drop removed points schema: %w", err)
+		}
+	}
+
 	// Composite uniqueness (mirrors the Prisma constraints).
 	stmts := []string{
 		`CREATE UNIQUE INDEX IF NOT EXISTS uniq_attempt_exam_student_no ON attempts (exam_id, student_id, attempt_no)`,

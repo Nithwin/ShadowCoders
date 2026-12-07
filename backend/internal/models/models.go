@@ -83,11 +83,6 @@ const (
 	ReportResolved = "RESOLVED"
 	ReportIgnored  = "IGNORED"
 
-	RedeemPending   = "PENDING"
-	RedeemApproved  = "APPROVED"
-	RedeemRejected  = "REJECTED"
-	RedeemCompleted = "COMPLETED"
-
 	TimingOverall    = "OVERALL_ONLY"
 	TimingPerSection = "PER_SECTION_ONLY"
 	TimingBoth       = "BOTH"
@@ -129,7 +124,6 @@ type User struct {
 	LeetcodeStats   JSON      `gorm:"type:jsonb" json:"leetcodeStats"`
 	PictureData     []byte    `json:"-"`
 	PictureMimeType *string   `json:"-"`
-	Points          int       `gorm:"default:0" json:"points"`
 	CreatedAt       time.Time `json:"createdAt"`
 	UpdatedAt       time.Time `json:"updatedAt"`
 }
@@ -362,47 +356,6 @@ type QuestionReport struct {
 	UpdatedAt   time.Time `json:"updatedAt"`
 }
 
-type RedeemItem struct {
-	ID          string    `gorm:"primaryKey;type:text" json:"id"`
-	Name        string    `json:"name"`
-	Description *string   `json:"description"`
-	PointsCost  int       `json:"pointsCost"`
-	IsActive    bool      `gorm:"default:true;index" json:"isActive"`
-	ItemType    string    `gorm:"index" json:"itemType"`
-	Metadata    JSON      `gorm:"type:jsonb" json:"metadata"`
-	CreatedAt   time.Time `json:"createdAt"`
-	UpdatedAt   time.Time `json:"updatedAt"`
-}
-
-type RedeemOrder struct {
-	ID              string     `gorm:"primaryKey;type:text" json:"id"`
-	UserID          string     `gorm:"index;not null" json:"userId"`
-	ItemID          string     `gorm:"index;not null" json:"itemId"`
-	PointsCost      int        `json:"pointsCost"`
-	Status          string     `gorm:"default:PENDING;index" json:"status"`
-	AdminNotes      *string    `json:"adminNotes"`
-	RejectionReason *string    `json:"rejectionReason"`
-	ReportURL       *string    `json:"reportUrl"`
-	ProcessedByID   *string    `json:"processedById"`
-	ProcessedAt     *time.Time `json:"processedAt"`
-	LeaveDate       *time.Time `json:"leaveDate"`
-	Message         *string    `json:"message"`
-	CreatedAt       time.Time  `json:"createdAt"`
-	UpdatedAt       time.Time  `json:"updatedAt"`
-}
-
-type PointsHistory struct {
-	ID          string    `gorm:"primaryKey;type:text" json:"id"`
-	UserID      string    `gorm:"index;not null" json:"userId"`
-	Points      int       `json:"points"`
-	Balance     int       `json:"balance"`
-	Type        string    `gorm:"index" json:"type"`
-	Description *string   `json:"description"`
-	RelatedID   *string   `json:"relatedId"`
-	RelatedType *string   `json:"relatedType"`
-	CreatedAt   time.Time `json:"createdAt"`
-}
-
 type Notification struct {
 	ID        string    `gorm:"primaryKey;type:text" json:"id"`
 	UserID    string    `gorm:"index;not null" json:"userId"`
@@ -443,7 +396,6 @@ func AllModels() []any {
 		&Exam{}, &ExamAssignment{}, &ExamSection{}, &SectionQuestion{}, &Question{},
 		&Attempt{}, &AttemptSection{}, &Response{}, &ProctoringEvent{},
 		&Evaluation{}, &Rubric{}, &Asset{}, &ResponseArtifact{}, &GradingJob{},
-		&ExamTemplate{}, &QuestionReport{}, &RedeemItem{}, &RedeemOrder{},
-		&PointsHistory{}, &Notification{}, &QuestionPool{}, &DynamicExamSession{},
+		&ExamTemplate{}, &QuestionReport{}, &Notification{}, &QuestionPool{}, &DynamicExamSession{},
 	}
 }
