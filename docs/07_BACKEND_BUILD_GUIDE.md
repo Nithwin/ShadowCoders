@@ -1,102 +1,206 @@
-# 07 — Go Backend Step-by-Step Build Order Guide
+# Backend Build and Run Guide
 
-> **Goal:** Build the Go backend module by module in logical order. Test each piece before moving to the next.
+> Goal: run, verify, and extend the Go backend with a reproducible workflow.
 
----
+## Prerequisites
 
-## 🚦 Recommended Step-by-Step Order
+- Go 1.26 or newer
+- Docker and Docker Compose
+- Python 3.10 or newer for the smoke test
+- Node.js 22 or newer for the frontend
 
+## Start the Full Stack
+
+```bash
+docker compose up -d
 ```
-[Phase 1: Foundation] ──► [Phase 2: Auth] ──► [Phase 3: Users] ──► [Phase 4: Exams] ──► [Phase 5: Attempts]
+
+This starts PostgreSQL, Redis, and the API. The API is available at
+`http://localhost:8080`.
+
+Check health:
+
+```bash
+curl http://localhost:8080/healthz
 ```
 
----
+Expected response:
 
-### 🧱 Phase 1: Foundation & Shared Helpers (Day 1)
-Build the foundational utilities that all other modules will depend on.
+```json
+{"status":"healthy","database":{"connected":true}}
+```
 
-1. **`.env` and `pkg/config`**
-   - Create `.env` file with `PORT`, `DB_URL`, `JWT_SECRET`, `REDIS_URL`.
-   - Load environment variables into a Go struct.
-2. **`pkg/response`**
-   - Create helper functions to send standard JSON responses and error responses via `net/http`:
-     - `response.JSON(w, http.StatusOK, data)`
-     - `response.Error(w, http.StatusBadRequest, "invalid payload")`
-3. **`pkg/database`**
-   - Connect to PostgreSQL using GORM (`gorm.Open(postgres.Open(dsn), &gorm.Config{})`).
-   - Run `db.AutoMigrate(...)` for initial model structs.
-4. **`cmd/server/main.go` (or `backend/main.go`)**
-   - Start an `http.Server` with `http.NewServeMux()`.
-   - Test a simple `/health` endpoint to verify DB connection and server startup.
+## Run the API Locally
 
----
+```bash
+cd backend
+cp .env.example .env
+go run ./cmd/server
+```
 
-### 🔑 Phase 2: Authentication & Middleware (Day 2)
-Get user registration, password hashing, and JWT tokens working.
+Configuration is read from `.env` and the process environment. At minimum, set a
+strong `JWT_SECRET` and valid `DB_*` values.
 
-1. **`pkg/jwt`**
-   - Implement `GenerateToken(userID, role)` and `ValidateToken(tokenStr)`.
-2. **`internal/auth/model.go`**
-   - Define `User` and `RefreshToken` GORM structs.
-3. **`internal/auth/repo.go`**
-   - Write DB queries: `CreateUser`, `FindByEmail`, `StoreRefreshToken`.
-4. **`internal/auth/service.go`**
-   - Business logic: Hash password with `bcrypt`, verify credentials, generate JWT.
-5. **`internal/auth/handler.go`**
-   - HTTP Handlers for `POST /api/v1/auth/register` and `POST /api/v1/auth/login`.
-6. **`pkg/middleware/auth.go`**
-   - HTTP Middleware that extracts `Authorization: Bearer <token>`, validates it, and injects user ID/role into `r.Context()`.
+## Build
 
----
+```bash
+cd backend
+go build ./...
+```
 
-### 👥 Phase 3: User Management (Day 3)
-Build role-based user endpoints.
+Build a standalone binary:
 
-1. **`internal/user`**
-   - `GET /api/v1/users/me` — Get current user profile.
-   - `GET /api/v1/users` — List users (Admin/Staff only).
-   - `PUT /api/v1/users/{id}` — Update user roles/dept/year.
+```bash
+go build -o exam-api ./cmd/server
+```
 
----
+## Formatting and Static Checks
 
-### 📋 Phase 4: Exam & Question Management (Day 4 - Day 5)
-Build the exam authoring system.
+```bash
+gofmt -w .
+go vet ./...
+```
 
-1. **`internal/exam`**
-   - Models: `Exam`, `ExamSection`, `Question`, `SectionQuestion`.
-   - `POST /api/v1/exams` — Create exam draft.
-   - `GET /api/v1/exams` — List exams.
-   - `POST /api/v1/exams/{id}/publish` — Publish exam.
-2. **`internal/section` & `internal/question`**
-   - CRUD endpoints for adding sections and questions (MCQ, Coding, Essay) to an exam.
+CI fails when `gofmt -l .` reports files.
 
----
+## Database
 
-### 🎯 Phase 5: Student Attempts & Auto-Grading (Day 6 - Day 7)
-Build student test-taking and grading logic.
+The schema is created automatically at startup by GORM `AutoMigrate`. There is no
+separate migration command.
 
-1. **`internal/attempt`**
-   - Models: `Attempt`, `Response`.
-   - `POST /api/v1/attempts/start` — Start attempt.
-   - `POST /api/v1/attempts/{id}/response` — Save real-time answers.
-   - `POST /api/v1/attempts/{id}/submit` — Final submit + trigger MCQ auto-grading in GORM transaction.
+To reset local data:
 
----
+```bash
+docker compose down -v
+docker compose up -d
+```
 
-### 🛡️ Phase 6: Proctoring & Code Execution (Day 8+)
-Add security and execution proxies.
+This removes the PostgreSQL volume and creates a clean database.
 
-1. **`internal/proctoring`**
-   - `POST /api/v1/proctoring/event` — Log anti-cheat tab switches/face detection events.
-2. **`internal/execution`**
-   - Proxy endpoint to call `code-executor` service for sandboxed code execution.
+## Seed an Administrator
 
----
+Set the following before the first start:
 
-## 💡 Review Checklist for Each Phase
+```env
+SEED_ADMIN_EMAIL=admin@example.com
+SEED_ADMIN_PASSWORD=admin123
+```
 
-Before asking for review on a completed module:
-- [ ] Does `go build ./...` compile without errors?
-- [ ] Are errors checked explicitly (`if err != nil`)?
-- [ ] Are database operations wrapped properly?
-- [ ] Does HTTP handler return proper JSON status codes?
+The seed runs only when the email does not already exist. Change the credentials
+before production deployment.
+
+## Smoke Test
+
+The smoke test requires a running API and the seeded administrator.
+
+```bash
+python3 backend/scripts/smoke_test.py
+```
+
+It exercises authentication, exams, questions, sections, attempts, grading,
+analytics, points, redemption, proctoring, reports, rubrics, templates, assets,
+exports, and code execution.
+
+Expected output:
+
+```text
+TOTAL 104  PASS 104  FAIL 0
+ALL ENDPOINT CHECKS PASSED
+```
+
+## Frontend Development
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The API base URL defaults to `http://localhost:8080/api/v1`. Override it with
+`NEXT_PUBLIC_API_BASE_URL`.
+
+## Frontend Checks
+
+```bash
+cd frontend
+npx tsc --noEmit
+npx vitest run
+npm run lint
+npm run build
+```
+
+## Docker Image
+
+Build the backend image:
+
+```bash
+docker compose build backend
+```
+
+Run only the backend and database:
+
+```bash
+docker compose up -d postgres backend
+```
+
+The runtime image includes Python, Node.js, gcc, g++, and OpenJDK for code
+execution.
+
+## Adding an Endpoint
+
+1. Add a handler method on `Server` in `backend/internal/api`.
+2. Register the route in `backend/internal/api/server.go`.
+3. Reuse `writeJSON`, `writeError`, `decodeJSON`, and pagination helpers.
+4. Protect authenticated routes with the existing middleware groups.
+5. Run `go build ./...`, `go vet ./...`, and the smoke test.
+6. Update `docs/05_API_SPECIFICATION.md`.
+
+## Adding a Model
+
+1. Define the struct in `backend/internal/models/models.go`.
+2. Add it to `AllModels` for AutoMigrate.
+3. Add indexes or constraints in `backend/internal/database/database.go` when
+   needed.
+4. Restart the API to apply the schema.
+5. Update `docs/04_DATABASE_SCHEMA.md`.
+
+## Troubleshooting
+
+### Database connection refused
+
+- Confirm PostgreSQL is running: `docker compose ps`.
+- Confirm the host and port. Compose exposes `5433` on the host and `5432` inside
+  the network.
+- Inside Compose, `DB_HOST` must be `postgres`.
+
+### Migration fails on an old volume
+
+The repository previously used a different schema. For local development, remove
+the volume:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+### Port already in use
+
+Change the host port mapping in `docker-compose.yml` or stop the conflicting
+process.
+
+### Code execution fails
+
+- Confirm the language toolchain exists in the container.
+- Check the timeout.
+- Review `compileOutput` in the response.
+
+### CORS errors
+
+Add the frontend origin to `CORS_ORIGINS` and restart the API.
+
+## Related Documents
+
+- `docs/02_BACKEND_PLAN.md`
+- `docs/04_DATABASE_SCHEMA.md`
+- `docs/05_API_SPECIFICATION.md`
+- `docs/06_TECH_DECISIONS.md`

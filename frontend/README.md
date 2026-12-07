@@ -1,292 +1,170 @@
 # ShadowCoders Frontend
 
-A modern Next.js 16 application built with React 18, TypeScript, and Tailwind CSS. Features a comprehensive online examination system with support for multiple question types, real-time code execution, and AI-powered question generation.
+The frontend is a Next.js 16 application built with React 19, TypeScript 6, and
+Tailwind CSS 4. It provides the student exam experience and the administrator
+console.
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
-- **Node.js** 18+ (recommended 20+)
-- **npm** or **yarn** package manager
-- **Backend API** running on `http://localhost:4000`
+- Node.js 22 or newer
+- npm
+- Backend API available at `http://localhost:8080`
 
 ### Installation
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Create .env.local file and configure environment variables
-# Set at minimum: NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api
-
-# 3. Start development server
+cp .env.local.example .env.local   # if present, otherwise create .env.local
 npm run dev
 ```
 
-The application will start on `http://localhost:3000`
+The application starts at `http://localhost:3000`.
 
-## 📁 Project Structure
+## Environment Variables
 
-```
-frontend/
-├── app/                      # Next.js App Router
-│   ├── admin/                # Admin pages
-│   │   ├── dashboard/        # Admin dashboard
-│   │   ├── exams/            # Exam management
-│   │   ├── attempts/         # View attempts
-│   │   ├── submissions/      # View submissions
-│   │   ├── review/           # Review submissions
-│   │   ├── rubrics/          # Rubric management
-│   │   └── profile/          # Admin profile
-│   ├── student/              # Student pages
-│   │   ├── dashboard/        # Student dashboard
-│   │   ├── exams/            # Available exams
-│   │   ├── attempts/         # Exam attempts
-│   │   ├── results/          # Exam results
-│   │   └── profile/          # Student profile
-│   ├── login/                # Login page
-│   ├── layout.tsx            # Root layout
-│   ├── page.tsx              # Landing page
-│   └── globals.css           # Global styles
-├── components/               # React components
-│   ├── admin/                # Admin components
-│   │   ├── AdminHeader.tsx   # Admin header
-│   │   ├── exam/             # Exam management components
-│   │   ├── question/         # Question management components
-│   │   └── GenerateAiQuestionsModal.tsx
-│   ├── student/              # Student components
-│   │   ├── StudentHeader.tsx # Student header
-│   │   ├── exam/             # Exam-taking components
-│   │   └── questions/        # Question components
-│   ├── layout/               # Layout components
-│   │   ├── AdminSidebar.tsx  # Admin sidebar
-│   │   └── StudentSidebar.tsx # Student sidebar
-│   ├── Landing/              # Landing page components
-│   ├── ui/                   # UI components
-│   │   ├── Button.tsx        # Button component
-│   │   ├── Input.tsx         # Input component
-│   │   ├── Modal.tsx         # Modal component
-│   │   ├── Toast.tsx         # Toast notification
-│   │   └── ConfirmationDialog.tsx
-│   └── utils/                # Utility components
-├── context/                  # React contexts
-│   ├── AuthContext.tsx       # Authentication context
-│   ├── ToastContext.tsx      # Toast notifications
-│   └── ConfirmationContext.tsx
-├── hooks/                    # Custom React hooks
-│   ├── useAnswerManagement.ts
-│   ├── useCheatingPrevention.ts
-│   ├── useConfirmation.ts
-│   ├── useExamAttemptData.ts
-│   ├── useExamLocalStorage.ts
-│   ├── useExamSubmission.ts
-│   ├── useFullscreenManagement.ts
-│   └── useToast.ts
-├── lib/                      # Library utilities
-│   ├── api.ts                # API client (axios)
-│   ├── api-admin.ts          # Admin API client
-│   └── google-auth.ts        # Google OAuth
-├── utils/                    # Utility functions
-│   ├── answerFormatting.ts
-│   ├── examCalculations.ts
-│   ├── examDataUtils.ts
-│   ├── examQuestionUtils.ts
-│   ├── examSectionUtils.ts
-│   └── fullscreenUtils.ts
-├── types/                    # TypeScript types
-│   ├── exam.ts               # Exam types
-│   └── index.ts              # Common types
-├── constants/                # Constants
-├── public/                   # Static assets
-│   ├── fonts/                # Custom fonts
-│   ├── images/               # Images
-│   └── videos/               # Videos
-├── proxy.ts                  # Next.js proxy configuration
-├── next.config.ts            # Next.js configuration
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
-## 🔧 Environment Variables
-
-Create a `.env.local` file in the `frontend/` directory:
+Create `frontend/.env.local`:
 
 ```env
-# API Configuration
-# Backend API base URL
-NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api
-
-# Google OAuth (Optional)
-# Get your credentials from: https://console.cloud.google.com/apis/credentials
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api/v1
+NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_USE_API_PROXY=false
+ALLOWED_DEV_ORIGINS=localhost:3000
 ```
 
-## 📚 Key Features
+| Variable | Purpose |
+| -------- | ------- |
+| `NEXT_PUBLIC_API_BASE_URL` | API base used by the Axios client |
+| `NEXT_PUBLIC_API_URL` | API origin used by rewrites and socket configuration |
+| `NEXT_PUBLIC_USE_API_PROXY` | Enables server-side rewrites in production |
+| `ALLOWED_DEV_ORIGINS` | Comma-separated development origins |
+
+## Project Structure
+
+```text
+frontend/
+├── app/                  Next.js App Router
+│   ├── admin/            Administrator console
+│   ├── student/          Student portal
+│   ├── login/            Authentication page
+│   └── layout.tsx        Root layout
+├── components/           React components
+│   ├── admin/            Admin feature components
+│   ├── student/          Student feature components
+│   ├── ui/               Reusable UI primitives
+│   └── Landing/          Landing page components
+├── context/              React context providers
+├── hooks/                Custom hooks
+├── lib/                  API client and utilities
+├── types/                TypeScript types
+├── utils/                Helper functions
+├── workers/              Browser workers
+└── package.json
+```
+
+## Features
 
 ### Authentication
 
-- **Email/Password Login** - Traditional login with email and password
-- **Google OAuth** - Login with Google account
-- **JWT Token Management** - Automatic token refresh
-- **Role-based Access** - Different views for students and staff
-- **Protected Routes** - Middleware-based route protection
+- Email and password login
+- JWT access token with automatic refresh
+- Refresh token stored in an HTTP-only cookie
+- Role-based views for students and staff
+- Protected routes
 
-### Exam Management (Admin)
+### Administrator Console
 
-- **Create Exams** - Create exams with multiple sections
-- **Manage Questions** - Add, edit, delete questions
-- **Question Types** - MCQ, Coding, Essay questions
-- **AI Question Generation** - Generate questions using Google Gemini with model fallback chain
-- **Assign Exams** - Assign exams to specific students or all students
-- **Publish Exams** - Publish exams for students to take
-- **View Submissions** - View and review student submissions
-- **Export Results** - Export exam results to Excel
+- Exam creation and editing
+- Section and question management
+- Question generation
+- Assignment and publishing
+- Submission review and manual grading
+- Rubrics and evaluation
+- Analytics dashboards
+- Points and redemption approval
+- Reports and templates
+- Excel export
 
-### Exam Taking (Student)
+### Student Portal
 
-- **View Available Exams** - List all available exams
-- **Start Exam** - Start an exam attempt
-- **Answer Questions** - Answer MCQ, coding, and essay questions
-- **Run Code** - Test code against test cases via backend queue execution APIs
-- **Timer** - Real-time exam timer
-- **Auto-save** - Auto-save answers to localStorage
-- **Fullscreen Mode** - Fullscreen requirement for exams
-- **Submit Exam** - Submit exam for grading
-- **View Results** - View exam results and scores
+- Assigned exam list
+- Timed attempts with autosave
+- Multiple question types
+- Code execution against test cases
+- Proctoring signals
+- Results and leaderboards
+- Points and redemption history
 
 ### Question Types
 
-- **MCQ** - Multiple choice questions with single or multiple correct answers
-- **Coding** - Coding questions with test cases and code execution
-- **Essay** - Essay questions with word limit
+- Multiple choice
+- Coding
+- SQL
+- Essay
+- Speaking
+- Listening
+- Reading
+- Fill in the blank
 
-### Code Execution
-
-- **BullMQ + Docker Sandbox** - Execute code through backend queue workers
-- **Multiple Languages** - Support for JavaScript, Python, Java, C++, etc.
-- **Test Cases** - Run code against test cases
-- **Queue System** - Manage concurrent code executions
-- **Real-time Feedback** - Get immediate feedback on code execution
-
-## 🛠️ Available Scripts
+## Scripts
 
 ```bash
-# Development
-npm run dev        # Start development server with Turbopack
-npm run build      # Build for production
-npm run start      # Start production server
-npm run lint       # Run ESLint
+npm run dev          Start the development server
+npm run dev:local    Start on localhost only
+npm run build        Create a production build
+npm run start        Run the production server
+npm run lint         Run ESLint
+npm test             Run Vitest in watch mode
+npx vitest run       Run Vitest once
+npm run test:e2e     Run Playwright tests
 ```
 
-## 🏗️ Architecture
+## Architecture
 
-### Next.js App Router
+- Next.js App Router with server and client components
+- Feature-based component organization
+- React Context for authentication and UI state
+- Axios client with request and response interceptors
+- Zod and React Hook Form for form validation
+- Tailwind CSS for styling
+- Recharts for analytics visualizations
+- Monaco Editor for coding questions
 
-- **App Router** - Next.js 16 App Router with React Server Components
-- **Server Components** - Server-side rendering for better performance
-- **Client Components** - Client-side interactivity where needed
-- **Route Protection** - Middleware-based route protection
-- **API Integration** - Axios-based API client
-
-### Component Structure
-
-- **Page Components** - Route pages in `app/` directory
-- **Feature Components** - Feature-specific components in `components/`
-- **UI Components** - Reusable UI components in `components/ui/`
-- **Layout Components** - Layout components in `components/layout/`
-
-### State Management
-
-- **React Context** - Context API for global state
-- **React Hooks** - Custom hooks for reusable logic
-- **Local Storage** - LocalStorage for persistent data
-- **Server State** - Server state management with API calls
-
-### Styling
-
-- **Tailwind CSS** - Utility-first CSS framework
-- **Custom Fonts** - Custom fonts in `public/fonts/`
-- **Responsive Design** - Mobile-first responsive design
-- **Dark Mode** - Support for dark mode (future)
-
-## 🔒 Security
-
-- **JWT Authentication** - Token-based authentication
-- **HTTP-only Cookies** - Secure cookie storage for refresh tokens
-- **CORS Protection** - CORS configured on backend
-- **Route Protection** - Middleware-based route protection
-- **Input Validation** - Zod validation on frontend
-- **XSS Protection** - React's built-in XSS protection
-
-## 📝 Code Standards
-
-- **TypeScript** - Strict TypeScript configuration
-- **ESLint** - ESLint for code quality
-- **Component Structure** - Consistent component structure
-- **Naming Conventions** - camelCase for variables, PascalCase for components
-- **Code Organization** - Feature-based code organization
-
-## 🧪 Testing
-
-### Development Testing
+## Testing
 
 ```bash
-# Start development server
-npm run dev
-
-# Test in browser
-# Navigate to http://localhost:3000
-```
-
-### API Integration
-
-- **API Client** - Axios-based API client in `lib/api.ts`
-- **Error Handling** - Centralized error handling
-- **Token Refresh** - Automatic token refresh
-- **Request Interceptors** - Request/response interceptors
-
-## 🐛 Troubleshooting
-
-### API Connection Issues
-
-- Ensure backend is running on `http://localhost:4000`
-- Check `NEXT_PUBLIC_API_BASE_URL` in `.env.local`
-- Check browser console for CORS errors
-- Verify backend CORS configuration
-
-### Authentication Issues
-
-- Clear browser cookies and localStorage
-- Check JWT token in browser DevTools
-- Verify backend authentication endpoints
-- Check token expiration
-
-### Build Issues
-
-```bash
-# Clear Next.js cache
-rm -rf .next
-
-# Reinstall dependencies
-rm -rf node_modules
-npm install
-
-# Rebuild
-npm run build
-```
-
-### TypeScript Errors
-
-```bash
-# Check TypeScript configuration
 npx tsc --noEmit
-
-# Regenerate types
+npx vitest run
+npm run lint
 npm run build
 ```
 
-## 📄 License
+Vitest handles unit tests. Playwright handles end-to-end tests. The Vitest
+configuration excludes the Playwright `e2e` directory.
 
-ISC
+## Troubleshooting
+
+### API connection failures
+
+- Confirm the backend is running on port 8080.
+- Verify `NEXT_PUBLIC_API_BASE_URL` points to `/api/v1`.
+- Check CORS settings on the backend.
+
+### Authentication problems
+
+- Clear cookies and local storage.
+- Confirm the refresh token cookie is present.
+- Verify the backend clock and token expiry.
+
+### Build problems
+
+```bash
+rm -rf .next node_modules
+npm install
+npm run build
+```
+
+## License
+
+MIT. See the repository root `LICENSE`.

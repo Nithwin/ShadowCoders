@@ -70,5 +70,11 @@
   "overrides": {
     "ws": "^8.23.1",
     "dompurify": "^3.5.1"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nithwin/exam-portal.git"
+  },
+  "author": "Nithwin V M"
 }

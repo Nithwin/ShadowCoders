@@ -132,8 +132,8 @@ Create a `.env.local` file in the frontend directory:
 
 ```env
 # API Configuration
-NEXT_PUBLIC_API_URL=http://localhost:4000
-NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api
+NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api/v1
 
 # Google OAuth (optional)
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-google-client-id
@@ -273,7 +273,7 @@ function ExamsList({ exams, loading }: Props) {
 ```typescript
 // Example: Data fetching component
 <DataFetcher
-  url="/api/exams"
+  url="/student/exams"
   render={(data, loading, error) => (
     loading ? <Spinner /> : <ExamsList exams={data} />
   )}

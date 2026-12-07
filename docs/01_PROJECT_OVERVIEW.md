@@ -1,105 +1,109 @@
-# exam-portal — Master Project Overview
+# Project Overview
 
-> **Status:** Active Development | **Stack:** Go + Next.js 14 + PostgreSQL + Redis + Docker
+> Status: active development
+> Stack: Go 1.26, Next.js 16, PostgreSQL 16, Redis 7, Docker
 
----
+## Goal
 
-## 🎯 Project Goal
+ShadowCoders is a self-hostable online examination and placement training
+platform for engineering institutions. It supports exam authoring, assigned and
+timed attempts, automated and manual grading, proctoring event capture, analytics,
+and student reward workflows.
 
-A high-performance, multi-tenant online exam and placement training platform for engineering colleges.
-Built to be self-hosted OR deployed as a SaaS product.
+## Repository Structure
 
----
-
-## 📁 Repository Structure
-
-```
+```text
 exam-portal/
-├── backend/           ← Go REST API server (main backend)
-├── code-executor/     ← Standalone Go code execution microservice
-├── frontend/          ← Next.js 14 student + admin portal
-├── dsa_questions.json ← DSA question seed data
-├── docs/              ← All planning and architecture documents
-│   ├── 01_PROJECT_OVERVIEW.md       ← This file
-│   ├── 02_BACKEND_PLAN.md           ← Go backend detailed plan
-│   ├── 03_CODE_EXECUTOR_PLAN.md     ← Code execution service plan
-│   ├── 04_DATABASE_SCHEMA.md        ← PostgreSQL schema design
-│   ├── 05_API_REFERENCE.md          ← All API endpoints reference
-│   └── 06_TECH_DECISIONS.md         ← Technology choices explained
-└── README.md          ← Public-facing README
+├── backend/           Go REST API server
+│   ├── cmd/server/    Process entrypoint
+│   ├── internal/      API, config, database, models
+│   ├── pkg/jwt/       Token package
+│   └── scripts/       Smoke test
+├── frontend/          Next.js student and administrator portal
+├── docs/              Planning, schema, API, and decision documents
+├── .github/           CI and contribution templates
+├── docker-compose.yml
+├── ARCHITECTURE.md
+├── README.md
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── LICENSE
 ```
 
----
+## Architecture Overview
 
-## 🏗️ Architecture Overview
-
-```
-┌─────────────────────────────────────────────────┐
-│              Next.js 14 Frontend                │
-│    (Admin Portal + Student Exam Interface)      │
-└────────────────────┬────────────────────────────┘
-                     │ HTTP REST
-                     ▼
-┌─────────────────────────────────────────────────┐
-│         Go Backend API  :8080                   │
-│  Gin + GORM + JWT + Redis Cache                 │
-│  Auth | Exams | Attempts | Proctoring           │
-│  Grading | Users | Points | Notifications       │
-└──────────┬──────────────────────────────────────┘
-           │ Redis Queue (Asynq)
-           ▼
-┌─────────────────────────────────────────────────┐
-│     Code Executor Service  :9090                │
-│  Go HTTP Server + Docker Sandbox + Redis        │
-│  Runs on multiple devices → Load balanced       │
-│  Each device picks jobs from shared Redis queue │
-└─────────────────────────────────────────────────┘
-           │
-           ▼
-┌─────────────────────────────────────────────────┐
-│         PostgreSQL Database                     │
-│  Single DB with multi-tenant isolation          │
-└─────────────────────────────────────────────────┘
+```text
++------------------------------+
+| Next.js frontend (port 3000) |
+| Student and admin interfaces |
++--------------+---------------+
+               | HTTP JSON
+               v
++------------------------------+
+| Go API (port 8080)           |
+| chi + net/http + GORM        |
+| Auth, exams, attempts,       |
+| grading, analytics, rewards  |
++--------------+---------------+
+               |
+               v
++------------------------------+
+| PostgreSQL 16                |
+| Primary data store           |
++------------------------------+
 ```
 
----
+Redis runs alongside the stack for optional future queue and cache workloads. The
+current API does not require it.
 
-## 🧩 Service Breakdown
+## Services
 
 | Service | Port | Language | Role |
-|---|---|---|---|
-| **frontend** | 3000 | Next.js 14 | Admin + Student UI |
-| **backend** | 8080 | Go | Main REST API + business logic |
-| **code-executor** | 9090 | Go | Sandboxed code runner |
-| **PostgreSQL** | 5432 | — | Relational data store |
-| **Redis** | 6379 | — | Job queue + caching + rate limiting |
+| ------- | ---- | -------- | ---- |
+| frontend | 3000 | Next.js 16 | Student and administrator UI |
+| backend | 8080 | Go 1.26 | REST API and business logic |
+| postgres | 5433 host, 5432 container | PostgreSQL 16 | Relational data store |
+| redis | 6380 host, 6379 container | Redis 7 | Optional cache and queue capacity |
 
----
+## Technology Summary
 
-## 🛠️ Tech Stack Summary
+| Concern | Tool | Reason |
+| ------- | ---- | ------ |
+| HTTP router | chi v5 | Thin router with net/http compatibility |
+| ORM | GORM 1.31 | Model-driven development and automatic migrations |
+| Database | PostgreSQL 16 | Relational integrity, JSON support, transactions |
+| Authentication | JWT and bcrypt | Stateless access tokens and strong password hashing |
+| Refresh tokens | JWT plus SHA-256 hash storage | Rotation-friendly and safe against database leaks |
+| Excel export | excelize | Standards-compliant XLSX generation |
+| Frontend | Next.js 16 and React 19 | App Router, server rendering, modern React |
+| Language | TypeScript 6 | Type safety across the frontend |
+| Styling | Tailwind CSS 4 | Utility-first styling |
+| Unit tests | Vitest 5 | Fast frontend test runner |
+| Containerization | Docker and Compose | Reproducible development and deployment |
 
-| Concern | Tool | Why |
-|---|---|---|
-| **Go Web Framework** | Gin | Most popular, battle-tested, fast |
-| **Database ORM** | GORM | Prisma-like for Go; automatic migrations |
-| **Migrations** | golang-migrate | SQL migration files with version control |
-| **Auth** | JWT (golang-jwt/jwt) | Stateless, scalable |
-| **Password Hashing** | bcrypt | Secure, standard |
-| **Job Queue** | Asynq (Redis-based) | Like BullMQ but for Go |
-| **Caching** | go-redis | Rate limiting, session cache |
-| **Code Sandbox** | Docker SDK for Go | Spin up isolated containers |
-| **Config** | Viper | 12-factor app configuration |
-| **Logging** | Zap (Uber) | Structured, performant logging |
-| **Validation** | go-playground/validator | Request body validation |
-| **Testing** | testify + httptest | Unit + integration tests |
-| **Containerization** | Docker + Docker Compose | Dev and prod environments |
-| **Orchestration** | Kubernetes (future) | Scale code-executor pods |
+## Implemented Capabilities
 
----
+- Authentication and role-based authorization
+- Exam, section, question, and assignment management
+- Standard and dynamic exam attempts
+- Automated multiple choice and coding grading
+- Manual evaluation and re-evaluation
+- Analytics and leaderboards
+- Points, redemption, and notifications
+- Proctoring event capture
+- Templates, assets, reports, and Excel export
+- LeetCode statistics sync
+- Health checks and structured logging
 
-## 🔐 License
+## Planned or Simplified
 
-**Proprietary — All Rights Reserved**
+- WebSocket transport for live monitoring and notifications
+- External AI provider integration
+- Per-submission container isolation for code execution
+- Email delivery
 
-This is a private commercial product. No open-source license applies.
-See `LICENSE` for full proprietary notice.
+## License
+
+MIT. See `LICENSE`.

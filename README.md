@@ -1,508 +1,389 @@
-# ShadowCoders - Online Examination Platform
+# ShadowCoders
 
-A comprehensive online examination platform built with Next.js 16 and a Go (chi + net/http) API, featuring multiple question types, automated grading, AI-powered question generation, and real-time monitoring capabilities.
+ShadowCoders is an online examination platform for educational institutions. It
+supports multiple question types, timed and sectioned exams, automated and manual
+grading, proctoring event capture, analytics, points and redemption workflows,
+and a Next.js student and administrator portal.
 
-## 🌟 Unique Features (Not Available in Other Platforms)
+The backend is written in Go using chi and net/http with PostgreSQL via GORM. The
+frontend is a Next.js application using React and TypeScript.
 
-### 1. **Hybrid Code Execution with Client-Side Offloading**
-- Students can run code on their own machines instead of the server
-- Automatic detection and switching between local/server execution
-- **The Advantage:** HackerRank, LeetCode, Codechef only use server-side execution. We reduce server load by 80-90% while maintaining security.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Go](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://go.dev)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://www.postgresql.org)
 
-### 2. **Adaptive Learning with IRT + Dynamic Question Pools**
-- Real-time difficulty adjustment using Item Response Theory (IRT)
-- Questions selected from pools based on performance patterns (time taken + correctness)
-- Every student gets a personalized exam path
-- **The Advantage:** Moodle has question banks, Khan Academy has adaptive learning, but combining IRT-based adjustment with dynamic pool selection in real-time is unique.
+## Table of Contents
 
-### 3. **Browser-Based Eye/Head Tracking (Client-Side Processing)**
-- Eye gaze and head movement tracking using MediaPipe Face Landmarker
-- Real-time face detection with 478 facial landmarks
-- Eye Aspect Ratio (EAR) calculation for blink/closed eye detection
-- Head pose estimation (yaw, pitch angles)
-- Gaze direction analysis
-- Multiple face detection (catches cheating with helpers)
-- All processing happens in the browser - no video streaming to servers
-- Automatic fallback to basic detection if GPU unavailable
-- **The Advantage:** Proctorio, ProctorU, Honorlock stream video to their servers (privacy concerns + costly). We process everything client-side using Google's MediaPipe AI.
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Repository Layout](#repository-layout)
+- [Quick Start](#quick-start)
+- [Configuration](#configuration)
+- [API](#api)
+- [Database](#database)
+- [Code Execution](#code-execution)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Project Status](#project-status)
+- [Contributing](#contributing)
+- [Security](#security)
+- [License](#license)
 
-### 4. **Gamification with Real-World Institutional Rewards**
-- Students redeem points for leave days, certificates, institutional benefits
-- Admin approval workflow with notification system
-- **The Advantage:** Duolingo has points for badges. Canvas has badges. But exchanging academic points for real institutional benefits (leave days) is unique.
-
-### 5. **LeetCode Profile Integration in Exam Platform**
-- Real-time sync with LeetCode profiles (solve counts, contest ratings, rankings)
-- Combines external competitive programming data with internal exam performance
-- **The Advantage:** No exam platform (Moodle, Canvas, Blackboard) integrates external competitive programming achievements.
-
-### 6. **P2P WebRTC Meetings with AI-Generated Summaries**
-- Serverless peer-to-peer video calls (no video server needed)
-- AI-powered meeting summary generation using Gemini
-- **The Advantage:** Zoom/Teams use centralized servers. We use P2P (95% bandwidth cost reduction) + AI summaries in one platform.
-
-### 7. **Offline LAN Deployment with Mobile Access**
-- Entire platform runs on local network without internet
-- One-click PowerShell scripts for mobile device access
-- **The Advantage:** Modern platforms (Canvas, Blackboard, Moodle Cloud) require internet. We enable complete offline operation.
-
-### 8. **Multi-Provider AI with Intelligent Fallback Chain**
-- Advanced LLM Engine → Gemini 2.5-flash → Gemini 1.5-flash → Gemini 1.5-pro
-- Automatic model switching on failure for 99.9% uptime
-- **The Advantage:** Most platforms use single AI provider. Our multi-model redundancy ensures continuous operation.
-
-### 9. **11 Anti-Cheating Mechanisms Using Only Browser APIs**
-- Comprehensive protection (tab switching, dual monitors, DevTools, etc.) without paid services
-- **The Advantage:** Achieving Proctorio-level security ($5-15/exam) using $0 native browser APIs.
-
-### 10. **Dynamic vs Static Exam Modes**
-- Static: Fixed questions for all students
-- Dynamic: Questions from pool + adaptive difficulty
-- **The Advantage:** Most platforms are either/or. We offer both modes in one platform with seamless switching.
-
----
-
-## 🚀 Quick Start
-**Production Users (Ubuntu):** Check the [Ubuntu Production Guide](./STARTUP_GUIDE.md) for management commands and exam readiness tips.
-
-### Prerequisites
-
-- **Node.js**: 18+ (recommended 20+)
-- **PostgreSQL**: Database (Supabase recommended)
-- **npm** or **yarn**: Package manager
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd ShadowCoders
-   ```
-
-2. **Backend Setup (Docker, recommended)**
-   ```bash
-   docker compose up -d postgres backend
-   # API: http://localhost:8080
-   # Postgres: localhost:5433
-   ```
-
-   Or run it directly with Go:
-   ```bash
-   cd backend
-   cp .env.example .env   # set JWT_SECRET / DB_* / SEED_ADMIN_*
-   go run ./cmd/server
-   ```
-
-3. **Frontend Setup**
-   ```bash
-   cd frontend
-   npm install
-   # Create .env.local (see Environment Variables)
-   npm run dev
-   ```
-
-4. **Access the Application**
-   - Frontend: `http://localhost:3000`
-   - Backend: `http://localhost:8080`
-   - Admin Dashboard: `http://localhost:3000/admin/dashboard`
-   - Student Portal: `http://localhost:3000/student/dashboard`
-
-### 4. Nginx Reverse Proxy (Optional but Recommended)
-```bash
-sudo apt install nginx -y
-# Configure /etc/nginx/sites-available/default to proxy port 3000 (frontend) and 8080 (backend)
-```
-
-## 🐧 One-Click Installer (Ubuntu)
-
-For a fresh Ubuntu system, you can use the automated installer script which sets up Node.js, Java, Python, Postgres, Redis, and builds the application.
-
-1. **Copy the script**
-   Copy `deploy-ubuntu.sh` to your server.
-
-2. **Run the installer**
-   ```bash
-   chmod +x deploy-ubuntu.sh
-   ./deploy-ubuntu.sh
-   ```
-
-3. **Start the server**
-   ```bash
-   ./start_server.sh
-   ```
-
-## 🐧 Manual Production Setup (Linux)
-
-## 📚 Documentation
-
-### Architecture & Design
-
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)** - Complete system architecture documentation
-  - System architecture overview
-  - Technology stack
-  - Backend architecture
-  - Frontend architecture
-  - Database schema
-  - Authentication & authorization
-  - API design
-  - Real-time features
-  - Security features
-  - Deployment architecture
-
-### Developer Guides
-
-- **[Backend Developer Guide](./backend/DEVELOPER_GUIDE.md)** - Complete backend documentation
-  - Project structure
-  - Module architecture
-  - API documentation
-  - Database models
-  - Authentication & authorization
-  - Error handling
-  - Code execution
-  - AI integration
-  - Testing & deployment
-
-- **[Frontend Developer Guide](./frontend/DEVELOPER_GUIDE.md)** - Complete frontend documentation
-  - Project structure
-  - Next.js App Router
-  - Component architecture
-  - State management
-  - API integration
-  - Authentication
-  - Custom hooks
-  - Styling
-  - Testing & deployment
-
-### Quick References
-
-- **[Backend README](./backend/README.md)** - Backend quick start and API reference
-- **[Frontend README](./frontend/README.md)** - Frontend quick start and overview
-- **[USER MANUAL](./USER_MANUAL.md)** - Guide for Students and Admins
-
-## 🏗️ Project Structure
-
-```
-ShadowCoders/
-├── backend/                # Go API Server (chi + net/http + GORM)
-│   ├── cmd/server/        # Application entrypoint
-│   ├── internal/          # API handlers, config, models, database
-│   ├── pkg/               # Shared JWT package
-│   ├── scripts/           # Smoke tests & utilities
-│   └── Dockerfile
-│
-├── frontend/              # Next.js Frontend Application
-│   ├── app/              # Next.js App Router
-│   ├── components/       # React components
-│   ├── hooks/            # Custom React hooks
-│   ├── context/          # React context providers
-│   ├── lib/              # Utilities & services
-│   ├── utils/            # Helper functions
-│   └── package.json
-│
-├── ARCHITECTURE.md        # System architecture documentation
-├── README.md              # This file
-└── package.json           # Root package.json (optional)
-```
-
-## ✨ Features
-
-### Question Types
-
-- **MCQ**: Multiple Choice Questions with single/multiple correct answers
-- **Coding**: Programming questions with automated code execution
-- **Essay**: Long-form text answers with manual grading
-- **Speaking**: Audio recording questions
-- **Listening**: Audio-based comprehension questions
-- **Reading**: Text-based comprehension questions
-- **Fill-in-the-blank**: Cloze test questions
+## Features
 
 ### Exam Management
 
-- **Flexible Timing**: Overall timer, per-section timer, or both
-- **Section Management**: Organize questions into sections
-- **Assignment Control**: Assign exams to specific students or cohorts
-- **Attempt Limits**: Control maximum attempts per exam
-- **Randomization**: Randomize question order
-- **Negative Marking**: Configure negative marks for wrong answers
+- Create, update, publish, close, and delete exams
+- Assign exams to all students, cohorts, specific student IDs, or registration numbers
+- Overall timing, per-section timing, or both
+- Section lock policies and question randomization
+- Configurable attempt limits, negative marking, and allowed languages
+- Static and dynamic exam modes
 
-### Grading & Evaluation
+### Question Types
 
-- **Automated Grading**: Real-time code execution and automated scoring
-- **Manual Grading**: Rubric-based evaluation for subjective questions
-- **AI Grading**: AI-powered evaluation (future)
-- **Hybrid Grading**: Combination of automated and manual grading
-- **Detailed Feedback**: Provide feedback for each question
+- Multiple choice
+- Coding
+- SQL
+- Essay
+- Speaking
+- Listening
+- Reading
+- Fill in the blank
 
-### Real-time Monitoring
+### Attempts and Grading
 
-- **Live Activity Tracking**: Monitor student activity in real-time
-- **Progress Tracking**: Track student progress through exam
-- **Status Indicators**: See active, idle, and submitted students
-- **Connection Status**: Monitor student connection status
-- **Modern Dashboard**: Interact with data via responsive charts and Bento Grid layout
+- Start, resume, autosave, submit, and force-submit attempts
+- Server-side multiple choice grading
+- Code execution against visible or hidden test cases
+- Manual evaluation with rubrics
+- Score override and re-evaluation workflows
+- Leaderboards and rank calculation
+- Excel export of exam results
 
-### Security & Anti-cheating
+### Analytics and Operations
 
-- **Fullscreen Enforcement**: Force fullscreen during exams
-- **Tab Switch Detection**: Detect and warn on tab switches
-- **Copy/Paste Prevention**: Disable copy/paste functionality
-- **Keyboard Shortcut Blocking**: Block common shortcuts
-- **Developer Tools Detection**: Warn when dev tools are opened
-- **Audio Monitoring**: Monitor for suspicious audio activity
+- Exam statistics, question metrics, performance trends, and time analysis
+- Student insights, activity calendar, and streak statistics
+- Notifications, points history, and redemption approvals
+- Proctoring event capture and summaries
+- System resource reporting
+- Template reuse for exam structures
 
-### Local Code Execution
+### Platform
 
-- **Client-Side Offloading**: Students can run code on their own machines instead of the server to reduce load.
-- **Local Runner**: Students run a lightweight Node.js script (`scripts/local-runner.js`) that the exam page connects to.
-- **Auto-Switching**: The exam interface automatically detects the local runner and switches execution mode.
+- JWT authentication with refresh token rotation storage
+- Role-based access control for students, staff, and administrators
+- Docker Compose stack for PostgreSQL, Redis, and the API
+- Health check endpoint
 
-### AI Integration
-
-- **Question Generation**: Generate questions using Google Gemini AI
-- **Content Creation**: AI-assisted content creation for exams
-- **Smart Recommendations**: AI-powered exam recommendations (future)
-
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Backend
 
-- **Runtime**: Go 1.26+
-- **Framework**: chi router on net/http
-- **Database**: PostgreSQL
-- **ORM**: GORM 1.31
-- **Authentication**: JWT access tokens + SHA-256 hashed refresh tokens + bcrypt passwords
-- **Code Execution**: Python/Node/C/C++/Java sandbox runner
-- **AI Service**: deterministic generator with Gemini-compatible integration point
+| Component | Technology |
+| --------- | ---------- |
+| Language | Go 1.26 |
+| HTTP router | chi v5 on net/http |
+| ORM | GORM 1.31 |
+| Database | PostgreSQL 16 |
+| Authentication | JWT access tokens, SHA-256 hashed refresh tokens, bcrypt passwords |
+| Excel export | excelize |
+| Container | Multi-stage Docker build |
 
 ### Frontend
 
-- **Framework**: Next.js 16.x (React 19)
-- **Language**: TypeScript 6.x
-- **Styling**: Tailwind CSS 4.x
-- **UI Components**: Radix UI
-- **Code Editor**: Monaco Editor
-- **Charts**: Recharts 3.x
-- **State Management**: React Context + Custom Hooks
-- **HTTP Client**: Axios
-- **WebSocket Client**: Socket.IO Client
-- **Form Handling**: React Hook Form + Zod
+| Component | Technology |
+| --------- | ---------- |
+| Framework | Next.js 16 |
+| UI library | React 19 |
+| Language | TypeScript 6 |
+| Styling | Tailwind CSS 4 |
+| Components | Radix UI, Headless UI |
+| Forms | React Hook Form and Zod |
+| Charts | Recharts |
+| Editor | Monaco Editor |
+| Tests | Vitest and Playwright |
 
-## 🔐 Authentication
+### Infrastructure
 
-### User Roles
+- PostgreSQL 16 (Docker)
+- Redis 7 (Docker, optional for current features)
+- Docker Compose
 
-- **Student**: Can take exams, view results
-- **Staff**: Can create exams, grade submissions, monitor exams
+## Repository Layout
 
-### Authentication Flow
-
-1. User logs in with email/password or Google OAuth
-2. Server generates JWT access token and refresh token
-3. Access token stored in memory/localStorage
-4. Refresh token stored in HTTP-only cookie
-5. Access token included in Authorization header for authenticated requests
-6. Refresh token used to obtain new access token when expired
-
-## 📡 API Documentation
-
-### Base URL
-
-- **Development**: `http://localhost:4000/api`
-- **Production**: Set via `NEXT_PUBLIC_API_BASE_URL`
-
-### Authentication
-
-Include JWT token in Authorization header:
+```text
+exam-portal/
+├── backend/
+│   ├── cmd/server/          Application entrypoint
+│   ├── internal/api/        HTTP handlers and middleware
+│   ├── internal/config/     Environment configuration
+│   ├── internal/database/   Connection and migrations
+│   ├── internal/models/     GORM models
+│   ├── pkg/jwt/             Token generation and validation
+│   ├── scripts/             API smoke test
+│   ├── Dockerfile
+│   └── go.mod
+├── frontend/
+│   ├── app/                 Next.js App Router
+│   ├── components/          React components
+│   ├── context/             React context providers
+│   ├── hooks/               Custom hooks
+│   ├── lib/                 API client and utilities
+│   └── package.json
+├── docs/                    Architecture and API documentation
+├── .github/                 CI and issue templates
+├── ARCHITECTURE.md
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── docker-compose.yml
 ```
-Authorization: Bearer <access_token>
+
+## Quick Start
+
+### Prerequisites
+
+- Docker and Docker Compose
+- Go 1.26 or newer for local backend development
+- Node.js 22 or newer and npm for local frontend development
+
+### Start with Docker
+
+```bash
+git clone https://github.com/Nithwin/exam-portal.git
+cd exam-portal
+docker compose up -d
 ```
 
-### Main Endpoints
+Services:
 
-- **Auth**: `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`
-- **Exams**: `/api/admin/exams`, `/api/student/exams`
-- **Attempts**: `/api/student/attempts`, `/api/admin/attempts`
-- **Questions**: `/api/admin/questions`
-- **Grading**: `/api/student/attempts/:id/run-code`
-- **Monitoring**: Socket.IO namespace `/exam-monitoring`
+| Service | Address |
+| ------- | ------- |
+| API | http://localhost:8080 |
+| API health | http://localhost:8080/healthz |
+| PostgreSQL | localhost:5433 |
+| Redis | localhost:6380 |
 
-See [Backend Developer Guide](./backend/DEVELOPER_GUIDE.md) for complete API documentation.
+The compose file seeds an administrator on first startup using the
+`SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` variables. The defaults are for local
+development only; change them before deploying.
 
-## 🗄️ Database
-
-### Database Setup
-
-1. **Using Supabase** (Recommended)
-   - Create a Supabase project
-   - Get connection strings from Supabase dashboard
-   - Set `DATABASE_URL` and `DIRECT_URL` in `.env`
-
-2. **Using Local PostgreSQL**
-   - Install PostgreSQL locally
-   - Create a database
-   - Set `DATABASE_URL` in `.env`
-
-### Database Migrations
+### Run the Backend Locally
 
 ```bash
 cd backend
-npm run prisma:migrate    # Apply migrations
-npm run prisma:generate   # Generate Prisma client
-npm run prisma:studio     # Open Prisma Studio (database GUI)
+cp .env.example .env
+go run ./cmd/server
 ```
 
-## 🚀 Deployment
-
-### Backend Deployment
-
-1. **Build for production**
-   ```bash
-   npm run build
-   ```
-
-2. **Run migrations**
-   ```bash
-   npm run prisma:migrate
-   ```
-
-3. **Start server**
-   ```bash
-   npm start
-   ```
-
-### Frontend Deployment
-
-1. **Build for production**
-   ```bash
-   npm run build
-   ```
-
-2. **Start server**
-   ```bash
-   npm start
-   ```
-
-### Recommended Platforms
-
-- **Backend**: Railway, Render, AWS EC2, DigitalOcean
-- **Frontend**: Vercel, Netlify
-- **Database**: Supabase, AWS RDS, Railway PostgreSQL
-
-### Environment Variables
-
-#### Backend (`.env`)
-
-```env
-# Database
-DATABASE_URL="postgresql://..."
-DIRECT_URL="postgresql://..."  # Optional (Supabase only)
-
-# Server
-PORT=4000
-NODE_ENV=production
-
-# Authentication
-JWT_SECRET="your-secret-key"
-
-# External Services
-GOOGLE_API_KEY="your-google-api-key"
-REDIS_URL="redis://127.0.0.1:6379"
-
-# CORS
-CORS_ORIGINS="https://yourdomain.com"
-```
-
-#### Frontend (`.env.local`)
-
-```env
-# API Configuration
-NEXT_PUBLIC_API_URL="https://api.yourdomain.com"
-NEXT_PUBLIC_API_BASE_URL="https://api.yourdomain.com/api"
-
-# Google OAuth (optional)
-NEXT_PUBLIC_GOOGLE_CLIENT_ID="your-google-client-id"
-```
-
-## 🧪 Testing
-
-### Backend Testing (Future)
-
-```bash
-cd backend
-npm test                  # Run tests
-npm run test:watch        # Watch mode
-npm run test:coverage     # Coverage report
-```
-
-### Frontend Testing (Future)
+### Run the Frontend Locally
 
 ```bash
 cd frontend
-npm test                  # Run tests
-npm run test:watch        # Watch mode
-npm run test:e2e          # E2E tests
+npm install
+npm run dev
 ```
 
-## 📝 Scripts
+Open http://localhost:3000.
 
-### Backend Scripts
+## Configuration
+
+### Backend
+
+Configuration is read from environment variables and an optional `backend/.env`
+file. See `backend/.env.example`.
+
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `PORT` | `8080` | HTTP listen port |
+| `DB_HOST` | `127.0.0.1` | PostgreSQL host |
+| `DB_PORT` | `5433` | PostgreSQL port |
+| `DB_USER` | `postgres` | Database user |
+| `DB_PASSWORD` | `postgres` | Database password |
+| `DB_NAME` | `examportal` | Database name |
+| `DB_SSLMODE` | `disable` | PostgreSQL SSL mode |
+| `JWT_SECRET` | development value | Signing secret for tokens |
+| `UPLOADS_DIR` | `./uploads` | Asset upload directory |
+| `CORS_ORIGINS` | local origins | Comma-separated allowed origins |
+| `SEED_ADMIN_EMAIL` | empty | Optional bootstrap administrator email |
+| `SEED_ADMIN_PASSWORD` | empty | Optional bootstrap administrator password |
+
+### Frontend
+
+| Variable | Description |
+| -------- | ----------- |
+| `NEXT_PUBLIC_API_BASE_URL` | API base URL, for example `http://localhost:8080/api/v1` |
+| `NEXT_PUBLIC_API_URL` | API origin used by rewrites and socket configuration |
+| `NEXT_PUBLIC_USE_API_PROXY` | Enables the Next.js API rewrite in production |
+| `ALLOWED_DEV_ORIGINS` | Comma-separated development origins |
+
+## API
+
+The API is mounted at `/api/v1`. A compatibility mount at `/api` is also
+available for older clients.
+
+```text
+Authorization: Bearer <access_token>
+```
+
+Primary route groups:
+
+| Group | Base path |
+| ----- | --------- |
+| Authentication | `/api/v1/auth` |
+| Users | `/api/v1/users` |
+| Student exams and attempts | `/api/v1/student` |
+| Admin exams and questions | `/api/v1/admin` |
+| Grading and execution | `/api/v1/grading`, `/api/v1/execution` |
+| Proctoring | `/api/v1/proctoring` |
+| Analytics | `/api/v1/admin/analytics`, `/api/v1/student/analytics` |
+| Points and redemption | `/api/v1/student/points`, `/api/v1/student/redeem` |
+| Notifications | `/api/v1/notifications` |
+| Reports | `/api/v1/reports` |
+| LeetCode | `/api/v1/leetcode` |
+| Templates | `/api/v1/admin/templates` |
+| Health | `/healthz`, `/api/v1/healthz` |
+
+Errors use a consistent shape:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Descriptive message"
+  }
+}
+```
+
+See `docs/05_API_SPECIFICATION.md` and `backend/scripts/smoke_test.py` for the
+current endpoint surface.
+
+## Database
+
+The schema is defined by GORM models in `backend/internal/models/models.go` and
+created automatically on startup with `AutoMigrate`. Composite unique indexes and
+the legacy refresh token table migration are handled in
+`backend/internal/database/database.go`.
+
+The database starts empty. Create an administrator with the seed environment
+variables or by promoting a registered user in the database.
+
+## Code Execution
+
+The API can execute submissions in Python, JavaScript, C, C++, and Java. The
+container image installs the required runtimes and compilers.
+
+Execution details:
+
+- Runs in a temporary directory with a timeout
+- Compares trimmed standard output against expected output
+- Supports visible and hidden test cases
+- Returns per-test case results for the UI
+
+The current implementation uses a constrained local process. For production use
+with untrusted code, place execution inside a dedicated container or VM boundary.
+
+## Testing
+
+### Backend
 
 ```bash
-npm run dev               # Start development server
-npm run build             # Build for production
-npm run start             # Start production server
-npm run prisma:generate   # Generate Prisma client
-npm run prisma:migrate    # Run migrations
-npm run prisma:studio     # Open Prisma Studio
-npm run create:user      # Create admin user
-npm run add:students     # Add students from CSV
+cd backend
+go build ./...
+go vet ./...
 ```
 
-### Frontend Scripts
+End-to-end API smoke test:
 
 ```bash
-npm run dev               # Start development server
-npm run dev:local         # Local development (localhost only)
-npm run build             # Build for production
-npm run start             # Start production server
-npm run lint              # Run ESLint
+docker compose up -d
+python3 backend/scripts/smoke_test.py
 ```
 
-## 🤝 Contributing
+The smoke test exercises authenticated and administrative flows across auth,
+exams, questions, sections, attempts, grading, analytics, points, redemption,
+proctoring, reports, rubrics, templates, assets, exports, and code execution.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+### Frontend
 
-## 📄 License
+```bash
+cd frontend
+npx tsc --noEmit
+npx vitest run
+npm run lint
+npm run build
+```
 
-This project is licensed under the ISC License.
+## Deployment
 
-## 👥 Authors
+### Docker Compose
 
-- ShadowCoders Team
+```bash
+docker compose up -d --build
+```
 
-## 🙏 Acknowledgments
+### Environment
 
-- Prisma for the excellent ORM
-- Next.js team for the amazing framework
-- React team for the incredible library
-- All contributors and users of this project
+Set production values before deployment:
 
-## 📞 Support
+- A strong `JWT_SECRET`
+- Non-default database credentials
+- A restrictive `CORS_ORIGINS`
+- Seed administrator credentials only for initial bootstrap, then remove them
+- TLS termination at a reverse proxy
 
-For support, please open an issue on GitHub or contact the development team.
+### Reverse Proxy
 
-## 🔗 Links
+Proxy the frontend on port 3000 and the API on port 8080. Preserve the
+`Authorization` header and forward client IP information if rate limiting is
+enabled.
 
-- [Architecture Documentation](./ARCHITECTURE.md)
-- [Backend Developer Guide](./backend/DEVELOPER_GUIDE.md)
-- [Frontend Developer Guide](./frontend/DEVELOPER_GUIDE.md)
-- [Backend API Documentation](./backend/README.md)
+## Project Status
 
----
+Implemented:
 
-**Last Updated**: January 2026
-**Version**: 2.1.0 (Stability & Security Update)
+- Authentication and authorization
+- Exam, question, section, attempt, and grading workflows
+- Analytics, points, redemption, reports, proctoring, templates, and assets
+- Excel export and code execution
+
+Planned or intentionally simplified:
+
+- Real-time WebSocket transport for notifications and monitoring. Events are
+  persisted in the database; the frontend socket transport remains disabled.
+- External AI provider integration. The generation endpoint currently returns a
+  deterministic fallback question set.
+- Per-submission container isolation for code execution.
+- Email delivery for notifications.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) for setup,
+coding standards, testing, and pull request guidance.
+
+All participants must follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
+
+## Security
+
+Report vulnerabilities privately according to [SECURITY.md](./SECURITY.md). Do
+not open public issues for security problems.
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
+
+## Documentation
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md)
+- [docs/01_PROJECT_OVERVIEW.md](./docs/01_PROJECT_OVERVIEW.md)
+- [docs/02_BACKEND_PLAN.md](./docs/02_BACKEND_PLAN.md)
+- [docs/03_CODE_EXECUTOR_PLAN.md](./docs/03_CODE_EXECUTOR_PLAN.md)
+- [docs/04_DATABASE_SCHEMA.md](./docs/04_DATABASE_SCHEMA.md)
+- [docs/05_API_SPECIFICATION.md](./docs/05_API_SPECIFICATION.md)
+- [docs/06_TECH_DECISIONS.md](./docs/06_TECH_DECISIONS.md)
+- [docs/07_BACKEND_BUILD_GUIDE.md](./docs/07_BACKEND_BUILD_GUIDE.md)
+- [CHANGELOG.md](./CHANGELOG.md)

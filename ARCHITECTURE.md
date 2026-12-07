@@ -1,459 +1,254 @@
-# ShadowCoders - System Architecture Documentation
+# ShadowCoders Architecture
 
-> **Migration note:** The backend is now implemented in **Go** (`chi` + `net/http` + GORM) under `backend/`. Historical Express/BullMQ/Prisma references below describe the retired Node.js architecture.
+This document describes the current production architecture. The backend is a Go
+service built on chi and net/http with PostgreSQL through GORM. The frontend is a
+Next.js application.
 
-## Table of Contents
-1. [Overview](#overview)
-2. [System Architecture](#system-architecture)
-3. [Technology Stack](#technology-stack)
-4. [Distributed Deployment](#distributed-deployment)
-5. [Backend Architecture](#backend-architecture)
-6. [Worker Service](#worker-service)
-7. [Frontend Architecture](#frontend-architecture)
-8. [Database Schema](#database-schema)
-9. [Queue & Cache Layer (Redis)](#queue--cache-layer-redis)
-10. [Security & Stability](#security--stability)
-11. [Monitoring & Ops](#monitoring--ops)
-12. [Linux Deployment](#linux-deployment)
+## System Overview
 
----
-
-## Overview
-
-ShadowCoders is a production-grade online examination platform built to handle **400+ concurrent students** on a 2-server infrastructure (budget: ₹2-3K/month). It supports multiple question types (MCQ, Coding, SQL, Essay, Speaking, Listening, Reading, Fill-in-the-blank) with automated grading, AI-powered question generation, real-time proctoring, and Docker-sandboxed code execution.
-
-### Key Capabilities
-- **Multi-question Type Support**: MCQ, Coding, SQL, Essay, Speaking, Listening, Reading, Fill-in-the-blank
-- **Docker-Sandboxed Code Execution**: All student code runs in isolated Docker containers (no host access)
-- **BullMQ Job Queue**: Redis-backed queue replacing database polling — zero-latency job dispatch
-- **PM2 Cluster Mode**: Multi-process deployment for both API and frontend
-- **Real-time Monitoring**: Socket.IO for live exam proctoring and admin dashboards
-- **Anti-cheating**: Fullscreen enforcement, tab-switch detection, copy/paste prevention, webcam proctoring
-- **AI Integration**: Gemini AI for question generation and plagiarism detection
-- **Partial Grading**: Proportional scoring based on test cases passed
-
----
-
-## System Architecture
-
-### High-Level Architecture (2-Server)
-
-```
-                    ┌─────────────────────────────────┐
-                    │         Client Browsers          │
-                    │  (Students / Admins / Landing)   │
-                    └───────────────┬─────────────────┘
-                                    │ HTTPS / WSS
-                    ┌───────────────▼─────────────────┐
-                    │          Nginx Reverse Proxy     │
-                    │  - Rate limiting (10 req/s)      │
-                    │  - Connection limits (50/IP)     │
-                    │  - Gzip compression              │
-                    │  - WebSocket upgrade             │
-                    └───────────────┬─────────────────┘
-                                    │
-      ┌─────────────────────────────┼─────────────────────────────┐
-      │                    SERVER 1 (API + DB)                    │
-      │                                                           │
-      │  ┌─────────────────┐   ┌─────────────────┐              │
-      │  │  Next.js 16     │   │  Go chi API     │              │
-      │  │  (PM2 x2)       │   │  (PM2 x2)       │              │
-      │  │  Port 3000      │   │  Port 4000       │              │
-      │  └─────────────────┘   └────────┬─────────┘              │
-      │                                 │                         │
-      │       ┌────────────┬────────────┼─────────┐              │
-      │       │            │            │         │              │
-      │  ┌────▼───┐  ┌─────▼────┐  ┌───▼───┐  ┌──▼──┐          │
-      │  │PostgreSQL│ │  Redis   │  │Socket │  │ AI  │          │
-      │  │(Prisma) │ │(BullMQ + │  │  .IO  │  │Gemini│         │
-      │  │         │ │ Cache)   │  │       │  │     │          │
-      │  └─────────┘ └─────┬────┘  └───────┘  └─────┘          │
-      └─────────────────────┼─────────────────────────────────────┘
-                            │ Redis pub/sub (job dispatch)
-      ┌─────────────────────┼─────────────────────────────────────┐
-      │                    SERVER 2 (Workers)                      │
-      │                                                           │
-      │  ┌──────────────────────────────────────────────┐        │
-      │  │     BullMQ Worker (PM2 x2, concurrency=1)    │        │
-      │  │  - Picks jobs from Redis queue                │        │
-      │  │  - Spawns Docker containers per execution     │        │
-      │  │  - Returns results via Redis pub/sub          │        │
-      │  └──────────────────────┬───────────────────────┘        │
-      │                         │                                 │
-      │  ┌──────────────────────▼───────────────────────┐        │
-      │  │          Docker Sandbox Containers            │        │
-      │  │  - --network none (no internet)              │        │
-      │  │  - --memory 128m                              │        │
-      │  │  - --cpus 0.5                                 │        │
-      │  │  - --read-only (immutable FS)                 │        │
-      │  │  - --pids-limit 32                            │        │
-      │  │  - --no-new-privileges                        │        │
-      │  │  - 10s hard timeout                           │        │
-      │  └──────────────────────────────────────────────┘        │
-      └───────────────────────────────────────────────────────────┘
+```text
++-------------------+        HTTPS         +---------------------------+
+|  Student / Admin  | -------------------> |  Reverse proxy (TLS)      |
+|  Browser          |                      +-------------+-------------+
++---------+---------+                                    |
+          |                                              |
+          |                        +---------------------+---------------------+
+          |                        |                                           |
+          v                        v                                           v
++-------------------+      +-------------------+                     +-------------------+
+| Next.js frontend  |      | Go API (chi)      |                     | Static uploads    |
+| Port 3000         |      | Port 8080         |                     | /uploads          |
++-------------------+      +---------+---------+                     +-------------------+
+                                     |
+                     +---------------+---------------+
+                     |                               |
+                     v                               v
+           +-------------------+           +-------------------+
+           | PostgreSQL 16     |           | Redis 7           |
+           | Primary data      |           | Optional support  |
+           +-------------------+           +-------------------+
+                                     |
+                                     v
+                           +-------------------+
+                           | Code execution    |
+                           | Python, Node,     |
+                           | C, C++, Java      |
+                           +-------------------+
 ```
 
-### Request Flow — Code Execution
-
-```
-1. Student submits code → Go API
-2. Middleware: throttle (5/10s) → validate (50KB limit) → circuit breaker (CPU<90%)
-3. API submits job to BullMQ Redis queue → returns job ID
-4. API waits for result via Redis QueueEvents pub/sub (30s timeout)
-5. Worker picks job → spawns Docker container → runs code → returns result
-6. Result flows back to API → responds to student
-```
-
-### Request Flow — Exam Submission Auto-Grading
-
-```
-1. Student submits exam → Go API
-2. For each CODING/SQL question:
-   a. Submit inline grading job to BullMQ
-   b. Wait for Docker execution result (60s timeout)
-   c. Calculate partial score (passed/total * points)
-3. For MCQ: instant local grading (no queue needed)
-4. Store scores in PostgreSQL → return results
-```
-
----
-
-## Technology Stack
-
-### Backend (Server 1)
-| Component | Technology | Version |
-|-----------|-----------|---------|
-| Runtime | Node.js | 18+ |
-| Language | TypeScript | 5.x |
-| Framework | Go (chi + net/http) | 1.26+ |
-| Database | PostgreSQL | 15+ |
-| ORM | Prisma | 6.17+ |
-| Queue | BullMQ | 5.x |
-| Cache/Pub-Sub | Redis (ioredis) | 5.x |
-| Validation | Zod | 4.x |
-| Auth | JWT + bcrypt | — |
-| WebSocket | Socket.IO | 4.x |
-| AI | Google Gemini AI | — |
-| Process Manager | PM2 | 5.x |
-| Reverse Proxy | Nginx | 1.18+ |
-
-### Worker (Server 2)
-| Component | Technology |
-|-----------|-----------|
-| Queue Consumer | BullMQ Worker |
-| Sandboxing | Docker (custom image) |
-| Languages | JavaScript, Python, C, C++, Java, SQL |
-| Process Manager | PM2 |
+## Components
 
 ### Frontend
-| Component | Technology | Version |
-|-----------|-----------|---------|
-| Framework | Next.js | 16.x |
-| UI Library | React | 18.x |
-| Language | TypeScript | 5.x |
-| Styling | Tailwind CSS | 4.x |
-| UI Components | Radix UI | — |
-| Code Editor | Monaco Editor | — |
-| Charts | Recharts | 3.x |
-| Animations | GSAP + Lenis | — |
-| State | React Context + Hooks | — |
-| HTTP | Axios | — |
 
----
+- Next.js App Router with React 19 and TypeScript.
+- Student and administrator route groups under `frontend/app`.
+- Axios client in `frontend/lib/api.ts` with automatic access token refresh.
+- Server-side rewrites optionally proxy `/api` to the Go service.
+- Client-side proctoring signals are sent to the proctoring API.
 
-## Distributed Deployment
+### Backend
 
-### Server 1 — API + Frontend + DB + Redis
-- **Containers**: Go API (port 8080) + Next.js (port 3000), Postgres + Redis in Docker
-- **PostgreSQL**: Primary database (via Supabase or local install)
-- **Redis**: BullMQ queue backend + response cache (leaderboard 30s, exams 5m, questions 10m)
-- **Nginx**: Reverse proxy with rate limiting, gzip, WebSocket upgrade
+The Go service is organized into the following packages:
 
-### Server 2 — Workers + Docker
-- **PM2 Cluster**: 2 BullMQ worker instances (concurrency=1 each = 2 parallel executions)
-- **Docker**: Custom sandbox image with dangerous binaries removed
-- **Health Server**: HTTP health endpoint on port 3001 for monitoring
-- **CPU Watchdog**: Auto-restart workers if CPU > 90% for 5 min
+| Package | Responsibility |
+| ------- | -------------- |
+| `cmd/server` | Process startup, configuration, database migration, graceful shutdown |
+| `internal/api` | HTTP handlers, routing, middleware, request validation |
+| `internal/config` | Environment configuration |
+| `internal/database` | Connection and AutoMigrate setup |
+| `internal/models` | GORM models and JSON column types |
+| `pkg/jwt` | Access and refresh token signing and validation |
 
-### PM2 Config Files
-- `infra/pm2/api.config.js` — Express API (cluster x2)
-- `infra/pm2/frontend.config.js` — Next.js (cluster x2)
-- `infra/pm2/worker.config.js` — BullMQ workers (cluster x2)
+HTTP middleware:
 
----
+- Request ID and real client IP
+- Structured request logging
+- Panic recovery
+- CORS with configurable origins and local development defaults
+- Request timeout
+- Fixed-window rate limiting with exemptions for attempt and proctoring routes
+- Bearer token authentication
+- Role enforcement for staff and admin routes
 
-## Backend Architecture
+### Database
 
-### Directory Structure
+PostgreSQL stores all platform state. GORM models define the schema and
+`AutoMigrate` keeps it current at startup. The models cover:
 
-```
-backend/src/
-├── modules/                    # Feature modules (MVC pattern)
-│   ├── auth/                   # Authentication & authorization
-│   ├── exams/                  # Exam CRUD & management
-│   ├── questions/              # Question CRUD & pools
-│   ├── attempts/               # Exam attempts & submissions
-│   ├── grading/                # Code execution & grading (BullMQ)
-│   ├── evaluations/            # Manual evaluation workflows
-│   ├── rubrics/                # Rubric-based grading
-│   ├── sections/               # Exam sections
-│   ├── assets/                 # Media asset management
-│   ├── ai/                     # AI question generation
-│   ├── adaptive/               # Adaptive difficulty engine
-│   ├── proctoring/             # Webcam/screen proctoring
-│   ├── analytics/              # Exam analytics & reports
-│   ├── reports/                # Result export
-│   └── redemption/             # Points redemption system
-│
-├── internal/api/              # HTTP handlers & middleware (Go)
-│   ├── auth.ts                 # JWT verification
-│   ├── error.ts                # Central error handler
-│   ├── validate.ts             # Zod request validation
-│   ├── circuit-breaker.ts      # CPU/memory overload protection
-│   ├── throttle.ts             # Per-user rate limiting
-│   └── input-validation.ts     # Code size + language allowlist
-│
-├── lib/                        # Shared utilities
-│   ├── prisma.ts               # Prisma client singleton
-│   ├── redis.ts                # Redis connection (ioredis)
-│   ├── queue.ts                # BullMQ producer (submitCodeJob, waitForJobResult)
-│   ├── cache.ts                # Redis caching (leaderboard, exams, questions)
-│   ├── local-executor.ts       # Legacy local executor (fallback for dev)
-│   ├── gemini.ts               # Gemini AI client
-│   ├── socket.ts               # Socket.IO setup
-│   ├── cookie-utils.ts         # Cookie helpers
-│   ├── db-health.ts            # Database health check
-│   └── utils.ts                # General utilities
-│
-├── socket/                     # WebSocket event handlers
-├── cron/                       # Scheduled tasks
-├── config/                     # Configuration (env, cors)
-├── types/                      # TypeScript type definitions
-├── app.ts                      # Express app setup (compression, circuit breaker, healthz)
-└── index.ts                    # Server entry + graceful shutdown
+- Users and refresh tokens
+- Exams, assignments, sections, and section question links
+- Questions and question pools
+- Attempts, attempt sections, and responses
+- Proctoring events
+- Evaluations, rubrics, assets, response artifacts, and grading jobs
+- Exam templates, question reports
+- Redeem items, redeem orders, points history, and notifications
+- Dynamic exam sessions
+
+JSON is stored in `jsonb` columns. Arrays use PostgreSQL `text[]`. Composite
+unique indexes protect attempt, response, section link, attempt section, and
+dynamic session identity.
+
+### Redis
+
+Redis is included in the Compose stack for future queues and caching. The current
+Go API does not require Redis for its implemented features.
+
+## Request Lifecycle
+
+```text
+Client
+  -> reverse proxy
+  -> chi router
+  -> request ID, logging, recovery, CORS, timeout, rate limit
+  -> authentication middleware
+  -> role middleware for privileged routes
+  -> handler
+  -> GORM query or transaction
+  -> JSON response
 ```
 
-### Module Pattern (MVC)
+Errors are returned with a consistent envelope:
 
-Each module follows:
-```
-module/
-├── module.controller.ts    # HTTP handlers (thin — delegates to service)
-├── module.service.ts       # Business logic
-├── module.repo.ts          # Data access (Prisma queries)
-├── module.routes.ts        # Route definitions + middleware wiring
-└── module.zod.ts           # Zod validation schemas
-```
-
-### Key Services
-
-**Grading Service** (`grading.service.ts`)
-- `runCode()` → Submits code to BullMQ → waits for Docker execution result
-- `getQueueStats()` → Returns waiting/active/completed/failed job counts
-- Used for real-time "Run Code" in the exam UI
-
-**Grading Logic** (`grading.logic.ts`)
-- `gradeCoding()` → Submits inline grading job to BullMQ → calculates partial score
-- `gradeMCQ()` → Instant local MCQ grading with partial credit
-- Used during exam submission auto-grading and admin re-evaluation
-
-**Attempt Service** (`attempt.service.ts`)
-- `startAttempt()` → Creates attempt with shuffled questions
-- `submitAnswer()` → Saves individual question answers
-- `submitAttempt()` → Triggers auto-grading for all coding/SQL questions
-- `reevaluateAttempt()` → Admin re-evaluation of all responses
-
----
-
-## Worker Service
-
-### Directory Structure
-
-```
-worker/src/
-├── index.ts              # BullMQ Worker setup (concurrency=1, rate limit, graceful shutdown)
-├── processor.ts          # Job dispatcher — routes to Docker executor
-├── docker-executor.ts    # Docker container management (spawn, security flags, cleanup)
-├── health.ts             # HTTP health check server (port 3001)
-└── redis.ts              # Redis connection for worker
-```
-
-### Docker Sandbox Security
-
-Every code execution runs in a fresh Docker container with:
-
-| Security Flag | Purpose |
-|--------------|---------|
-| `--network none` | No internet access |
-| `--memory 128m` | Memory limit |
-| `--cpus 0.5` | CPU limit |
-| `--read-only` | Immutable filesystem |
-| `--pids-limit 32` | Fork bomb protection |
-| `--no-new-privileges` | Privilege escalation blocked |
-| `--security-opt no-new-privileges` | Extra privilege guard |
-| `--tmpfs /tmp:rw,noexec,nosuid,size=64m` | Writable temp only |
-| `10s hard timeout` | Kill after timeout |
-
-### Supported Languages
-- JavaScript (Node.js)
-- Python 3
-- C (GCC)
-- C++ (G++)
-- Java (OpenJDK)
-- SQL (SQLite)
-
----
-
-## Database Schema
-
-### Core Models (Prisma)
-
-- **User** — Students and staff (role-based)
-- **Exam** — Exam definitions with settings, scheduling, sections
-- **Question** — Supports MCQ, Coding, SQL, Essay, Speaking, Listening, Reading, FillBlank
-- **Attempt** — Student exam attempt with status tracking
-- **Response** — Individual question answers within an attempt
-- **GradingJob** — Queue tracking with `@@index([status, createdAt])` for efficient polling
-- **Evaluation** — Manual grading records
-- **Rubric** — Grading criteria definitions
-
-### Key Indexes (Performance)
-```prisma
-model GradingJob {
-  @@index([status, createdAt])  // Efficient pending job lookup
-  @@index([status])             // Quick status filtering
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Descriptive message"
+  }
 }
 ```
 
----
+## Authentication and Authorization
 
-## Queue & Cache Layer (Redis)
+- Passwords are hashed with bcrypt.
+- Access tokens are JWTs valid for three hours and contain user ID and role.
+- Refresh tokens are signed JWTs valid for seven days. Their SHA-256 hash, token
+  ID, user ID, and expiry are stored in the database.
+- Refresh tokens are delivered in an `httpOnly` cookie named `refreshToken`.
+- Logout removes the stored refresh token and clears the cookie.
+- Protected routes require an `Authorization: Bearer <token>` header.
+- Role middleware allows staff and administrator access to management routes.
 
-### BullMQ Queue (`backend/src/lib/queue.ts`)
+Roles:
 
-```
-Producer (API) ──[Redis]──> Consumer (Worker)
-                               │
-                          Docker Sandbox
-                               │
-Result ◄──[Redis pub/sub]──────┘
-```
+| Role | Capabilities |
+| ---- | ------------ |
+| `STUDENT` | Take assigned exams, view results, manage profile, redeem points |
+| `STAFF` | Manage exams, questions, sections, grading, analytics, reports |
+| `ADMIN` | All staff capabilities plus administrative operations |
 
-- **Queue Name**: `code-execution`
-- **Backpressure**: Rejects at 500 queued jobs (HTTP 503 with estimated wait time)
-- **Job Priority**: Final submissions = 1 (high), Run code = 2 (lower)
-- **Result Delivery**: QueueEvents pub/sub (zero polling)
-- **TTL**: Completed jobs removed after 1 hour, failed after 2 hours
+## Exam and Attempt Lifecycle
 
-### Redis Cache (`backend/src/lib/cache.ts`)
+### Standard Exams
 
-| Cache Key | TTL | Purpose |
-|-----------|-----|---------|
-| `leaderboard:{examId}` | 30 seconds | Exam leaderboard |
-| `exam:{examId}` | 5 minutes | Exam metadata |
-| `questions:{examId}` | 10 minutes | Exam questions |
+1. Staff creates an exam and default sections.
+2. Staff adds questions and links them to sections.
+3. Staff assigns the exam and publishes it.
+4. A student starts an attempt. Question order is persisted in `orderMap`.
+5. The student saves responses and may run code.
+6. Submission grades responses and records score and maximum score.
+7. Results become visible according to `releaseResults`.
+8. Staff may reset, resume, force-submit, or re-evaluate attempts.
 
----
+### Dynamic Exams
 
-## Security & Stability
+- Dynamic sessions track the current difficulty and question history.
+- The adaptive endpoint assigns the next visible question and appends it to the
+  attempt order map.
+- Only questions present in the order map are exposed to the student.
 
-### Middleware Stack (Applied in Order)
+## Grading
 
-1. **Compression** — gzip for responses > 1KB
-2. **Circuit Breaker** — Rejects all requests when CPU > 90% or memory > 85%
-3. **Per-User Throttle** — 5 code submissions per 10s, 30 API requests per 10s
-4. **Input Validation** — Code max 50KB, stdin max 10KB, language allowlist
-5. **Zod Schema Validation** — Request body/params/query validation
-6. **JWT Authentication** — Token verification + role-based access
+### Multiple Choice
 
-### Graceful Shutdown (`backend/src/index.ts`)
+- Correct and incorrect selections are counted.
+- Score follows `(matches - mismatches) / totalCorrect * points`, floored at zero.
+- Verdicts are `PASS`, `PARTIAL`, or `FAIL`.
 
-```
-SIGTERM/SIGINT received
-  → Stop accepting new connections (server.close)
-  → Drain BullMQ queues (closeQueues)
-  → Close Redis connections (closeRedis)
-  → 10-second force-kill timeout
-```
+### Coding and SQL
 
-### Nginx Rate Limiting (`infra/nginx/shadowcoders.conf`)
+- The API runs submissions in a temporary directory with a timeout.
+- Visible or hidden test cases are selected per request.
+- Output is compared after trimming whitespace.
+- Scores follow the ratio of passed test cases.
 
-- **API Zone**: 10 requests/second per IP (burst 20)
-- **Code Submission Zone**: 2 requests/second per IP (burst 5)
-- **Connection Limit**: 50 simultaneous per IP
-- **Keepalive**: 64 upstream connections
+### Essays
 
----
+- Manual evaluations are stored with rubric, score, comments, and final flag.
+- Final evaluations update response points and recalculate the attempt score.
+- The essay endpoint currently produces a deterministic heuristic grade and stores
+  it as a non-final AI evaluation.
 
-## Monitoring & Ops
+## Analytics
 
-### Infrastructure Scripts (`infra/scripts/`)
+Analytics are computed from persisted attempts and responses:
 
-| Script | Purpose |
-|--------|---------|
-| `setup-server1.sh` | Provision Server 1 (Node, Postgres, Redis, Nginx, PM2) |
-| `setup-server2.sh` | Provision Server 2 (Node, Docker, PM2) |
-| `deploy.sh` | Zero-downtime deployment (git pull → build → PM2 reload) |
-| `cpu-watchdog.sh` | Cron job: restart workers if CPU > 90% for 5 min |
+- Exam statistics: averages, highs, lows, completion rate, time spent
+- Question metrics: average score, pass rate, difficulty approximation
+- Performance trends: submitted attempts ordered by time
+- Time analysis: average, minimum, maximum, and median attempt time
+- Global leaderboard: best aggregate performance across exams
+- Dashboard overview: totals, weekly growth, recent activity
+- Student insights: average score, rank, strengths, weak areas, streak
 
-### Queue Monitor (`infra/monitoring/queue-monitor.sh`)
-- Checks queue depth every 60 seconds
-- Alerts if > 100 jobs queued
-- Auto-restarts workers if queue stalls
+## Deployment
 
-### Health Endpoints
+### Compose Stack
 
-| Endpoint | Port | Returns |
-|----------|------|---------|
-| `GET /healthz` (API) | 4000 | `{ status, db, redis, queue, uptime, memory }` |
-| `GET /health` (Worker) | 3001 | `{ status, uptime, jobsProcessed }` |
-
-### Load Testing (`load-tests/`)
-- `autocannon-api.js` — HTTP throughput benchmark
-- `submit-flood.js` — Simulates 400 concurrent code submissions
-
----
-
-## Linux Deployment
-
-### Environment Changes Required
-
-All code is **Linux-compatible out of the box**. Only environment variable changes needed:
-
-```bash
-# .env (Server 1)
-DATABASE_URL=postgresql://user:pass@localhost:5432/shadowcoders
-REDIS_URL=redis://localhost:6379
-EXECUTION_OS=linux       # Changes Python command from 'python' to 'python3'
-
-# .env (Server 2 - Worker)
-REDIS_URL=redis://server1-ip:6379
-DOCKER_IMAGE=shadowcoders-sandbox
+```text
+postgres  -> port 5433 on host, 5432 inside the network
+redis     -> port 6380 on host, 6379 inside the network
+backend   -> port 8080 on host and inside the network
 ```
 
-### Deployment Steps
+The backend image is built in multiple stages:
 
-```bash
-# Server 1
-bash infra/scripts/setup-server1.sh
-cp backend/.env.example backend/.env   # Edit with real values
-cd backend && npm install && npx prisma migrate deploy && npm run build
-cd ../frontend && npm install && npm run build
-pm2 start infra/pm2/api.config.js
-pm2 start infra/pm2/frontend.config.js
+1. Go builder downloads modules and compiles a static binary.
+2. Alpine runtime installs CA certificates, timezone data, Python, Node, gcc,
+   g++, and OpenJDK.
+3. The service runs as a non-root user.
 
-# Server 2
-bash infra/scripts/setup-server2.sh
-cd docker/sandbox && docker build -f Dockerfile.sandbox -t shadowcoders-sandbox .
-cp worker/.env.example worker/.env     # Edit with Redis URL pointing to Server 1
-cd ../../worker && npm install && npm run build
-pm2 start infra/pm2/worker.config.js
-```
+### Reverse Proxy
 
-### Required Software (Linux)
-- Node.js 18+ (via nvm)
-- PostgreSQL 15+
-- Redis 7+
-- Docker 24+
-- Nginx 1.18+
-- PM2 5+ (`npm install -g pm2`)
+Recommended production layout:
+
+- Terminate TLS at Nginx or another reverse proxy.
+- Proxy `/` to the Next.js server on port 3000.
+- Proxy `/api`, `/uploads`, and `/healthz` to the Go service on port 8080.
+- Preserve `Authorization` and client IP headers.
+
+## Security
+
+- Replace default secrets and seed credentials before deployment.
+- Restrict CORS to trusted origins.
+- Use HTTP-only, secure cookies behind TLS.
+- Rate limiting is enabled for general API traffic.
+- Code execution is timeout-bound but should be isolated in a container or VM for
+  untrusted users.
+- Uploaded assets are served from a dedicated directory and stored by date.
+
+## Operational Notes
+
+- The API exposes `/healthz` and `/api/v1/healthz`.
+- Logs are emitted as structured key-value records.
+- The process handles `SIGINT` and `SIGTERM` with a graceful shutdown window.
+- Database migrations run automatically at startup.
+- Uploads require a writable `UPLOADS_DIR`.
+
+## Extension Points
+
+- Replace process-level code execution with a sandboxed runner service.
+- Add WebSocket transport for notifications and live monitoring.
+- Add an external AI provider behind the generation interface.
+- Add background workers for long-running grading and email delivery.
+
+## Related Documents
+
+- `README.md`
+- `docs/01_PROJECT_OVERVIEW.md`
+- `docs/02_BACKEND_PLAN.md`
+- `docs/04_DATABASE_SCHEMA.md`
+- `docs/05_API_SPECIFICATION.md`
+- `docs/06_TECH_DECISIONS.md`
+- `docs/07_BACKEND_BUILD_GUIDE.md`

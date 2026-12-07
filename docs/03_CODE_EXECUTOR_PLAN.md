@@ -1,241 +1,147 @@
-# 03 — Code Executor Service Plan
+# Code Execution
 
-> **Service:** `code-executor/`  
-> **Port:** `9090`  
-> **Language:** Go  
-> **Queue:** Redis (Asynq)  
-> **Sandbox:** Docker SDK for Go  
+> Status: implemented inside the API process
+> Runtime image: Python, Node.js, gcc, g++, OpenJDK
 
----
+## Current Design
 
-## 🎯 Why a Separate Service?
+Code execution is handled by the Go API in `backend/internal/api/misc.go`. There is
+no separate executor service in the current implementation.
 
-The code execution service is isolated for critical architectural reasons:
+The runner:
 
-| Problem | Solution |
-|---|---|
-| A runaway student program (infinite loop) could crash the whole server | Isolation prevents it from affecting the main API |
-| Code execution is slow and CPU-heavy | Scale independently — run on multiple machines |
-| Security: untrusted code should never run on the same process as auth/DB | Hard isolation via Docker containers |
-| Load balancing: multiple college labs = multiple executor nodes | All executors connect to the same Redis queue |
+1. Creates a temporary directory for each request.
+2. Writes the submitted source file.
+3. Compiles the code when the language requires it.
+4. Runs the binary or interpreter with a timeout.
+5. Captures standard output, standard error, and compilation errors.
+6. Removes the temporary directory.
 
-### Multi-Node Load Balancing Architecture
-```
-College Lab 1 (4 cores) → code-executor :9090  ┐
-College Lab 2 (8 cores) → code-executor :9090  ├─ All read from same Redis Queue
-College Server (16 cores) → code-executor :9090┘
-                  │
-            Redis Queue (Asynq)
-                  │
-            Main Backend :8080 → sends jobs, waits for result
-```
-You can spin up as many code-executor instances as you have machines. Each one picks up jobs from the shared Redis queue automatically. This is natural horizontal scaling.
+## Supported Languages
 
----
+| Language | Tool | Compilation |
+| -------- | ---- | ----------- |
+| Python | `python3` | Not required |
+| JavaScript | `node` | Not required |
+| C | `gcc` | Required |
+| C++ | `g++` | Required |
+| Java | `javac` and `java` | Required |
 
-## 📁 Code Executor Folder Structure
+The Docker runtime installs all required tools.
 
-```
-code-executor/
-├── cmd/
-│   └── executor/
-│       └── main.go          ← Entry point: starts HTTP + Asynq worker
-├── internal/
-│   ├── handler/
-│   │   └── execute.go       ← HTTP POST /execute handler
-│   ├── worker/
-│   │   ├── processor.go     ← Asynq job processor: picks job, runs Docker, returns result
-│   │   └── tasks.go         ← Task type definitions for Asynq queue
-│   ├── sandbox/
-│   │   └── docker.go        ← Docker SDK: create container, inject code, run, capture output
-│   └── languages/
-│       └── config.go        ← Per-language Docker image + compile command config
-├── pkg/
-│   ├── config/
-│   │   └── config.go
-│   ├── redis/
-│   │   └── redis.go
-│   └── logger/
-│       └── zap.go
-├── docker-images/           ← Custom minimal Docker images for each language
-│   ├── python/Dockerfile
-│   ├── java/Dockerfile
-│   ├── cpp/Dockerfile
-│   └── c/Dockerfile
-├── .env.example
-├── Dockerfile               ← Service Dockerfile
-├── go.mod
-└── go.sum
-```
+## Endpoints
 
----
+### Generic execution
 
-## ⚙️ How Code Execution Works (Step by Step)
+`POST /api/v1/execution/run`
 
-```
-Student submits code in browser
-         │
-         ▼
-Backend POST /api/v1/execute/run
-         │
-         ▼
-backend/internal/execution/client.go
-  → Pushes job to Redis queue (via Asynq)
-  → Waits for result (with timeout, e.g. 10 seconds)
-         │
-         ▼
-code-executor worker picks up job from Redis
-         │
-         ▼
-sandbox/docker.go:
-  1. Pull language-specific image (python:3.11-slim, etc.)
-  2. docker container create with resource limits:
-     - CPU: 0.5 cores (--cpus=0.5)
-     - Memory: 128MB (--memory=128m)
-     - Network: disabled (--network=none)
-     - Read-only filesystem: yes (--read-only)
-     - Execution timeout: 5 seconds (killed after)
-  3. Copy student code into container
-  4. Run code against each test case
-  5. Capture stdout / stderr / exit code
-  6. Destroy container immediately
-         │
-         ▼
-Worker pushes result back to Redis
-         │
-         ▼
-Backend retrieves result → stores in Response table → returns to student
-```
+Request:
 
----
-
-## 🌐 Supported Languages Configuration
-
-```go
-// code-executor/internal/languages/config.go
-type LangConfig struct {
-    Image      string   // Docker image
-    Compile    []string // Compile command (nil for interpreted)
-    Run        []string // Run command
-    Extension  string   // File extension
-}
-
-var Supported = map[string]LangConfig{
-    "python": {
-        Image:     "python:3.11-slim",
-        Compile:   nil,
-        Run:       []string{"python3", "solution.py"},
-        Extension: ".py",
-    },
-    "cpp": {
-        Image:     "gcc:13-slim",
-        Compile:   []string{"g++", "-O2", "-o", "solution", "solution.cpp"},
-        Run:       []string{"./solution"},
-        Extension: ".cpp",
-    },
-    "java": {
-        Image:     "openjdk:21-slim",
-        Compile:   []string{"javac", "Solution.java"},
-        Run:       []string{"java", "Solution"},
-        Extension: ".java",
-    },
-    "c": {
-        Image:     "gcc:13-slim",
-        Compile:   []string{"gcc", "-O2", "-o", "solution", "solution.c"},
-        Run:       []string{"./solution"},
-        Extension: ".c",
-    },
-}
-```
-
----
-
-## 📡 HTTP API (Direct Call Mode)
-
-For simple single-machine setups, the backend can call the code-executor directly via HTTP:
-
-### `POST /execute`
-**Request:**
 ```json
 {
+  "code": "print(1 + 1)",
   "language": "python",
-  "code": "def solution(n):\n    return n * 2\n\nprint(solution(int(input())))",
-  "testcases": [
-    { "input": "5", "expected": "10" },
-    { "input": "3", "expected": "6" }
-  ],
-  "timeout_sec": 5
+  "input": ""
 }
 ```
 
-**Response:**
+Response:
+
 ```json
 {
-  "verdict": "ACCEPTED",
-  "passed": 2,
-  "total": 2,
-  "runtime_ms": 142,
-  "results": [
-    { "input": "5", "expected": "10", "actual": "10", "status": "PASSED" },
-    { "input": "3", "expected": "6",  "actual": "6",  "status": "PASSED" }
-  ]
+  "stdout": "2\n",
+  "stderr": "",
+  "compileOutput": "",
+  "status": { "id": 3, "description": "Accepted" },
+  "time": 12,
+  "memory": 0
 }
 ```
 
-**Possible Verdicts:**
-- `ACCEPTED` — All test cases passed
-- `WRONG_ANSWER` — Output mismatch
-- `TIME_LIMIT_EXCEEDED` — Container killed after timeout
-- `RUNTIME_ERROR` — Non-zero exit code / crash
-- `COMPILATION_ERROR` — Compile command failed
+Status identifiers follow common judge conventions:
 
----
+| ID | Meaning |
+| -- | ------- |
+| 3 | Accepted |
+| 5 | Time limit exceeded |
+| 6 | Compilation error |
+| 11 | Runtime error |
 
-## 🔐 Security Layers
+### Attempt execution
 
-| Layer | Implementation |
-|---|---|
-| **No network access** | `--network=none` in Docker |
-| **Read-only filesystem** | `--read-only` in Docker |
-| **CPU cap** | `--cpus=0.5` |
-| **Memory cap** | `--memory=128m --memory-swap=128m` |
-| **PID limit** | `--pids-limit=50` (prevents fork bombs) |
-| **Execution timeout** | Context timeout kills container after N seconds |
-| **No host mounts** | Code only written to tmpfs inside container |
-| **Non-root user** | Containers run as `nobody` user |
+`POST /api/v1/student/attempts/{attemptId}/run-code`
 
----
+Request:
 
-## 🚀 Kubernetes Scaling (Future)
-
-When you need to handle 500+ concurrent code submissions (e.g., college-wide placement exam):
-
-```yaml
-# k8s/code-executor-deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: code-executor
-spec:
-  replicas: 3          # Scale this number up during high-load exams
-  selector:
-    matchLabels:
-      app: code-executor
-  template:
-    spec:
-      containers:
-      - name: code-executor
-        image: exam-portal/code-executor:latest
-        env:
-        - name: REDIS_URL
-          value: redis://redis-service:6379
-        resources:
-          requests:
-            memory: "512Mi"
-            cpu: "1000m"
-          limits:
-            memory: "2Gi"
-            cpu: "4000m"
+```json
+{
+  "questionId": "uuid",
+  "code": "print(sum(map(int, input().split())))",
+  "language": "python",
+  "customInput": "1 2\n",
+  "runAllTests": false
+}
 ```
 
-With Kubernetes HPA (Horizontal Pod Autoscaler), executor pods scale automatically based on Redis queue depth.
+Response:
+
+```json
+{
+  "passed": 1,
+  "total": 1,
+  "testResults": [
+    {
+      "input": "1 2\n",
+      "expectedOutput": "3\n",
+      "actualOutput": "3\n",
+      "passed": true,
+      "status": "Accepted"
+    }
+  ],
+  "message": "All tests passed!"
+}
+```
+
+The endpoint persists the latest submitted code in the response record. Visible
+test cases are used by default. Hidden test cases are included when
+`runAllTests` is true. A custom input runs a single ad-hoc case.
+
+## Grading
+
+- Output comparison trims surrounding whitespace.
+- Points are awarded in proportion to passed test cases.
+- Verdicts are `PASS`, `PARTIAL`, or `FAIL`.
+
+## Security Limitations
+
+The current runner is process-level isolation with a timeout. It prevents runaway
+execution and caps most misuse, but it does not provide a kernel-level boundary.
+
+Before exposing execution to untrusted users in production, run submissions in a
+dedicated container or virtual machine with:
+
+- A read-only root filesystem
+- No network access
+- CPU and memory limits
+- A non-root user
+- A strict wall-clock timeout
+- Dropped Linux capabilities
+- A separate host from the database
+
+## Future Design
+
+The recommended production evolution is a dedicated executor service:
+
+```text
+Go API --> job queue --> executor workers --> isolated sandbox
+```
+
+The API would submit jobs and poll or subscribe for results. The executor would
+own all container lifecycle and resource limits, keeping the API process free of
+untrusted code.
+
+## Related Files
+
+- `backend/internal/api/misc.go`
+- `backend/internal/api/attempts.go`
+- `backend/Dockerfile`

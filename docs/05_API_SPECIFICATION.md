@@ -1,320 +1,424 @@
-# 05 — API Specification & Go Architecture Guide
+# API Specification
 
-> **Purpose:** Reference guide for request/response JSON formats, endpoint paths, Go layer architecture, and naming conventions.
+> Base URL: `/api/v1`
+> Compatibility mount: `/api` (same handlers)
+> Content type: `application/json`
+> Authentication: `Authorization: Bearer <access_token>`
 
----
+## Conventions
 
-## 🏛️ 1. Go Architecture: Where Does Each Code Live?
+### Success responses
 
-In a Go backend with clean architecture, code is divided into **3 primary layers** plus **Handlers**:
+Responses return JSON objects, arrays, or paginated envelopes:
 
-```
-Client (HTTP Request)
-      │
-      ▼
-[ 1. Handler ]   → Reads HTTP Request (JSON body, headers, URL params)
-      │            Calls Service
-      │            Writes HTTP Response (JSON status, headers)
-      ▼
-[ 2. Service ]   → Business logic (validation, password hashing, calculations)
-      │            Calls Repository
-      ▼
-[ 3. Repository] → Database queries (GORM calls, SQL queries)
-      │
-      ▼
-[ PostgreSQL ]
-```
-
-### File Responsibilities in Each Package (e.g., `internal/auth`):
-
-| File | Responsibilities | Naming Conventions |
-|---|---|---|
-| `model.go` | Data structs (GORM DB tables, Request DTOs, Response DTOs) | `User`, `LoginRequest`, `LoginResponse` |
-| `repo.go` | DB queries ONLY (no HTTP, no business rules) | `CreateUser()`, `FindByEmail()`, `GetByID()` |
-| `service.go` | Business rules (hashing, JWT generation, checks) | `Register()`, `Login()`, `RefreshToken()` |
-| `handler.go` | HTTP routes (reading `r.Body`, writing `w.Write`) | `HandleRegister()`, `HandleLogin()` |
-
----
-
-## 📐 2. Function Naming Conventions in Go
-
-1. **Exported functions (Public across packages):** Must start with a **Capital Letter** (e.g., `HandleLogin`, `CreateUser`, `ValidateToken`).
-2. **Unexported functions (Private to package):** Start with **lowercase** (e.g., `parseClaims`, `hashPassword`).
-3. **HTTP Handlers:** Prefix with `Handle...` or suffix with `...Handler` (e.g., `HandleLogin`, `HandleCreateExam`).
-4. **Service methods:** Action verbs (e.g., `Login`, `RegisterUser`, `SubmitAttempt`).
-5. **Repository methods:** Database operations (e.g., `Create`, `FindByID`, `UpdateScore`).
-
----
-
-## 📡 3. Standard JSON Response Format
-
-All API endpoints should return a uniform JSON response format using `pkg/response`:
-
-### Success Response (`200 OK`, `201 Created`)
 ```json
 {
-  "success": true,
-  "data": { ... }
+  "data": [],
+  "meta": {
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 0,
+    "totalPages": 1
+  }
 }
 ```
 
-### Error Response (`400 Bad Request`, `401 Unauthorized`, `500 Internal Server Error`)
+### Error responses
+
 ```json
 {
-  "success": false,
-  "error": "Invalid email or password"
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Descriptive message"
+  }
 }
 ```
 
----
+Common codes:
 
-## 📋 4. Detailed Endpoints Specification & Formats
+| Code | HTTP status |
+| ---- | ----------- |
+| `VALIDATION_ERROR` | 400 |
+| `UNAUTHORIZED` | 401 |
+| `FORBIDDEN` | 403 |
+| `RESOURCE_NOT_FOUND` | 404 |
+| `DUPLICATE_RESOURCE` | 409 |
+| `TOO_MANY_REQUESTS` | 429 |
+| `INTERNAL_ERROR` | 500 |
 
----
+### Authentication flow
 
-### 🔑 Authentication Module (`/api/v1/auth`)
+1. `POST /auth/login` returns an access token and sets a `refreshToken` cookie.
+2. Send the access token in the `Authorization` header.
+3. On expiry, call `POST /auth/refresh` with the cookie to receive a new access
+   token.
+4. `POST /auth/logout` deletes the stored refresh token and clears the cookie.
 
-#### 1. User Registration
-- **Route:** `POST /api/v1/auth/register`
-- **Auth:** Admin only
-- **Request Body:**
-  ```json
-  {
-    "email": "student@college.edu",
-    "password": "Password@123",
-    "name": "Alex Johnson",
-    "role": "STUDENT",
-    "regNo": "713521104001",
-    "department": "CSE",
-    "year": 3,
-    "section": "A"
+## Authentication
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/auth/register` | Public | Create a student account |
+| POST | `/auth/login` | Public | Authenticate and receive an access token |
+| POST | `/auth/refresh` | Cookie | Issue a new access token |
+| POST | `/auth/logout` | Public | Invalidate the refresh token |
+| GET | `/auth/me` | Authenticated | Current user profile |
+| PATCH | `/auth/me` | Authenticated | Update name, year, department, section, picture URL, LeetCode ID, GitHub URL |
+| POST | `/auth/change-password` | Authenticated | Change password |
+| POST | `/auth/me/picture` | Authenticated | Upload profile picture as multipart field `picture` |
+
+Login request:
+
+```json
+{
+  "email": "student@example.com",
+  "password": "secret"
+}
+```
+
+Login response:
+
+```json
+{
+  "accessToken": "<jwt>"
+}
+```
+
+## Users
+
+All routes require staff or admin access.
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/users` | List users with `role`, `department`, `year`, `sortBy`, `sortOrder` |
+| POST | `/users` | Create a user |
+| GET | `/users/{id}` | Get a user |
+| PUT | `/users/{id}` | Update a user |
+| DELETE | `/users/{id}` | Delete a user and dependent records |
+| GET | `/users/{id}/picture` | Public profile image |
+
+## Settings and Notifications
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| GET | `/settings` | Authenticated | Read user settings |
+| PUT | `/settings` | Authenticated | Merge user settings |
+| GET | `/notifications` | Authenticated | List notifications |
+| PUT | `/notifications/{id}/read` | Authenticated | Mark one as read |
+| PUT | `/notifications/read-all` | Authenticated | Mark all as read |
+
+## Student Exams and Attempts
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/student/exams` | List assigned exams; filters `page`, `pageSize`, `filter`, `q` |
+| GET | `/student/exams/{examId}` | Assigned exam details |
+| POST | `/student/exams/{examId}/start` | Start or resume an attempt |
+| GET | `/student/exams/{examId}/leaderboard` | Exam leaderboard; optional `limit` |
+| GET | `/student/attempts` | Latest submitted attempt per exam |
+| GET | `/student/attempts/{attemptId}` | Attempt state and responses |
+| GET | `/student/attempts/{attemptId}/question/{questionId}` | Scrubbed question |
+| GET | `/student/attempts/{attemptId}/results` | Results with rank when released |
+| POST | `/student/attempts/{attemptId}/responses` | Save an answer |
+| POST | `/student/attempts/{attemptId}/submit` | Submit and grade |
+| POST | `/student/attempts/{attemptId}/run-code` | Execute code against test cases |
+
+Save response request:
+
+```json
+{
+  "questionId": "uuid",
+  "answer": {
+    "chosenOptionIds": ["b"]
   }
-  ```
-- **Success Response (`201 Created`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "id": "c7b3d9e2-8f1a-4e5c-9d3b-2a1f0e4c6b8a",
-      "email": "student@college.edu",
-      "name": "Alex Johnson",
-      "role": "STUDENT",
-      "regNo": "713521104001"
-    }
-  }
-  ```
+}
+```
 
-#### 2. User Login
-- **Route:** `POST /api/v1/auth/login`
-- **Auth:** Public
-- **Request Body:**
-  ```json
-  {
-    "email": "student@college.edu",
-    "password": "Password@123"
-  }
-  ```
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "accessToken": "eyJhbGciOiJIUzI1Ni...",
-      "refreshToken": "d8e9f0a1-2b3c...",
-      "user": {
-        "id": "c7b3d9e2-8f1a-4e5c-9d3b-2a1f0e4c6b8a",
-        "email": "student@college.edu",
-        "name": "Alex Johnson",
-        "role": "STUDENT"
-      }
-    }
-  }
-  ```
+Coding answer:
 
-#### 3. Refresh Access Token
-- **Route:** `POST /api/v1/auth/refresh`
-- **Auth:** Public
-- **Request Body:**
-  ```json
-  {
-    "refreshToken": "d8e9f0a1-2b3c..."
-  }
-  ```
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "accessToken": "eyJhbGciOiJIUzI1Ni..."
-    }
-  }
-  ```
-
-#### 4. Get Current Profile
-- **Route:** `GET /api/v1/auth/me`
-- **Auth:** Authenticated (`Authorization: Bearer <token>`)
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "id": "c7b3d9e2-8f1a-4e5c-9d3b-2a1f0e4c6b8a",
-      "email": "student@college.edu",
-      "name": "Alex Johnson",
-      "role": "STUDENT",
-      "points": 150,
-      "regNo": "713521104001",
-      "department": "CSE",
-      "year": 3
-    }
-  }
-  ```
-
----
-
-### 📋 Exam Management Module (`/api/v1/exams`)
-
-#### 1. Create Exam Draft
-- **Route:** `POST /api/v1/exams`
-- **Auth:** Staff / Admin
-- **Request Body:**
-  ```json
-  {
-    "title": "Data Structures Placement Test 1",
-    "description": "Assessment covering Arrays, Trees, and Dynamic Programming.",
-    "durationMins": 90,
-    "startAt": "2026-09-01T09:00:00Z",
-    "endAt": "2026-09-01T12:00:00Z",
-    "timingMode": "OVERALL_ONLY",
-    "sectionLockPolicy": "NONE",
-    "enableProctoring": true,
-    "maxTabSwitches": 3
-  }
-  ```
-- **Success Response (`201 Created`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "id": "e1f2a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b",
-      "title": "Data Structures Placement Test 1",
-      "status": "DRAFT",
-      "durationMins": 90
-    }
-  }
-  ```
-
-#### 2. List Available Exams
-- **Route:** `GET /api/v1/exams`
-- **Auth:** Student / Staff
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "data": [
-      {
-        "id": "e1f2a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b",
-        "title": "Data Structures Placement Test 1",
-        "status": "PUBLISHED",
-        "durationMins": 90,
-        "startAt": "2026-09-01T09:00:00Z",
-        "endAt": "2026-09-01T12:00:00Z",
-        "enableProctoring": true
-      }
-    ]
-  }
-  ```
-
----
-
-### 🎯 Attempt Execution Module (`/api/v1/attempts`)
-
-#### 1. Start Exam Attempt
-- **Route:** `POST /api/v1/attempts/start`
-- **Auth:** Student
-- **Request Body:**
-  ```json
-  {
-    "examId": "e1f2a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b"
-  }
-  ```
-- **Success Response (`201 Created`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "attemptId": "a9b8c7d6-e5f4-3a2b-1c0d-9e8f7a6b5c4d",
-      "examId": "e1f2a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b",
-      "startedAt": "2026-09-01T09:05:00Z",
-      "status": "IN_PROGRESS"
-    }
-  }
-  ```
-
-#### 2. Save Answer Response (Real-time auto-save)
-- **Route:** `POST /api/v1/attempts/{id}/response`
-- **Auth:** Student
-- **Request Body:**
-  ```json
-  {
-    "questionId": "q101",
-    "type": "CODING",
-    "code": "def solution(arr):\n    return sorted(arr)",
+```json
+{
+  "questionId": "uuid",
+  "answer": {
+    "code": "print(1)",
     "language": "python"
   }
-  ```
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "saved": true,
-      "updatedAt": "2026-09-01T09:20:15Z"
+}
+```
+
+Submit request:
+
+```json
+{
+  "submissionReason": ""
+}
+```
+
+## Admin Exams
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| POST | `/admin/exams` | Create an exam and default sections |
+| GET | `/admin/exams` | List exams with pagination, status, and search |
+| GET | `/admin/exams/{examId}` | Full exam detail |
+| PUT | `/admin/exams/{examId}` | Update exam |
+| DELETE | `/admin/exams/{examId}` | Delete exam and related records |
+| POST | `/admin/exams/{examId}/assign` | Assign to all, cohort, student IDs, or registration numbers |
+| DELETE | `/admin/exams/{examId}/assignments/{assignmentId}` | Remove an assignment |
+| POST | `/admin/exams/{examId}/publish` | Publish a draft with at least one assignment |
+| POST | `/admin/exams/{examId}/generate` | Trigger dynamic question generation |
+| PATCH | `/admin/exams/{examId}/release-results` | Toggle result visibility |
+| GET | `/admin/exams/{examId}/export` | Download results as XLSX |
+
+Create exam request:
+
+```json
+{
+  "title": "Midterm",
+  "description": "Optional",
+  "startAt": "2026-12-07T09:00:00.000Z",
+  "endAt": "2026-12-07T11:00:00.000Z",
+  "durationMins": 120,
+  "timingMode": "OVERALL_ONLY",
+  "sectionLockPolicy": "NONE",
+  "randomizeQuestions": false,
+  "maxAttempts": 1,
+  "allowedLanguages": ["python", "javascript"],
+  "enableProctoring": true,
+  "releaseResults": true
+}
+```
+
+## Admin Questions and Sections
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/admin/exams/{examId}/questions` | List exam questions |
+| POST | `/admin/exams/{examId}/questions` | Add questions in bulk |
+| PUT | `/admin/questions/{questionId}` | Update a question |
+| DELETE | `/admin/questions/{questionId}` | Delete when unanswered |
+| GET | `/admin/exams/{examId}/sections` | List sections with questions |
+| POST | `/admin/exams/{examId}/sections` | Create a section |
+| POST | `/admin/sections/{sectionId}/questions` | Add questions to a section |
+| PUT | `/admin/sections/{sectionId}` | Update a section |
+| DELETE | `/admin/sections/{sectionId}` | Delete a section without attempts |
+| DELETE | `/admin/sections/{sectionId}/questions/{questionId}` | Remove a question link |
+
+Add questions request:
+
+```json
+{
+  "questions": [
+    {
+      "type": "MCQ",
+      "prompt": "2 + 2?",
+      "order": 1,
+      "points": 10,
+      "options": [
+        { "id": "a", "text": "3" },
+        { "id": "b", "text": "4" }
+      ],
+      "correctOptionIds": ["b"]
+    },
+    {
+      "type": "CODING",
+      "prompt": "Sum two numbers",
+      "order": 2,
+      "points": 20,
+      "starterCode": "",
+      "testcases": [
+        {
+          "input": "1 2\n",
+          "expectedOutput": "3\n",
+          "isHidden": false,
+          "timeoutMs": 2000
+        }
+      ]
     }
-  }
-  ```
+  ]
+}
+```
 
-#### 3. Final Submit Exam
-- **Route:** `POST /api/v1/attempts/{id}/submit`
-- **Auth:** Student
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "attemptId": "a9b8c7d6-e5f4-3a2b-1c0d-9e8f7a6b5c4d",
-      "status": "SUBMITTED",
-      "score": 85.5,
-      "maxScore": 100,
-      "submittedAt": "2026-09-01T10:15:00Z"
-    }
-  }
-  ```
+## Admin Attempts
 
----
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/admin/attempts/exam/{examId}` | Latest attempt per student with search |
+| GET | `/admin/attempts/{attemptId}` | Full attempt for review |
+| POST | `/admin/attempts/reset` | Delete attempts for an exam or students |
+| POST | `/admin/attempts/resume` | Reopen submitted attempts |
+| POST | `/admin/attempts/{attemptId}/force-submit` | Submit on behalf of a student |
+| POST | `/admin/attempts/{attemptId}/re-evaluate` | Recompute grades; supports `dryRun` |
+| POST | `/admin/attempts/{attemptId}/apply-reevaluation` | Persist supplied score updates |
 
-### 🛡️ Proctoring Module (`/api/v1/proctoring`)
+## Grading and Evaluation
 
-#### Log Violation Event
-- **Route:** `POST /api/v1/proctoring/event`
-- **Auth:** Student
-- **Request Body:**
-  ```json
-  {
-    "attemptId": "a9b8c7d6-e5f4-3a2b-1c0d-9e8f7a6b5c4d",
-    "eventType": "TAB_SWITCH",
-    "description": "User switched browser tab",
-    "severity": "warning"
-  }
-  ```
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "totalViolations": 2,
-      "maxAllowed": 3,
-      "autoSubmitted": false
-    }
-  }
-  ```
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/grading/essay` | Staff | Grade an essay response |
+| GET | `/queue/status` | Authenticated | Queue status stub |
+| PUT | `/grading/response/{responseId}/override` | Staff | Override a response grade |
+| POST | `/admin/responses/{responseId}/evaluate` | Staff | Create a manual evaluation |
+
+Evaluation request:
+
+```json
+{
+  "kind": "MANUAL",
+  "score": 8,
+  "comments": "Clear structure",
+  "isFinal": true
+}
+```
+
+## Execution
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/execution/run` | Authenticated | Run arbitrary code |
+| POST | `/student/attempts/{attemptId}/run-code` | Student | Run against question test cases |
+
+Generic request:
+
+```json
+{
+  "code": "print(1 + 1)",
+  "language": "python",
+  "input": ""
+}
+```
+
+## Proctoring
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/proctoring/events` | Authenticated | Record an event |
+| GET | `/proctoring/events/{attemptId}` | Authenticated | List events |
+| GET | `/proctoring/stats/{attemptId}` | Authenticated | Violation summary |
+| GET | `/proctoring/recent/{attemptId}` | Authenticated | Recent events; optional `limit` |
+
+Event request:
+
+```json
+{
+  "attemptId": "uuid",
+  "eventType": "EYE_TRACKING_VIOLATION",
+  "severity": "high",
+  "description": "Looked away",
+  "metadata": { "durationMs": 2400 }
+}
+```
+
+## Analytics
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| GET | `/admin/exams/{examId}/analytics` | Staff | Combined analytics |
+| GET | `/admin/exams/{examId}/analytics/statistics` | Staff | Exam statistics |
+| GET | `/admin/exams/{examId}/analytics/questions` | Staff | Question metrics |
+| GET | `/admin/exams/{examId}/analytics/trends` | Staff | Performance trends |
+| GET | `/admin/exams/{examId}/analytics/time` | Staff | Time analysis |
+| GET | `/admin/analytics/leaderboard` | Staff | Global leaderboard |
+| GET | `/admin/analytics/overview` | Staff | Dashboard overview |
+| GET | `/student/analytics/insights` | Student | Personal insights |
+| GET | `/student/activity` | Student | Yearly activity |
+| GET | `/student/stats` | Student | Aggregate statistics |
+
+## Points and Redemption
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| GET | `/student/points` | Student | Current balance |
+| GET | `/student/points/history` | Student | Ledger with pagination and type filter |
+| POST | `/admin/points/adjust` | Staff | Adjust a user balance |
+| POST | `/admin/points/add-by-email` | Staff | Adjust by email |
+| POST | `/admin/exams/{examId}/award-points` | Staff | Bulk award exam performance points |
+| GET | `/student/redeem/items` | Student | Active catalog |
+| POST | `/student/redeem/orders` | Student | Redeem an item |
+| GET | `/student/redeem/orders` | Student | Own orders |
+| GET | `/admin/redeem/items` | Staff | Full catalog |
+| POST | `/admin/redeem/items` | Staff | Create an item |
+| PUT | `/admin/redeem/items/{id}` | Staff | Update an item |
+| GET | `/admin/redeem/orders` | Staff | All orders |
+| GET | `/admin/redeem/orders/{id}` | Staff | Order detail |
+| PUT | `/admin/redeem/orders/{id}` | Staff | Approve, reject, or complete |
+
+Redeem order request:
+
+```json
+{
+  "itemId": "uuid",
+  "leaveDate": "2026-12-20T00:00:00.000Z",
+  "message": "Optional note"
+}
+```
+
+## Reports
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/reports` | Student | Report a question |
+| GET | `/reports` | Staff | List reports; filters `examId`, `status` |
+| PATCH | `/reports/{reportId}/status` | Staff | Update report status |
+
+## Rubrics
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| GET | `/admin/rubrics` | Staff | List with pagination and search |
+| POST | `/admin/rubrics` | Staff | Create |
+| GET | `/admin/rubrics/{rubricId}` | Staff | Detail with usage counts |
+| PUT | `/admin/rubrics/{rubricId}` | Staff | Update |
+| DELETE | `/admin/rubrics/{rubricId}` | Staff | Delete when unused |
+
+## Templates
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| POST | `/admin/exams/{examId}/template` | Create a template from an exam |
+| POST | `/admin/templates/{templateId}/exam` | Create an exam from a template |
+| GET | `/admin/templates` | List templates |
+| GET | `/admin/templates/{templateId}` | Template detail |
+| DELETE | `/admin/templates/{templateId}` | Delete an owned template |
+
+## Assets
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/admin/assets` | Staff | Upload file with `assetFile` and `kind` |
+| POST | `/student/assets` | Student | Upload audio response |
+
+## LeetCode
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/leetcode/sync` | Staff | Sync stored statistics |
+| GET | `/leetcode/stats` | Staff | List stored statistics |
+
+## Adaptive
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| GET | `/adaptive/{examId}/next-question` | Student | Assign the next dynamic question |
+
+## AI and Generation
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/admin/ai/generate-questions` | Staff | Generate question drafts |
+| POST | `/generation/pool/bulk` | Staff | Populate the question pool |
+
+The current generator returns deterministic drafts. It is an integration point for
+an external model provider.
+
+## System
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| GET | `/admin/system/resources` | Staff | CPU, memory, disk, load, uptime |
+| GET | `/healthz` | Public | Database connectivity |
+
+## Verification
+
+`backend/scripts/smoke_test.py` exercises the complete route surface. It is the
+authoritative check for endpoint behavior.
