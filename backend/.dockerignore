@@ -1,0 +1,8 @@
+node_modules
+.next
+dist
+uploads
+.git
+.idea
+*.log
+TODO.md

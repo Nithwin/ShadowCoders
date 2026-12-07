@@ -1,60 +1,117 @@
 package jwt
 
 import (
+	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	"math/rand"
 	"os"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
+	jwtlib "github.com/golang-jwt/jwt/v5"
 )
 
-var secretKey []byte = []byte(os.Getenv("JWT_SECRET"))
+const (
+	accessTokenTTL  = 3 * time.Hour
+	refreshTokenTTL = 7 * 24 * time.Hour
+)
 
-type Claims struct {
-	UserID string `json:"userId"`
-	Role   string `json:"role"`
-	jwt.RegisteredClaims
+var secretKey []byte
+
+func Init(secret string) {
+	if secret == "" {
+		secret = os.Getenv("JWT_SECRET")
+	}
+	secretKey = []byte(secret)
 }
 
-// GenerateAccessToken Creates a JWT token that expires in 15 minutes
-func GenerateAccessToken(userID string, role string) (string, error) {
+func key() []byte {
+	if len(secretKey) == 0 {
+		secretKey = []byte(os.Getenv("JWT_SECRET"))
+	}
+	return secretKey
+}
+
+type Claims struct {
+	UserID  string `json:"userId"`
+	Role    string `json:"role"`
+	TokenID string `json:"tid,omitempty"`
+	jwtlib.RegisteredClaims
+}
+
+func GenerateAccessToken(userID, role string) (string, error) {
+	now := time.Now()
 	claims := Claims{
 		UserID: userID,
 		Role:   role,
-		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		RegisteredClaims: jwtlib.RegisteredClaims{
+			Subject:   userID,
+			ExpiresAt: jwtlib.NewNumericDate(now.Add(accessTokenTTL)),
+			IssuedAt:  jwtlib.NewNumericDate(now),
 		},
 	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(secretKey)
+	return jwtlib.NewWithClaims(jwtlib.SigningMethodHS256, claims).SignedString(key())
 }
 
-// ValidateAccessToken Validates the access token
-func ValidateAccessToken(accessToken string) (*Claims, error) {
-	token, err := jwt.ParseWithClaims(accessToken, &Claims{}, func(token *jwt.Token) (any, error) {
-		return secretKey, nil
+func ValidateAccessToken(tokenStr string) (*Claims, error) {
+	token, err := jwtlib.ParseWithClaims(tokenStr, &Claims{}, func(t *jwtlib.Token) (any, error) {
+		if _, ok := t.Method.(*jwtlib.SigningMethodHMAC); !ok {
+			return nil, errors.New("unexpected signing method")
+		}
+		return key(), nil
 	})
-
 	if err != nil || !token.Valid {
 		return nil, errors.New("invalid token")
 	}
-
 	claims, ok := token.Claims.(*Claims)
-	if !ok {
-		return nil, errors.New("cannot parse token claims")
+	if !ok || claims.Subject == "" {
+		return nil, errors.New("invalid token claims")
+	}
+	if claims.UserID == "" {
+		claims.UserID = claims.Subject
 	}
 	return claims, nil
 }
 
-func GenerateRefreshToken() (string, error) {
+type RefreshClaims struct {
+	UserID  string `json:"sub"`
+	TokenID string `json:"tid"`
+	jwtlib.RegisteredClaims
+}
+
+// GenerateRefreshToken returns a signed refresh JWT and its token id.
+func GenerateRefreshToken(userID string) (raw string, tokenID string, expiresAt time.Time, err error) {
 	b := make([]byte, 16)
-	_, err := rand.Read(b)
-	if err != nil {
-		return "", err
+	if _, err = rand.Read(b); err != nil {
+		return "", "", time.Time{}, err
 	}
-	return hex.EncodeToString(b), nil
+	tokenID = hex.EncodeToString(b)
+	expiresAt = time.Now().Add(refreshTokenTTL)
+	claims := RefreshClaims{
+		UserID:  userID,
+		TokenID: tokenID,
+		RegisteredClaims: jwtlib.RegisteredClaims{
+			Subject:   userID,
+			ExpiresAt: jwtlib.NewNumericDate(expiresAt),
+			IssuedAt:  jwtlib.NewNumericDate(time.Now()),
+		},
+	}
+	raw, err = jwtlib.NewWithClaims(jwtlib.SigningMethodHS256, claims).SignedString(key())
+	return raw, tokenID, expiresAt, err
+}
+
+func ParseRefreshToken(raw string) (*RefreshClaims, error) {
+	token, err := jwtlib.ParseWithClaims(raw, &RefreshClaims{}, func(t *jwtlib.Token) (any, error) {
+		if _, ok := t.Method.(*jwtlib.SigningMethodHMAC); !ok {
+			return nil, errors.New("unexpected signing method")
+		}
+		return key(), nil
+	})
+	if err != nil || !token.Valid {
+		return nil, errors.New("invalid refresh token")
+	}
+	claims, ok := token.Claims.(*RefreshClaims)
+	if !ok || claims.UserID == "" {
+		return nil, errors.New("invalid refresh token claims")
+	}
+	return claims, nil
 }

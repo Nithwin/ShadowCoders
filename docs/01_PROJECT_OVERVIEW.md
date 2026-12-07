@@ -18,7 +18,6 @@ exam-portal/
 ├── backend/           ← Go REST API server (main backend)
 ├── code-executor/     ← Standalone Go code execution microservice
 ├── frontend/          ← Next.js 14 student + admin portal
-├── backend-legacy/    ← Legacy Node.js reference (DO NOT RUN, reference only)
 ├── dsa_questions.json ← DSA question seed data
 ├── docs/              ← All planning and architecture documents
 │   ├── 01_PROJECT_OVERVIEW.md       ← This file

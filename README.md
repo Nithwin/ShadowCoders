@@ -1,6 +1,6 @@
 # ShadowCoders - Online Examination Platform
 
-A comprehensive online examination platform built with Next.js 16 and Express.js, featuring multiple question types, automated grading, AI-powered question generation, and real-time monitoring capabilities.
+A comprehensive online examination platform built with Next.js 16 and a Go (chi + net/http) API, featuring multiple question types, automated grading, AI-powered question generation, and real-time monitoring capabilities.
 
 ## 🌟 Unique Features (Not Available in Other Platforms)
 
@@ -79,15 +79,18 @@ A comprehensive online examination platform built with Next.js 16 and Express.js
    cd ShadowCoders
    ```
 
-2. **Backend Setup**
+2. **Backend Setup (Docker, recommended)**
+   ```bash
+   docker compose up -d postgres backend
+   # API: http://localhost:8080
+   # Postgres: localhost:5433
+   ```
+
+   Or run it directly with Go:
    ```bash
    cd backend
-   npm install
-   # Create backend/.env and configure DATABASE_URL/LOCAL_DATABASE_URL, JWT_SECRET
-   npm run prisma:migrate
-   npm run prisma:generate
-   npm run create:user
-   npm run dev
+   cp .env.example .env   # set JWT_SECRET / DB_* / SEED_ADMIN_*
+   go run ./cmd/server
    ```
 
 3. **Frontend Setup**
@@ -100,14 +103,14 @@ A comprehensive online examination platform built with Next.js 16 and Express.js
 
 4. **Access the Application**
    - Frontend: `http://localhost:3000`
-   - Backend: `http://localhost:4000`
+   - Backend: `http://localhost:8080`
    - Admin Dashboard: `http://localhost:3000/admin/dashboard`
    - Student Portal: `http://localhost:3000/student/dashboard`
 
 ### 4. Nginx Reverse Proxy (Optional but Recommended)
 ```bash
 sudo apt install nginx -y
-# Configure /etc/nginx/sites-available/default to proxy port 3000 (frontend) and 4000 (backend)
+# Configure /etc/nginx/sites-available/default to proxy port 3000 (frontend) and 8080 (backend)
 ```
 
 ## 🐧 One-Click Installer (Ubuntu)
@@ -180,15 +183,12 @@ For a fresh Ubuntu system, you can use the automated installer script which sets
 
 ```
 ShadowCoders/
-├── backend/                # Express.js API Server
-│   ├── src/               # Source code
-│   │   ├── modules/      # Feature modules (MVC pattern)
-│   │   ├── middleware/   # Express middleware
-│   │   ├── lib/          # Shared utilities
-│   │   └── config/       # Configuration files
-│   ├── prisma/           # Database schema & migrations
-│   ├── scripts/          # Utility scripts
-│   └── package.json
+├── backend/                # Go API Server (chi + net/http + GORM)
+│   ├── cmd/server/        # Application entrypoint
+│   ├── internal/          # API handlers, config, models, database
+│   ├── pkg/               # Shared JWT package
+│   ├── scripts/           # Smoke tests & utilities
+│   └── Dockerfile
 │
 ├── frontend/              # Next.js Frontend Application
 │   ├── app/              # Next.js App Router
@@ -266,20 +266,18 @@ ShadowCoders/
 
 ### Backend
 
-- **Runtime**: Node.js 18+ (TypeScript)
-- **Framework**: Express.js 5.x
-- **Database**: PostgreSQL (via Supabase)
-- **ORM**: Prisma 6.x
-- **Validation**: Zod 4.x
-- **Authentication**: JWT + bcrypt
-- **WebSocket**: Socket.IO 4.x
-- **Code Execution**: BullMQ + Redis + Docker Sandbox (with optional local runner fallback)
-- **AI Service**: Google Generative AI (Gemini)
+- **Runtime**: Go 1.26+
+- **Framework**: chi router on net/http
+- **Database**: PostgreSQL
+- **ORM**: GORM 1.31
+- **Authentication**: JWT access tokens + SHA-256 hashed refresh tokens + bcrypt passwords
+- **Code Execution**: Python/Node/C/C++/Java sandbox runner
+- **AI Service**: deterministic generator with Gemini-compatible integration point
 
 ### Frontend
 
-- **Framework**: Next.js 16.x (React 18)
-- **Language**: TypeScript 5.x
+- **Framework**: Next.js 16.x (React 19)
+- **Language**: TypeScript 6.x
 - **Styling**: Tailwind CSS 4.x
 - **UI Components**: Radix UI
 - **Code Editor**: Monaco Editor

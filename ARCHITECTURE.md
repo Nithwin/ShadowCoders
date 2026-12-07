@@ -1,5 +1,7 @@
 # ShadowCoders - System Architecture Documentation
 
+> **Migration note:** The backend is now implemented in **Go** (`chi` + `net/http` + GORM) under `backend/`. Historical Express/BullMQ/Prisma references below describe the retired Node.js architecture.
+
 ## Table of Contents
 1. [Overview](#overview)
 2. [System Architecture](#system-architecture)
@@ -54,7 +56,7 @@ ShadowCoders is a production-grade online examination platform built to handle *
       │                    SERVER 1 (API + DB)                    │
       │                                                           │
       │  ┌─────────────────┐   ┌─────────────────┐              │
-      │  │  Next.js 16     │   │  Express 5 API  │              │
+      │  │  Next.js 16     │   │  Go chi API     │              │
       │  │  (PM2 x2)       │   │  (PM2 x2)       │              │
       │  │  Port 3000      │   │  Port 4000       │              │
       │  └─────────────────┘   └────────┬─────────┘              │
@@ -94,7 +96,7 @@ ShadowCoders is a production-grade online examination platform built to handle *
 ### Request Flow — Code Execution
 
 ```
-1. Student submits code → Express API
+1. Student submits code → Go API
 2. Middleware: throttle (5/10s) → validate (50KB limit) → circuit breaker (CPU<90%)
 3. API submits job to BullMQ Redis queue → returns job ID
 4. API waits for result via Redis QueueEvents pub/sub (30s timeout)
@@ -105,7 +107,7 @@ ShadowCoders is a production-grade online examination platform built to handle *
 ### Request Flow — Exam Submission Auto-Grading
 
 ```
-1. Student submits exam → Express API
+1. Student submits exam → Go API
 2. For each CODING/SQL question:
    a. Submit inline grading job to BullMQ
    b. Wait for Docker execution result (60s timeout)
@@ -123,7 +125,7 @@ ShadowCoders is a production-grade online examination platform built to handle *
 |-----------|-----------|---------|
 | Runtime | Node.js | 18+ |
 | Language | TypeScript | 5.x |
-| Framework | Express.js | 5.x |
+| Framework | Go (chi + net/http) | 1.26+ |
 | Database | PostgreSQL | 15+ |
 | ORM | Prisma | 6.17+ |
 | Queue | BullMQ | 5.x |
@@ -162,7 +164,7 @@ ShadowCoders is a production-grade online examination platform built to handle *
 ## Distributed Deployment
 
 ### Server 1 — API + Frontend + DB + Redis
-- **PM2 Cluster**: 2 Express instances (port 4000), 2 Next.js instances (port 3000)
+- **Containers**: Go API (port 8080) + Next.js (port 3000), Postgres + Redis in Docker
 - **PostgreSQL**: Primary database (via Supabase or local install)
 - **Redis**: BullMQ queue backend + response cache (leaderboard 30s, exams 5m, questions 10m)
 - **Nginx**: Reverse proxy with rate limiting, gzip, WebSocket upgrade
@@ -203,7 +205,7 @@ backend/src/
 │   ├── reports/                # Result export
 │   └── redemption/             # Points redemption system
 │
-├── middleware/                 # Express middleware
+├── internal/api/              # HTTP handlers & middleware (Go)
 │   ├── auth.ts                 # JWT verification
 │   ├── error.ts                # Central error handler
 │   ├── validate.ts             # Zod request validation

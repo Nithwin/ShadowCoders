@@ -33,8 +33,9 @@ Thumbs.db
 *.test
 *.out
 bin/
-main
-server
+backend/exam-api
+backend/server
+backend/main
 code-executor
 __debug_bin
 tmp/
@@ -73,3 +74,7 @@ next-env.d.ts
 # Misc
 config.yml
 local-config.yml
+
+# Runtime uploads
+uploads/
+backend/uploads/
