@@ -33,34 +33,80 @@ NEXT_PUBLIC_USE_API_PROXY=false
 ALLOWED_DEV_ORIGINS=localhost:3000
 ```
 
-| Variable | Purpose |
-| -------- | ------- |
-| `NEXT_PUBLIC_API_BASE_URL` | API base used by the Axios client |
-| `NEXT_PUBLIC_API_URL` | API origin used by rewrites and socket configuration |
-| `NEXT_PUBLIC_USE_API_PROXY` | Enables server-side rewrites in production |
-| `ALLOWED_DEV_ORIGINS` | Comma-separated development origins |
+| Variable                    | Purpose                                              |
+| --------------------------- | ---------------------------------------------------- |
+| `NEXT_PUBLIC_API_BASE_URL`  | API base used by the Axios client                    |
+| `NEXT_PUBLIC_API_URL`       | API origin used by rewrites and socket configuration |
+| `NEXT_PUBLIC_USE_API_PROXY` | Enables server-side rewrites in production           |
+| `ALLOWED_DEV_ORIGINS`       | Comma-separated development origins                  |
 
 ## Project Structure
 
+The layout follows the
+[bulletproof-react project structure](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md).
+All application code lives under `src/`, including the Next.js App Router
+(`src/app`) and the request proxy (`src/proxy.ts`).
+
 ```text
 frontend/
-├── app/                  Next.js App Router
-│   ├── admin/            Administrator console
-│   ├── student/          Student portal
-│   ├── login/            Authentication page
-│   └── layout.tsx        Root layout
-├── components/           React components
-│   ├── admin/            Admin feature components
-│   ├── student/          Student feature components
-│   ├── ui/               Reusable UI primitives
-│   └── Landing/          Landing page components
-├── context/              React context providers
-├── hooks/                Custom hooks
-├── lib/                  API client and utilities
-├── types/                TypeScript types
-├── utils/                Helper functions
-├── workers/              Browser workers
+├── src/
+│   ├── app/                    Next.js App Router (routes only)
+│   │   ├── admin/              Administrator console
+│   │   ├── student/            Student portal
+│   │   ├── login/              Authentication page
+│   │   └── layout.tsx          Root layout
+│   ├── components/             Shared components
+│   │   ├── common/             App-wide components
+│   │   ├── icons/              Icon components
+│   │   ├── layout/             Shared layout shells
+│   │   └── ui/                 Reusable UI primitives
+│   ├── config/                 App configuration and constants
+│   ├── features/               Feature modules
+│   │   ├── admin/              Admin components
+│   │   ├── landing/            Marketing/landing components
+│   │   ├── profile/            Profile components
+│   │   └── student/            Student components
+│   ├── hooks/                  Shared hooks
+│   ├── lib/                    API client, socket, and libraries
+│   ├── providers/              Global React context providers
+│   ├── testing/                Test setup and shared test utilities
+│   ├── types/                  Shared TypeScript types
+│   ├── utils/                  Shared utility functions
+│   ├── workers/                Browser workers
+│   └── proxy.ts                Next.js request proxy
+├── e2e/                        Playwright end-to-end tests
 └── package.json
+```
+
+### Conventions
+
+- **File and folder names are kebab-case.** `check-file` enforces this for all
+  `.ts`/`.tsx` files and every folder under `src/`. Next.js route files
+  (`page.tsx`, `layout.tsx`, `error.tsx`) and dynamic segments (`[examId]`) keep
+  their framework-defined names.
+- **Absolute imports only.** Use `@/…`, which maps to `src/…`. Relative imports
+  are not used across modules.
+- **Unidirectional architecture.** Shared code (`components`, `hooks`, `lib`,
+  `types`, `utils`, `config`, `providers`) must not import from `features` or
+  `app`. Features must not import from `app`, and features must not import from
+  one another. `import-x/no-restricted-paths` enforces these rules.
+- **Feature code stays with its feature.** Put components used by a single
+  domain in `src/features/<feature>/components`; promote only genuinely reusable
+  pieces to `src/components`.
+- **Formatting.** Prettier owns formatting; ESLint owns correctness and
+  architecture. Do not fight the formatter in code review.
+
+### Commands
+
+```bash
+npm run dev          # start the dev server
+npm run lint         # ESLint (naming, imports, architecture)
+npm run lint:fix     # autofix what ESLint can
+npm run typecheck    # tsc --noEmit
+npm run format       # Prettier write
+npm run format:check # Prettier check
+npm run test         # Vitest
+npm run build        # production build
 ```
 
 ## Features
