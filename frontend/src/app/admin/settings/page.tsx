@@ -5,6 +5,7 @@ import { Settings, Shield, Bell, Palette, Save, Moon, Sun, Monitor, Loader2 } fr
 import { api } from '@/lib/api';
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Staff settings page for appearance, exam defaults, security and notification
@@ -70,7 +71,7 @@ export default function SettingsPage() {
     <div className="text-foreground max-w-5xl mx-auto">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-4xl font-bold font-alan-sans mb-2">Settings</h1>
+          <PageTitle className="mb-2">Settings</PageTitle>
           <p className="text-foreground/70">
             Manage your preferences and application configuration
           </p>
@@ -196,7 +197,7 @@ export default function SettingsPage() {
             {activeTab === 'security' && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                  <Shield className="w-6 h-6 text-green-500" />
+                  <Shield className="w-6 h-6 text-primary" />
                   Security
                 </h2>
 

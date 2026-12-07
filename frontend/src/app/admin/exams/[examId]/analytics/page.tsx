@@ -34,6 +34,7 @@ import {
   ComposedChart,
 } from 'recharts';
 import Link from 'next/link';
+import { PageTitle } from '@/components/ui/page-title';
 
 type AnalyticsData = {
   statistics: {
@@ -240,9 +241,7 @@ export default function ExamAnalyticsPage() {
           </Link>
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-4xl font-bold font-alan-sans mb-2 text-foreground">
-                Analytics Dashboard
-              </h1>
+              <PageTitle className="mb-2">Analytics Dashboard</PageTitle>
               <p className="text-xl text-foreground/70">{stats.exam.title}</p>
             </div>
             <button
@@ -500,7 +499,7 @@ export default function ExamAnalyticsPage() {
                             <div
                               className={`h-full ${
                                 q.difficulty > 0.7
-                                  ? 'bg-green-500'
+                                  ? 'bg-primary'
                                   : q.difficulty > 0.4
                                     ? 'bg-yellow-500'
                                     : 'bg-red-500'
@@ -521,7 +520,7 @@ export default function ExamAnalyticsPage() {
                         <span
                           className={`text-xs font-medium ${
                             q.discriminationIndex > 0.3
-                              ? 'text-green-600'
+                              ? 'text-primary'
                               : q.discriminationIndex > 0.1
                                 ? 'text-yellow-600'
                                 : 'text-red-600'

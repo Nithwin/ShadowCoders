@@ -23,7 +23,7 @@ function getErrorTypeStyle(errorType: string, passed: boolean, status: string) {
     return { color: 'bg-yellow-600', label: 'Wrong Answer' };
   }
   if (errorType === 'Accepted' && passed) {
-    return { color: 'bg-emerald-600', label: 'Accepted' };
+    return { color: 'bg-primary', label: 'Accepted' };
   }
   return { color: 'bg-gray-600', label: status };
 }
@@ -56,9 +56,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
   return (
     <div
       className={`p-3 rounded-lg border ${
-        result.passed
-          ? 'bg-emerald-900/10 border-emerald-600/30'
-          : 'bg-red-900/10 border-red-600/30'
+        result.passed ? 'bg-primary/10 border-primary/30' : 'bg-red-900/10 border-red-600/30'
       }`}
     >
       <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -125,7 +123,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
                   <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                   Your Output:
                 </span>
-                <pre className="mt-2 p-4 bg-[#0d0d0d] text-green-400 rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
+                <pre className="mt-2 p-4 bg-[#0d0d0d] text-primary rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
                   {result.actualOutput !== undefined &&
                   result.actualOutput !== null &&
                   result.actualOutput !== ''
@@ -141,7 +139,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
                     <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                     Your Output:
                   </span>
-                  <pre className="mt-2 p-4 bg-[#0d0d0d] text-green-400 rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
+                  <pre className="mt-2 p-4 bg-[#0d0d0d] text-primary rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
                     {result.actualOutput || '(empty)'}
                   </pre>
                 </div>

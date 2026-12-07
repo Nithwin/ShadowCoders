@@ -3,6 +3,7 @@
 import { PieChart } from 'lucide-react';
 import { Cell, Pie, PieChart as RechartsPieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { type GradeDistribution } from './dashboard-types';
+import { ChartCard } from '@/components/ui/chart-card';
 
 const COLORS = [
   'var(--primary)',
@@ -10,7 +11,7 @@ const COLORS = [
   'var(--info)',
   'var(--warning)',
   'var(--destructive)',
-  'var(--muted-foreground)',
+  'var(--chart-neutral)',
 ];
 
 interface GradeDistributionChartProps {
@@ -27,11 +28,7 @@ interface GradeDistributionChartProps {
  */
 export function GradeDistributionChart({ data }: GradeDistributionChartProps) {
   return (
-    <div className="surface-card rounded-2xl p-6">
-      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
-        <PieChart className="h-6 w-6 text-muted-foreground" />
-        <h2 className="text-2xl font-bold text-foreground">Grade Distribution</h2>
-      </div>
+    <ChartCard title="Grade Distribution" icon={<PieChart className="h-5 w-5" />}>
       {data.some((d) => d.value > 0) ? (
         <div className="flex flex-col items-center">
           <ResponsiveContainer width="100%" height={250}>
@@ -60,7 +57,6 @@ export function GradeDistributionChart({ data }: GradeDistributionChartProps) {
                   backgroundColor: 'var(--popover)',
                   border: '1px solid var(--border)',
                   borderRadius: '12px',
-                  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
                 }}
                 labelStyle={{ color: 'var(--popover-foreground)', fontWeight: 'bold' }}
               />
@@ -92,6 +88,6 @@ export function GradeDistributionChart({ data }: GradeDistributionChartProps) {
           <p className="text-sm mt-1">Complete exams to see grade distribution</p>
         </div>
       )}
-    </div>
+    </ChartCard>
   );
 }

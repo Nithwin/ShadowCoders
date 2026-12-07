@@ -386,7 +386,7 @@ export default function QuestionManager({ examId }: QuestionManagerProps) {
               <Button
                 onClick={() => setIsManualAiModalOpen(true)}
                 disabled={isSaving}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white border-0"
+                className="bg-primary hover:bg-primary/90 text-white border-0"
               >
                 <Wand2 className="w-4 h-4 mr-2" />
                 Generate with Prompt

@@ -4,17 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import {
-  LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  User as UserIcon,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react';
 
-import { cn, getAbsoluteImageUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { useAuth } from '@/providers/auth-context';
 
 /** A single navigation entry rendered by {@link AppSidebar}. */
@@ -55,7 +47,7 @@ export function AppSidebar({
   sectionLabel = 'Navigate',
   fallbackName = 'Member',
 }: AppSidebarProps) {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -187,35 +179,12 @@ export function AppSidebar({
           </div>
 
           <div className="mt-3 shrink-0 border-t border-sidebar-border pt-3">
-            <div
-              className={cn(
-                'flex items-center gap-2 rounded-lg px-2 py-2',
-                collapsed && 'lg:justify-center lg:px-0',
-              )}
-            >
-              {user?.pictureUrl ? (
-                <img
-                  src={getAbsoluteImageUrl(user.pictureUrl)}
-                  alt=""
-                  className="h-8 w-8 shrink-0 rounded-full border border-sidebar-border object-cover"
-                />
-              ) : (
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-active/10 text-sidebar-foreground">
-                  <UserIcon className="h-4 w-4" />
-                </span>
-              )}
-              <div className={cn('min-w-0', collapsed && 'lg:hidden')}>
-                <p className="truncate text-sm font-semibold">{user?.name || fallbackName}</p>
-                <p className="truncate text-[11px] text-sidebar-muted">{user?.email}</p>
-              </div>
-            </div>
-
             <button
               type="button"
               onClick={logout}
               title={collapsed ? 'Logout' : undefined}
               className={cn(
-                'mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10',
+                'flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10',
                 collapsed && 'lg:justify-center lg:px-0',
               )}
             >

@@ -239,24 +239,24 @@ export default function ViewQuestionModal({
                     <div
                       key={option.id}
                       className={`p-4 rounded-lg border-2 ${
-                        isCorrect ? 'bg-green-50 border-green-300' : 'bg-secondary border-border'
+                        isCorrect ? 'bg-primary/10 border-primary/30' : 'bg-secondary border-border'
                       }`}
                     >
                       <div className="flex items-start gap-3">
                         <span
                           className={`font-semibold ${
-                            isCorrect ? 'text-green-700' : 'text-muted-foreground'
+                            isCorrect ? 'text-primary' : 'text-muted-foreground'
                           }`}
                         >
                           {String.fromCharCode(65 + index)}.
                         </span>
                         <span
-                          className={`flex-1 ${isCorrect ? 'text-green-900 font-medium' : 'text-foreground'}`}
+                          className={`flex-1 ${isCorrect ? 'text-primary font-medium' : 'text-foreground'}`}
                         >
                           {option.text}
                         </span>
                         {isCorrect && (
-                          <span className="px-2 py-1 bg-green-600 text-white text-xs font-semibold rounded">
+                          <span className="px-2 py-1 bg-primary text-white text-xs font-semibold rounded">
                             Correct
                           </span>
                         )}

@@ -119,7 +119,7 @@ export default function LeetCodeTable({
                           {student.leetcodeStats.total}
                         </span>
                         <div className="flex gap-1 text-[10px]">
-                          <span className="text-green-600 bg-green-100 px-1.5 py-0.5 rounded">
+                          <span className="text-primary bg-primary/10 px-1.5 py-0.5 rounded">
                             {student.leetcodeStats.easy}
                           </span>
                           <span className="text-yellow-600 bg-yellow-100 px-1.5 py-0.5 rounded">

@@ -72,7 +72,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
   if (isWithinTimeWindow) {
     return {
       label: 'Live',
-      color: 'bg-green-100 text-green-800',
+      color: 'bg-primary/10 text-primary',
       icon: <Play className="w-4 h-4" />,
       canStart: true,
       canRetake: false,

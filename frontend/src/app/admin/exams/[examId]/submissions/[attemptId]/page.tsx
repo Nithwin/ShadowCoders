@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { QType } from '@/types';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Submission detail page showing the student's score, submission status and
@@ -79,7 +80,7 @@ export default function SubmissionDetailsPage() {
   };
 
   const getScoreColor = (percentage: number): string => {
-    if (percentage >= 80) return 'from-green-500 to-emerald-600';
+    if (percentage >= 80) return 'from-primary to-accent-brand';
     if (percentage >= 60) return 'from-yellow-400 to-orange-500';
     if (percentage >= 40) return 'from-orange-400 to-red-500';
     return 'from-red-500 to-red-700';
@@ -121,7 +122,7 @@ export default function SubmissionDetailsPage() {
               <User className="w-8 h-8 text-foreground" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">{attempt.student?.name}</h1>
+              <PageTitle>{attempt.student?.name}</PageTitle>
               <div className="flex items-center gap-3 text-foreground/60 mt-1">
                 <span>{attempt.student?.email}</span>
                 {attempt.student?.reg_no && (
@@ -173,7 +174,7 @@ export default function SubmissionDetailsPage() {
             className={`rounded-2xl border p-6 shadow-sm hover:shadow-md transition-all ${
               isAutoSubmitted
                 ? 'bg-orange-500/5 border-orange-500/20'
-                : 'bg-green-500/5 border-green-500/20'
+                : 'bg-primary/5 border-primary/30/20'
             }`}
           >
             <h3 className="text-sm font-semibold text-foreground/60 uppercase tracking-wider mb-4">
@@ -188,7 +189,7 @@ export default function SubmissionDetailsPage() {
               )}
               <div>
                 <p
-                  className={`font-bold text-lg mb-1 ${isAutoSubmitted ? 'text-orange-700' : 'text-green-700'}`}
+                  className={`font-bold text-lg mb-1 ${isAutoSubmitted ? 'text-orange-700' : 'text-primary'}`}
                 >
                   {isAutoSubmitted ? 'Auto-Submitted' : 'Normal Submission'}
                 </p>
@@ -278,7 +279,7 @@ export default function SubmissionDetailsPage() {
                           <div
                             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${
                               earnedPoints === questionPoints
-                                ? 'bg-green-500/10 border-green-500/20 text-green-700'
+                                ? 'bg-primary/10 border-primary/30/20 text-primary'
                                 : earnedPoints > 0
                                   ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-700'
                                   : 'bg-red-500/10 border-red-500/20 text-red-700'
@@ -291,7 +292,7 @@ export default function SubmissionDetailsPage() {
                             <span
                               className={`text-xs font-bold px-2 py-0.5 rounded uppercase ${
                                 response.verdict === 'PASS'
-                                  ? 'text-green-600 bg-green-50'
+                                  ? 'text-primary bg-primary/10'
                                   : response.verdict === 'PARTIAL'
                                     ? 'text-yellow-600 bg-yellow-50'
                                     : 'text-red-600 bg-red-50'
@@ -335,11 +336,11 @@ export default function SubmissionDetailsPage() {
 
                             let style = 'border-primary/10 bg-secondary hover:border-ring';
                             if (isSelected && isCorrect)
-                              style = 'border-green-500/50 bg-green-500/10';
+                              style = 'border-primary/30/50 bg-primary/10';
                             else if (isSelected && !isCorrect)
                               style = 'border-red-500/50 bg-red-500/10';
                             else if (!isSelected && isCorrect)
-                              style = 'border-green-500/30 bg-green-500/5 border-dashed';
+                              style = 'border-primary/30/30 bg-primary/5 border-dashed';
 
                             return (
                               <div
@@ -351,7 +352,7 @@ export default function SubmissionDetailsPage() {
                                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                                       isSelected
                                         ? isCorrect
-                                          ? 'border-green-500 bg-green-500'
+                                          ? 'border-primary/30 bg-primary'
                                           : 'border-red-500 bg-red-500'
                                         : 'border-primary/30'
                                     }`}
@@ -363,7 +364,7 @@ export default function SubmissionDetailsPage() {
                                   </span>
                                 </div>
                                 {isCorrect && (
-                                  <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded">
+                                  <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded">
                                     CORRECT ANSWER
                                   </span>
                                 )}

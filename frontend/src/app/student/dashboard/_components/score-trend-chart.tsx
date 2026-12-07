@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { type ScoreTrendPoint } from './dashboard-types';
+import { ChartCard } from '@/components/ui/chart-card';
 
 interface ScoreTrendChartProps {
   data: ScoreTrendPoint[];
@@ -26,11 +27,7 @@ interface ScoreTrendChartProps {
  */
 export function ScoreTrendChart({ data }: ScoreTrendChartProps) {
   return (
-    <div className="surface-card rounded-2xl p-6">
-      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
-        <TrendingUp className="h-6 w-6 text-muted-foreground" />
-        <h2 className="text-2xl font-bold text-foreground">Score Trend</h2>
-      </div>
+    <ChartCard title="Score Trend" icon={<TrendingUp className="h-5 w-5" />}>
       {data.length > 0 ? (
         <ResponsiveContainer width="100%" height={300}>
           <AreaChart data={data}>
@@ -48,7 +45,6 @@ export function ScoreTrendChart({ data }: ScoreTrendChartProps) {
                 backgroundColor: 'var(--popover)',
                 border: '1px solid var(--border)',
                 borderRadius: '12px',
-                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
               }}
               labelStyle={{ color: 'var(--popover-foreground)', fontWeight: 'bold' }}
             />
@@ -69,6 +65,6 @@ export function ScoreTrendChart({ data }: ScoreTrendChartProps) {
           <p className="text-sm mt-1">Complete exams to see your score trend</p>
         </div>
       )}
-    </div>
+    </ChartCard>
   );
 }

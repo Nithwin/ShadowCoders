@@ -24,9 +24,7 @@ export default function LandingNavbar() {
   return (
     <nav
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-secondary/80 dark:bg-secondary/80 backdrop-blur-xl shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-          : 'bg-transparent'
+        scrolled ? 'bg-secondary/80 dark:bg-secondary/80 backdrop-blur-xl' : 'bg-transparent'
       }`}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-6 h-16">

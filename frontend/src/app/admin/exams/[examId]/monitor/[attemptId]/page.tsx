@@ -21,6 +21,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
+import { PageTitle } from '@/components/ui/page-title';
 
 interface Question {
   id: string;
@@ -299,7 +300,7 @@ export default function StudentTrackingDetailPage() {
                 className={`px-4 py-2 rounded-full text-sm font-semibold ${
                   attempt.status === 'SUBMITTED'
                     ? 'bg-blue-100 text-blue-800'
-                    : 'bg-green-100 text-green-800'
+                    : 'bg-primary/10 text-primary'
                 }`}
               >
                 {attempt.status}
@@ -310,7 +311,7 @@ export default function StudentTrackingDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Student Info */}
             <div className="space-y-4">
-              <h1 className="text-3xl font-bold text-foreground">Student Tracking Details</h1>
+              <PageTitle>Student Tracking Details</PageTitle>
               {attempt && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 text-foreground">
@@ -344,9 +345,9 @@ export default function StudentTrackingDetailPage() {
             <div className="space-y-4">
               <h2 className="text-xl font-semibold text-foreground">Progress Overview</h2>
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4 border border-green-200">
-                  <div className="text-3xl font-bold text-green-700">{answeredCount}</div>
-                  <div className="text-sm text-green-600 font-medium">Answered</div>
+                <div className="bg-gradient-to-br from-primary/10 to-primary/20 rounded-lg p-4 border border-primary/20">
+                  <div className="text-3xl font-bold text-primary">{answeredCount}</div>
+                  <div className="text-sm text-primary font-medium">Answered</div>
                 </div>
                 <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 border border-orange-200">
                   <div className="text-3xl font-bold text-orange-700">
@@ -374,7 +375,7 @@ export default function StudentTrackingDetailPage() {
                 </div>
                 <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-green-500 to-green-600 h-full transition-all duration-500 rounded-full"
+                    className="bg-gradient-to-r from-primary to-accent-brand h-full transition-all duration-500 rounded-full"
                     style={{ width: `${progressPercentage}%` }}
                   ></div>
                 </div>
@@ -419,7 +420,7 @@ export default function StudentTrackingDetailPage() {
                     key={question.id}
                     className={`border-2 rounded-xl p-6 transition-all hover:shadow-md ${
                       isAnswered
-                        ? 'border-green-300 bg-gradient-to-br from-green-50 to-secondary'
+                        ? 'border-primary/30 bg-gradient-to-br from-primary/10 to-secondary'
                         : 'border-border bg-secondary'
                     }`}
                   >
@@ -441,7 +442,7 @@ export default function StudentTrackingDetailPage() {
                               {question.type}
                             </span>
                             {isAnswered ? (
-                              <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                              <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold">
                                 <CheckCircle2 className="w-3 h-3" />
                                 Answered
                               </span>
@@ -467,15 +468,15 @@ export default function StudentTrackingDetailPage() {
 
                     <div
                       className={`p-4 rounded-lg border-2 ${
-                        isAnswered ? 'bg-green-50 border-green-200' : 'bg-muted border-border'
+                        isAnswered ? 'bg-primary/10 border-primary/20' : 'bg-muted border-border'
                       }`}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <MessageSquare
-                          className={`w-4 h-4 ${isAnswered ? 'text-green-600' : 'text-muted-foreground'}`}
+                          className={`w-4 h-4 ${isAnswered ? 'text-primary' : 'text-muted-foreground'}`}
                         />
                         <span
-                          className={`text-sm font-semibold ${isAnswered ? 'text-green-700' : 'text-muted-foreground'}`}
+                          className={`text-sm font-semibold ${isAnswered ? 'text-primary' : 'text-muted-foreground'}`}
                         >
                           Student Answer:
                         </span>

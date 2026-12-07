@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { useDebouncedCallback } from 'use-debounce';
 import { FileText, Loader2, Search, XCircle } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
 import { ExamCard } from './_components/exam-card';
 import { ExamPagination } from './_components/exam-pagination';
 import { ExamStatsCards } from './_components/exam-stats-cards';
@@ -84,13 +85,10 @@ export default function StudentExamsPage() {
   };
 
   return (
-    <div className="text-foreground min-h-screen bg-background">
-      <div className="mb-8">
-        <div className="mb-6">
-          <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">My Exams</h1>
-          <p className="text-lg text-foreground/70 font-medium">View and manage your exams</p>
-        </div>
+    <div className="w-full text-foreground">
+      <PageHeader title="My Exams" description="View and manage your exams" />
 
+      <div className="mb-8">
         {!isLoading && exams.length > 0 && (
           <ExamStatsCards upcoming={stats.upcoming} live={stats.live} completed={stats.completed} />
         )}

@@ -4,7 +4,6 @@ import {
   Briefcase,
   Camera,
   CheckCircle2,
-  Coins,
   Edit2,
   Loader2,
   MapPin,
@@ -19,7 +18,6 @@ import { type ProfileFormData } from './profile-types';
 
 interface ProfileHeaderCardProps {
   user: User;
-  points: number;
   formData: ProfileFormData;
   isEditing: boolean;
   isLoading: boolean;
@@ -30,12 +28,11 @@ interface ProfileHeaderCardProps {
 }
 
 /**
- * Identity banner for the profile page: avatar upload, name and role, points,
+ * Identity banner for the profile page: avatar upload, name and role,
  * and the edit/save controls.
  *
  * @param props - Component props.
  * @param props.user - Authenticated student.
- * @param props.points - Current reward-points balance.
  * @param props.formData - Draft profile values, including the preview picture.
  * @param props.isEditing - Swaps the identity actions for save/cancel.
  * @param props.isLoading - Disables save/cancel while a request is running.
@@ -47,7 +44,6 @@ interface ProfileHeaderCardProps {
  */
 export function ProfileHeaderCard({
   user,
-  points,
   formData,
   isEditing,
   isLoading,
@@ -95,7 +91,7 @@ export function ProfileHeaderCard({
 
         <div className="flex-1 text-center md:text-left pb-4 space-y-3">
           <div className="space-y-1">
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight flex items-center justify-center md:justify-start gap-3">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight flex items-center justify-center md:justify-start gap-3">
               {user.name}
               {user.role === 'STUDENT' && (
                 <CheckCircle2 className="w-6 h-6 text-blue-600 fill-blue-50" />
@@ -108,11 +104,6 @@ export function ProfileHeaderCard({
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted border border-border font-medium text-foreground">
               <Shield className="w-3.5 h-3.5 text-muted-foreground" />
               {user.role}
-            </span>
-            <div className="h-4 w-px bg-border hidden md:block"></div>
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-100 border border-yellow-200 font-medium text-yellow-700">
-              <Coins className="w-3.5 h-3.5 text-yellow-600" />
-              {points} Points
             </span>
             <div className="h-4 w-px bg-border hidden md:block"></div>
             <span className="flex items-center gap-1.5">

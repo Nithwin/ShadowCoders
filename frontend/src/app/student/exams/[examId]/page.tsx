@@ -11,6 +11,7 @@ import { useToastNotification } from '@/providers/toast-context';
 import { ExamDetailInfo } from './_components/exam-detail-info';
 import { ExamDetailWarnings } from './_components/exam-detail-warnings';
 import { type ExamDetail } from './_components/exam-detail-types';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Pre-exam briefing for one exam. It verifies microphone access for speaking
@@ -217,7 +218,7 @@ export default function ExamDetailPage() {
     } else if (isWithinTimeWindow) {
       return {
         label: 'Live',
-        color: 'bg-green-100 text-green-800',
+        color: 'bg-primary/10 text-primary',
         canStart: true,
         message: 'You can start this exam now',
       };
@@ -280,7 +281,7 @@ export default function ExamDetailPage() {
 
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-4xl font-bold font-alan-sans">{exam.title}</h1>
+          <PageTitle>{exam.title}</PageTitle>
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${status.color}`}>
             {status.label}
           </span>
@@ -341,7 +342,7 @@ export default function ExamDetailPage() {
             <Button
               onClick={handleStartExam}
               disabled={isStarting}
-              className={`bg-green-600 hover:bg-green-700 text-white border-0 min-w-[200px] h-11 text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all`}
+              className={`bg-primary hover:bg-primary/90 text-white border-0 min-w-[200px] h-11 text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all`}
             >
               {isStarting ? (
                 <>

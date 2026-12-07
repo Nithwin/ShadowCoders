@@ -36,7 +36,7 @@ export default function QuestionOptions({
           <span className="text-sm font-bold text-foreground">Select Your Answer</span>
         </div>
         {chosenOptionIds.length > 0 ? (
-          <span className="text-sm font-semibold text-green-600 flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-lg border border-green-200">
+          <span className="text-sm font-semibold text-primary flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">
             <CheckCircle2 className="w-4 h-4" />
             Answer Selected
           </span>

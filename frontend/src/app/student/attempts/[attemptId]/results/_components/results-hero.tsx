@@ -96,7 +96,7 @@ export function ResultsHero({
 
             <div className="flex-1 text-center lg:text-left">
               <div className="mb-4">
-                <h2 className="text-4xl lg:text-5xl font-bold text-foreground mb-2">
+                <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-2">
                   {performanceMessage}
                 </h2>
                 <p className="text-lg text-muted-foreground">

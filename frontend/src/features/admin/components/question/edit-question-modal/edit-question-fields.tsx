@@ -106,7 +106,7 @@ export function EditMcqFields({
                   onClick={() => onToggleCorrect(optionId)}
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
                     correctOptionIds.includes(optionId)
-                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      ? 'bg-primary text-white hover:bg-primary/90'
                       : 'bg-primary/10 text-foreground hover:bg-primary/20'
                   }`}
                 >

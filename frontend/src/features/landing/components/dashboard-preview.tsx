@@ -79,7 +79,7 @@ export default function DashboardPreview() {
             <div className="flex items-center gap-1.5 px-4 py-2.5 bg-muted dark:bg-secondary border-b border-border dark:border-border">
               <div className="w-2.5 h-2.5 rounded-full bg-red-300" />
               <div className="w-2.5 h-2.5 rounded-full bg-amber-300" />
-              <div className="w-2.5 h-2.5 rounded-full bg-green-300" />
+              <div className="w-2.5 h-2.5 rounded-full bg-primary/40" />
               <div className="dash-skeleton invisible flex-1 mx-4 h-5 bg-muted rounded-md origin-left" />
             </div>
             <div className="p-6 sm:p-8 space-y-4">

@@ -34,7 +34,7 @@ const steps = [
     num: '04',
     icon: Award,
     title: 'Earn & Climb',
-    desc: 'Earn points, climb leaderboards, and redeem rewards. Track your growth over time.',
+    desc: 'Climb leaderboards and track your growth over time.',
     accent: '#d97706',
   },
 ];

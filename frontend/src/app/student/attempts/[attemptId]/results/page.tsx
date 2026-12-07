@@ -19,6 +19,7 @@ import {
 import { ResultsHero } from './_components/results-hero';
 import { LeaderboardPanel, LeaderboardToggle } from './_components/leaderboard-panel';
 import { QuestionReview } from './_components/question-review';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Results view for a single attempt. Scores are recalculated from the response
@@ -182,7 +183,7 @@ export default function ExamResultsPage() {
 
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div>
-              <h1 className="text-3xl font-bold text-foreground mb-2">{results.exam.title}</h1>
+              <PageTitle className="mb-2">{results.exam.title}</PageTitle>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock className="w-4 h-4" />
                 <span>

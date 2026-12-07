@@ -10,6 +10,7 @@ import ExamForm, {
 } from '@/features/admin/components/exam/exam-form';
 import { TimingMode, SectionLockPolicy } from '@/types';
 import { useEffect, useState } from 'react';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Creates a new exam, either blank or from a selected template, then redirects
@@ -88,9 +89,9 @@ export default function CreateExamPage() {
       </Link>
 
       <div className="mb-8">
-        <h1 className="text-4xl font-bold font-alan-sans mb-2">
+        <PageTitle className="mb-2">
           {templateId ? `Create Exam from Template` : 'Create New Exam'}
-        </h1>
+        </PageTitle>
         <p className="text-foreground/70">
           {templateId
             ? `Creating a new exam based on "${templateData?.title || 'template'}". Settings have been pre-filled.`

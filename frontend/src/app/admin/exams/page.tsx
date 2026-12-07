@@ -7,6 +7,7 @@ import { Plus, Search, Edit, Trash2, Eye, Activity, RefreshCw } from 'lucide-rea
 import { ExamStatus } from '@/types';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Exam = {
   id: string;
@@ -173,7 +174,7 @@ export default function ExamManagementPage() {
   return (
     <div className="text-foreground">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-4xl font-bold font-alan-sans">Exam Management</h1>
+        <PageTitle>Exam Management</PageTitle>
         <div className="flex gap-2">
           <button
             onClick={() => fetchExams()}
@@ -261,7 +262,7 @@ export default function ExamManagementPage() {
                     <td className="p-3">
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          displayStatus === 'PUBLISHED' ? 'bg-green-100 text-green-800' : ''
+                          displayStatus === 'PUBLISHED' ? 'bg-primary/10 text-primary' : ''
                         } ${displayStatus === 'DRAFT' ? 'bg-yellow-100 text-yellow-800' : ''} ${
                           displayStatus === 'CLOSED' ? 'bg-red-100 text-red-800' : ''
                         }`}
@@ -291,7 +292,7 @@ export default function ExamManagementPage() {
                         <Link
                           href={`/admin/exams/${exam.id}/edit`}
                           title="Edit Exam"
-                          className="p-1.5 hover:text-green-600"
+                          className="p-1.5 hover:text-primary"
                         >
                           <Edit className="w-4 h-4" />
                         </Link>

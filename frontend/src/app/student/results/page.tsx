@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { PageTitle } from '@/components/ui/page-title';
 import {
   formatResultDate,
   formatScore,
@@ -119,9 +120,7 @@ export default function StudentResultsPage() {
     <div className="text-foreground min-h-screen bg-linear-to-br from-background via-background to-primary/5">
       <div className="mb-8">
         <div className="mb-6">
-          <h1 className="text-5xl font-bold font-alan-sans mb-3 bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            My Results
-          </h1>
+          <PageTitle className="mb-3">My Results</PageTitle>
           <p className="text-lg text-foreground/70 font-medium">
             View your exam results and performance
           </p>
@@ -136,7 +135,7 @@ export default function StudentResultsPage() {
               <p className="text-3xl font-bold text-foreground mb-1">{stats.totalAttempts}</p>
               <p className="text-sm text-foreground/60 font-medium">Total Attempts</p>
             </div>
-            <div className="bg-linear-to-br from-green-500/10 to-emerald-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="bg-linear-to-br from-primary/10 to-accent-brand/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
               <div className="flex items-center justify-between mb-2">
                 <TrendingUp className="w-5 h-5 text-success" />
               </div>
@@ -248,7 +247,7 @@ export default function StudentResultsPage() {
                           <span
                             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm ${
                               attempt.status === 'SUBMITTED'
-                                ? 'bg-linear-to-r from-green-500/20 to-emerald-500/20 text-green-700 border-green-500/30'
+                                ? 'bg-linear-to-r from-primary/20 to-accent-brand/20 text-primary border-primary/30/30'
                                 : 'bg-linear-to-r from-yellow-500/20 to-orange-500/20 text-yellow-700 border-yellow-500/30'
                             }`}
                           >
@@ -305,7 +304,7 @@ export default function StudentResultsPage() {
                       </div>
                       {attempt.submittedAt && (
                         <div className="flex items-center gap-2 text-sm">
-                          <CheckCircle2 className="w-4 h-4 text-green-500" />
+                          <CheckCircle2 className="w-4 h-4 text-primary" />
                           <span className="text-foreground/70">Submitted:</span>
                           <span className="text-foreground font-medium ml-auto">
                             {formatResultDate(attempt.submittedAt)}

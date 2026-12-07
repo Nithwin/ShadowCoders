@@ -81,7 +81,7 @@ export default function TestResultsPanel({
           <span
             className={`ml-auto text-xs font-bold px-4 py-1.5 rounded-full ${
               testResults.passed === testResults.total
-                ? 'bg-emerald-600 text-white border border-emerald-500'
+                ? 'bg-primary text-white border border-primary/50'
                 : 'bg-amber-600 text-white border border-amber-500'
             }`}
           >

@@ -282,7 +282,7 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
 
   if (status === 'granted') {
     return (
-      <div className="bg-linear-to-br from-green-50 to-emerald-50 rounded-xl border-2 border-green-300 p-8 shadow-xl">
+      <div className="bg-linear-to-br from-primary/10 to-primary/10 rounded-xl border-2 border-primary/30 p-8 shadow-xl">
         <div className="flex items-center gap-4 mb-6">
           <CheckCircle2 className="w-6 h-6 text-white" />
           <div className="flex-1">
@@ -308,7 +308,7 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
           {!isVideoReady && (
             <div className="absolute inset-0 flex items-center justify-center bg-gray-900/90">
               <div className="text-center">
-                <Loader2 className="w-12 h-12 text-green-400 animate-spin mx-auto mb-3" />
+                <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-3" />
                 <p className="text-muted-foreground text-base font-medium">Initializing video...</p>
               </div>
             </div>
@@ -323,38 +323,36 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
 
           {isVideoReady && (
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-              <div className="w-64 h-80 border-4 border-green-400/50 rounded-full shadow-lg" />
+              <div className="w-64 h-80 border-4 border-primary/50 rounded-full shadow-lg" />
             </div>
           )}
         </div>
 
-        <div className="bg-green-100 border-2 border-green-300 rounded-xl p-5">
+        <div className="bg-primary/10 border-2 border-primary/30 rounded-xl p-5">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-6 h-6 text-green-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-6 h-6 text-primary shrink-0 mt-0.5" />
             <div className="space-y-3 text-sm flex-1">
-              <p className="font-bold text-green-900 text-base">
-                Camera is working! Please ensure:
-              </p>
-              <ul className="space-y-2 text-green-800">
+              <p className="font-bold text-primary text-base">Camera is working! Please ensure:</p>
+              <ul className="space-y-2 text-primary">
                 <li className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-600"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                   <span>Your face is centered in the green oval</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-600"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                   <span>Good lighting on your face (avoid backlighting)</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-600"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                   <span>No other people visible in the frame</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-600"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                   <span>Camera is at eye level</span>
                 </li>
               </ul>
-              <div className="bg-green-200/50 rounded-lg p-3 mt-3">
-                <p className="text-xs text-green-700 font-semibold flex items-center gap-2">
+              <div className="bg-primary/20/50 rounded-lg p-3 mt-3">
+                <p className="text-xs text-primary font-semibold flex items-center gap-2">
                   <Eye className="w-4 h-4" />
                   AI will monitor your face, eyes, and head position during the exam
                 </p>

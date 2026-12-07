@@ -55,7 +55,7 @@ export function ExamDetailWarnings({ status }: ExamDetailWarningsProps) {
         <div
           className={`p-3 rounded-lg text-sm ${
             status.canStart
-              ? 'bg-green-50 border border-green-200 text-green-800'
+              ? 'bg-primary/10 border border-primary/20 text-primary'
               : 'bg-blue-50 border border-blue-200 text-blue-800'
           }`}
         >

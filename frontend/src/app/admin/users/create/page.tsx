@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Form for creating a staff or student account.
@@ -94,7 +95,7 @@ export default function CreateUserPage() {
         >
           <ArrowLeft className="w-6 h-6" />
         </Link>
-        <h1 className="text-3xl font-bold font-alan-sans">Create New User</h1>
+        <PageTitle>Create New User</PageTitle>
       </div>
 
       <div className="bg-secondary rounded-lg shadow-md p-6 md:p-8">

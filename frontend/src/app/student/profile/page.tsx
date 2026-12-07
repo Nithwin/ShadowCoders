@@ -20,7 +20,7 @@ import {
 
 /**
  * Student profile page. Coordinates the editable profile draft, avatar upload,
- * optional password change, and the read-only points/activity stats.
+ * optional password change, and the read-only activity stats.
  *
  * @returns The student profile page.
  */
@@ -30,7 +30,6 @@ export default function StudentProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [points, setPoints] = useState<number>(0);
   const [activityData, setActivityData] = useState<Array<{ date: string; count: number }>>([]);
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [isLoadingActivity, setIsLoadingActivity] = useState(true);
@@ -68,12 +67,10 @@ export default function StudentProfilePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [pointsRes, activityRes, statsRes] = await Promise.all([
-          api.get<{ points: number }>('/student/points'),
+        const [activityRes, statsRes] = await Promise.all([
           api.get<Array<{ date: string; count: number }>>('/student/activity'),
           api.get<ProfileStats>('/student/stats'),
         ]);
-        setPoints(pointsRes.data.points);
         setActivityData(activityRes.data);
         setStats(statsRes.data);
       } catch (err) {
@@ -230,7 +227,6 @@ export default function StudentProfilePage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
         <ProfileHeaderCard
           user={user}
-          points={points}
           formData={formData}
           isEditing={isEditing}
           isLoading={isLoading}

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/providers/auth-context';
+import { PageTitle } from '@/components/ui/page-title';
 import {
   Cpu,
   HardDrive,
@@ -84,13 +85,13 @@ function formatUptime(seconds: number): string {
 function getUsageColor(usage: number): string {
   if (usage >= 90) return 'text-red-500';
   if (usage >= 70) return 'text-yellow-500';
-  return 'text-green-500';
+  return 'text-primary';
 }
 
 function getUsageBgColor(usage: number): string {
   if (usage >= 90) return 'bg-red-500';
   if (usage >= 70) return 'bg-yellow-500';
-  return 'bg-green-500';
+  return 'bg-primary';
 }
 
 /**
@@ -159,7 +160,7 @@ export default function ResourceMonitoringPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Resource Monitoring</h1>
+          <PageTitle className="mb-2">Resource Monitoring</PageTitle>
           <p className="text-secondary/70">
             Real-time server resource usage and performance metrics
           </p>
@@ -252,7 +253,7 @@ export default function ResourceMonitoringPage() {
                       ? 'text-red-500'
                       : resources.cpu.temperature > 60
                         ? 'text-yellow-500'
-                        : 'text-green-500'
+                        : 'text-primary'
                   }`}
                 >
                   {resources.cpu.temperature}°C
@@ -390,7 +391,7 @@ export default function ResourceMonitoringPage() {
               <div key={index} className="space-y-2">
                 <div className="flex items-center justify-between">
                   <p className="font-semibold">{iface.iface}</p>
-                  <span className="text-xs px-2 py-1 bg-green-500/20 text-green-500 rounded">
+                  <span className="text-xs px-2 py-1 bg-primary/20 text-primary rounded">
                     {iface.operstate}
                   </span>
                 </div>

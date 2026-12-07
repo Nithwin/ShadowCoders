@@ -107,7 +107,7 @@ export function EyeTrackingMonitor({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {isTracking ? (
-                  <CheckCircle2 className="w-4 h-4 text-green-400" />
+                  <CheckCircle2 className="w-4 h-4 text-primary" />
                 ) : (
                   <AlertTriangle className="w-4 h-4 text-yellow-400" />
                 )}
@@ -120,7 +120,7 @@ export function EyeTrackingMonitor({
                 <span
                   className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                     violationCount === 0
-                      ? 'bg-green-500/20 text-green-300'
+                      ? 'bg-primary/20 text-primary'
                       : violationCount < 3
                         ? 'bg-yellow-500/20 text-yellow-300'
                         : 'bg-red-500/20 text-red-300'

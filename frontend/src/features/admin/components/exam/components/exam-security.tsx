@@ -195,8 +195,8 @@ export function ExamSecurity({ register, errors, watch, setValue }: ExamSecurity
           )}
 
           {!extensionDetectionEnabled && (
-            <div className="mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
-              <div className="flex items-start gap-2 text-sm text-emerald-800">
+            <div className="mt-4 p-4 bg-primary/10 border border-primary/20 rounded-lg">
+              <div className="flex items-start gap-2 text-sm text-primary">
                 <Info className="w-4 h-4 mt-0.5 shrink-0" />
                 <div>
                   <p className="font-semibold mb-1">Strict Monitoring Disabled:</p>

@@ -105,7 +105,7 @@ export function PersonalDataForm({
                       </a>
                     </div>
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-semibold border border-green-200 flex items-center gap-1">
+                  <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
                     Connected
                   </div>
@@ -166,7 +166,7 @@ export function PersonalDataForm({
                       </a>
                     </div>
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-semibold border border-green-200 flex items-center gap-1">
+                  <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
                     Connected
                   </div>

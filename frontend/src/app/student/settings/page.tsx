@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Bell, Save, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Student settings page. Only notification preferences are editable; the tab
@@ -59,7 +60,7 @@ export default function StudentSettingsPage() {
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold font-alan-sans mb-2">Settings</h1>
+          <PageTitle className="mb-2">Settings</PageTitle>
           <p className="text-foreground/60">Manage your preferences and application settings</p>
         </div>
         <button

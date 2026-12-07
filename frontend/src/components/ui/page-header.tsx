@@ -42,7 +42,7 @@ export function PageHeader({ title, eyebrow, description, actions, className }: 
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-alan-sans text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-alan-sans text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {title}
         </h1>
         {description ? (

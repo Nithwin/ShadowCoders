@@ -17,6 +17,7 @@ import {
 import { GithubIcon } from '@/components/icons/github-icon';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 type User = {
   id: string;
@@ -30,7 +31,6 @@ type User = {
   section?: string;
   leetcodeId?: string | null;
   githubUrl?: string | null;
-  points?: number;
 };
 
 /**
@@ -135,7 +135,7 @@ export default function UserManagementPage() {
   return (
     <div className="text-foreground">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-4xl font-bold font-alan-sans">User Management</h1>
+        <PageTitle>User Management</PageTitle>
         <div className="flex gap-2">
           <button
             onClick={fetchUsers}
@@ -296,9 +296,6 @@ export default function UserManagementPage() {
                     GitHub
                   </th>
                   <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Points
-                  </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
                     Actions
                   </th>
                 </tr>
@@ -340,7 +337,7 @@ export default function UserManagementPage() {
                           >
                             Linked
                           </a>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary">
                             READY
                           </span>
                         </span>
@@ -350,13 +347,12 @@ export default function UserManagementPage() {
                         </span>
                       )}
                     </td>
-                    <td className="p-3 text-sm">{user.points || 0}</td>
                     <td className="p-3">
                       <div className="flex gap-2 text-foreground/70">
                         <Link
                           href={`/admin/users/${user.id}`}
                           title="Edit User"
-                          className="p-1.5 hover:text-green-600"
+                          className="p-1.5 hover:text-primary"
                         >
                           <Edit className="w-4 h-4" />
                         </Link>

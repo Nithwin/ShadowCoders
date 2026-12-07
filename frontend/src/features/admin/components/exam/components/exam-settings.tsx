@@ -97,7 +97,7 @@ export function ExamSettings({
                     mapped to question IDs, so grading remains accurate.
                   </span>
                   {randomizeEnabled && (
-                    <div className="mt-2 inline-flex items-center gap-2 text-[11px] text-green-700 bg-green-50 border border-green-200 rounded-full px-2.5 py-1 w-fit">
+                    <div className="mt-2 inline-flex items-center gap-2 text-[11px] text-primary bg-primary/10 border border-primary/20 rounded-full px-2.5 py-1 w-fit">
                       Enabled: section-aware shuffle with per-attempt stable order
                     </div>
                   )}

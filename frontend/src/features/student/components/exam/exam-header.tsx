@@ -183,7 +183,7 @@ export default function ExamHeader({
                           if (sectionType === QType.MCQ) {
                             return 'bg-blue-600 text-white border-blue-700 shadow-sm';
                           } else if (sectionType === QType.CODING) {
-                            return 'bg-green-600 text-white border-green-700 shadow-sm';
+                            return 'bg-primary text-white border-primary/60 shadow-sm';
                           } else if (sectionType === QType.SQL) {
                             return 'bg-indigo-600 text-white border-indigo-700 shadow-sm';
                           } else if (sectionType === QType.ESSAY) {

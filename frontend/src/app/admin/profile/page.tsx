@@ -30,6 +30,7 @@ import { api } from '@/lib/api';
 import { getAbsoluteImageUrl } from '@/lib/utils';
 import { useToast } from '@/providers/toast-context';
 import ActivityHeatmap from '@/features/profile/components/activity-heatmap';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Staff profile page for updating personal details, avatar and password, and
@@ -187,7 +188,7 @@ export default function AdminProfilePage() {
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">My Profile</h1>
+            <PageTitle className="mb-3">My Profile</PageTitle>
             <p className="text-lg text-foreground/70 dark:text-foreground font-medium">
               Manage your account settings and information
             </p>
@@ -459,7 +460,7 @@ export default function AdminProfilePage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between py-3 px-4 bg-primary/5 dark:bg-muted/60 rounded-xl border border-border dark:border-border">
                   <span className="text-sm font-semibold text-foreground/70 dark:text-muted-foreground flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-green-500" />
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
                     Member Since
                   </span>
                   <span className="text-foreground dark:text-foreground font-semibold">
@@ -543,7 +544,7 @@ export default function AdminProfilePage() {
                 <button
                   onClick={handleSave}
                   disabled={isLoading}
-                  className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-primary to-accent-brand hover:from-primary/90 hover:to-primary/90 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>

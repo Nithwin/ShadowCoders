@@ -35,6 +35,7 @@ import { useToastNotification } from '@/providers/toast-context';
 
 import { QType } from '@/types';
 import { useDebouncedCallback } from 'use-debounce';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Attempt = {
   id: string;
@@ -184,7 +185,7 @@ export default function ExamSubmissionsPage() {
   };
 
   const getScoreColor = (percentage: number): string => {
-    if (percentage >= 80) return 'from-green-500 to-emerald-600';
+    if (percentage >= 80) return 'from-primary to-accent-brand';
     if (percentage >= 60) return 'from-yellow-400 to-orange-500';
     if (percentage >= 40) return 'from-orange-400 to-red-500';
     return 'from-red-500 to-red-700';
@@ -211,8 +212,8 @@ export default function ExamSubmissionsPage() {
     switch (status) {
       case 'SUBMITTED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-700 border border-border rounded-full text-xs font-semibold shadow-sm">
-            <div className="w-1.5 h-1.5 bg-green-600 rounded-full animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-primary/20 to-accent-brand/20 text-primary border border-border rounded-full text-xs font-semibold shadow-sm">
+            <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
             Submitted
           </span>
         );
@@ -246,9 +247,7 @@ export default function ExamSubmissionsPage() {
         <div className="mb-6">
           <div className="flex justify-between items-start mb-3">
             <div>
-              <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">
-                Exam Submissions
-              </h1>
+              <PageTitle className="mb-3">Exam Submissions</PageTitle>
               <p className="text-lg text-foreground/70 font-medium">{examTitle || 'Loading...'}</p>
             </div>
             <Link
@@ -264,28 +263,28 @@ export default function ExamSubmissionsPage() {
         {/* Stats Cards */}
         {!isLoading && attempts.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="surface-card p-5">
               <div className="flex items-center justify-between mb-2">
                 <Users className="w-5 h-5 text-muted-foreground" />
               </div>
               <p className="text-3xl font-bold text-foreground mb-1">{stats.total}</p>
               <p className="text-sm text-foreground/60 font-medium">Total Submissions</p>
             </div>
-            <div className="bg-gradient-to-br from-green-500/10 to-green-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="bg-gradient-to-br from-primary/10 to-accent-brand/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
               <div className="flex items-center justify-between mb-2">
                 <CheckCircle2 className="w-5 h-5 text-muted-foreground" />
               </div>
               <p className="text-3xl font-bold text-foreground mb-1">{stats.submitted}</p>
               <p className="text-sm text-foreground/60 font-medium">Submitted</p>
             </div>
-            <div className="bg-gradient-to-br from-yellow-500/10 to-yellow-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="surface-card p-5">
               <div className="flex items-center justify-between mb-2">
                 <Clock className="w-5 h-5 text-muted-foreground" />
               </div>
               <p className="text-3xl font-bold text-foreground mb-1">{stats.inProgress}</p>
               <p className="text-sm text-foreground/60 font-medium">In Progress</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-500/10 to-purple-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="surface-card p-5">
               <div className="flex items-center justify-between mb-2">
                 <Award className="w-5 h-5 text-muted-foreground" />
               </div>
@@ -374,7 +373,7 @@ export default function ExamSubmissionsPage() {
               )}
             </Button>
             <Link href={`/admin/export?examId=${examId}`}>
-              <Button className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 px-6 py-3 rounded-xl">
+              <Button className="bg-gradient-to-r from-primary to-accent-brand hover:from-primary/90 hover:to-primary/90 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 px-6 py-3 rounded-xl">
                 <Download className="w-4 h-4 mr-2" />
                 Export Data
               </Button>
@@ -524,7 +523,7 @@ export default function ExamSubmissionsPage() {
                       </div>
                       {attempt.submittedAt && (
                         <div className="flex items-center gap-2 text-sm">
-                          <CheckCircle2 className="w-4 h-4 text-green-500" />
+                          <CheckCircle2 className="w-4 h-4 text-primary" />
                           <span className="text-foreground/70">Submitted:</span>
                           <span className="text-foreground font-medium ml-auto">
                             {formatDate(attempt.submittedAt)}

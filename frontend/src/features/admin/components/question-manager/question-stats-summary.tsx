@@ -24,7 +24,7 @@ export default function QuestionStatsSummary({ questions }: QuestionStatsSummary
       <div className="w-px h-4 bg-primary/20" />
       <div className="flex items-center gap-2">
         <span className="font-semibold text-foreground">Points:</span>
-        <span className="bg-secondary px-2 py-0.5 rounded border border-border font-mono text-xs text-green-700 font-bold">
+        <span className="bg-secondary px-2 py-0.5 rounded border border-border font-mono text-xs text-primary font-bold">
           {questions.reduce((sum, q) => sum + (Number(q.points) || 0), 0)} pts
         </span>
       </div>

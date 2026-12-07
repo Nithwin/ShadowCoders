@@ -7,6 +7,7 @@ import { useToastNotification } from '@/providers/toast-context';
 import { Download, Loader2, CheckSquare, Square, FileSpreadsheet, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Exam = {
   id: string;
@@ -215,7 +216,7 @@ export default function CustomExportPage() {
           <ArrowLeft className="w-4 h-4" />
           Back to Submissions
         </Link>
-        <h1 className="text-4xl font-bold font-alan-sans mb-2">Custom Excel Export</h1>
+        <PageTitle className="mb-2">Custom Excel Export</PageTitle>
         <p className="text-foreground/70">
           Select fields and options to customize your Excel export
         </p>
@@ -405,13 +406,13 @@ export default function CustomExportPage() {
           {/* Export Button */}
           <div className="surface-card rounded-xl p-6">
             <div className="flex items-center gap-3 mb-4">
-              <FileSpreadsheet className="w-6 h-6 text-green-500" />
+              <FileSpreadsheet className="w-6 h-6 text-primary" />
               <h2 className="text-xl font-semibold text-foreground">Ready to Export</h2>
             </div>
             <Button
               onClick={handleExport}
               disabled={isExporting || !selectedExamId || selectedFields.length === 0}
-              className="w-full bg-green-600 hover:bg-green-700 text-white border-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-primary hover:bg-primary/90 text-white border-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isExporting ? (
                 <>

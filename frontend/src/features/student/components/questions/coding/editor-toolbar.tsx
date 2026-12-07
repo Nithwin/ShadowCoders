@@ -127,7 +127,7 @@ export default function EditorToolbar({
         onClick={onSubmit}
         disabled={isRunning || isSubmitting || !hasCode || submitCooldown > 0 || hasBlockedKeyword}
         type="button"
-        className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white border border-green-700 rounded text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 disabled:hover:bg-green-600 flex-shrink-0 w-[100px]"
+        className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-white border border-primary/60 rounded text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 disabled:hover:bg-primary flex-shrink-0 w-[100px]"
         title={
           submitCooldown > 0
             ? `Please wait ${submitCooldown} second${submitCooldown !== 1 ? 's' : ''} before submitting again`

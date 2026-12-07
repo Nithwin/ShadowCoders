@@ -72,7 +72,7 @@ export default function LeaderboardWidget({ data }: LeaderboardWidgetProps) {
           className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition-all duration-150 hover:shadow-sm ${getRowBg(entry.rank)}`}
         >
           {/* rank */}
-          <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none">
+          <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center dark:shadow-none">
             {getRankIcon(entry.rank)}
           </div>
 

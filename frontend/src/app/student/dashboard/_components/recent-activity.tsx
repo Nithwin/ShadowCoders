@@ -3,6 +3,7 @@
 import { Calendar, CheckCircle2, Clock, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { type DashboardAttempt } from './dashboard-types';
+import { ChartCard } from '@/components/ui/chart-card';
 
 interface RecentActivityProps {
   attempts: DashboardAttempt[];
@@ -21,11 +22,7 @@ interface RecentActivityProps {
  */
 export function RecentActivity({ attempts, formatScore, getScorePercentage }: RecentActivityProps) {
   return (
-    <div className="surface-card rounded-2xl p-6">
-      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
-        <Clock className="h-6 w-6 text-muted-foreground" />
-        <h2 className="text-2xl font-bold text-foreground">Recent Activity</h2>
-      </div>
+    <ChartCard title="Recent Activity" icon={<Clock className="h-5 w-5" />}>
       {attempts.length > 0 ? (
         <div className="space-y-3">
           {attempts.map((attempt) => {
@@ -97,6 +94,6 @@ export function RecentActivity({ attempts, formatScore, getScorePercentage }: Re
           <p className="text-sm mt-1">Complete exams to see your activity here</p>
         </div>
       )}
-    </div>
+    </ChartCard>
   );
 }

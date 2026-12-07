@@ -7,6 +7,7 @@ import { Search, Eye, Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDebouncedCallback } from 'use-debounce';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Exam = {
   id: string;
@@ -98,7 +99,7 @@ export default function AdminSubmissionsPage() {
   return (
     <div className="text-foreground">
       <div className="mb-6">
-        <h1 className="text-4xl font-bold font-alan-sans mb-2">Exam Submissions</h1>
+        <PageTitle className="mb-2">Exam Submissions</PageTitle>
         <p className="text-foreground/70">View and manage all exam submissions</p>
       </div>
 
@@ -169,7 +170,7 @@ export default function AdminSubmissionsPage() {
                     <td className="p-3">
                       <span
                         className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          exam.status === 'PUBLISHED' ? 'bg-green-100 text-green-800' : ''
+                          exam.status === 'PUBLISHED' ? 'bg-primary/10 text-primary' : ''
                         } ${exam.status === 'DRAFT' ? 'bg-yellow-100 text-yellow-800' : ''} ${
                           exam.status === 'CLOSED' ? 'bg-red-100 text-red-800' : ''
                         }`}
@@ -190,7 +191,7 @@ export default function AdminSubmissionsPage() {
                           </Button>
                         </Link>
                         <Link href={`/admin/export?examId=${exam.id}`}>
-                          <Button className="bg-green-600 hover:bg-green-700 text-white border-0 text-sm px-3 py-1">
+                          <Button className="bg-primary hover:bg-primary/90 text-white border-0 text-sm px-3 py-1">
                             <Download className="w-4 h-4 mr-1" />
                             Export
                           </Button>

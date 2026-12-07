@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useToastNotification } from '@/providers/toast-context';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { type Exam } from '@/types';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Student = {
   id: string;
@@ -259,7 +260,7 @@ export default function ReattemptsPage() {
     <div className="text-foreground">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-4xl font-bold font-alan-sans mb-2">Enable Reattempt</h1>
+          <PageTitle className="mb-2">Enable Reattempt</PageTitle>
           <p className="text-foreground/70">
             Reset submitted attempts to allow students to retake exams.
           </p>

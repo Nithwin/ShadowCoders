@@ -15,6 +15,7 @@ import KeyboardViolationPanel from './components/keyboard-violation-panel';
 import MonitorStatsCards from './components/monitor-stats-cards';
 import MonitorActivityTable from './components/monitor-activity-table';
 import type { AttemptDetails, KeyboardViolation } from './components/types';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Exam = {
   id: string;
@@ -472,7 +473,7 @@ export default function ExamMonitorPage() {
             Back to Exams
           </Link>
           <div className="mb-6">
-            <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">Exam Monitor</h1>
+            <PageTitle className="mb-3">Exam Monitor</PageTitle>
             <p className="text-lg text-foreground/70 font-medium">{exam.title}</p>
             {exam.description && (
               <p className="text-sm text-foreground/60 mt-2">{exam.description}</p>
@@ -482,16 +483,16 @@ export default function ExamMonitorPage() {
           <div
             className={`mb-6 p-4 rounded-xl border-2 shadow-lg transition-all duration-300 ${
               isConnected
-                ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-300'
+                ? 'bg-gradient-to-r from-primary/10 to-primary/10 border-primary/30'
                 : 'bg-gradient-to-r from-red-50 to-rose-50 border-red-300'
             }`}
           >
             <div className="flex items-center gap-3">
               <div
-                className={`w-4 h-4 rounded-full shadow-lg ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}
+                className={`w-4 h-4 rounded-full shadow-lg ${isConnected ? 'bg-primary animate-pulse' : 'bg-red-500'}`}
               ></div>
               <span
-                className={`text-sm font-semibold ${isConnected ? 'text-green-800' : 'text-red-800'}`}
+                className={`text-sm font-semibold ${isConnected ? 'text-primary' : 'text-red-800'}`}
               >
                 {isConnected
                   ? '✓ Connected to live monitoring'

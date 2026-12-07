@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2, ClipboardCopy, Globe, Lock, Search } from 'lucide-react';
 import { format } from 'date-fns';
+import { PageTitle } from '@/components/ui/page-title';
 
 interface Template {
   id: string;
@@ -82,7 +83,7 @@ export default function TemplatesPage() {
     <div className="p-6 max-w-7xl mx-auto text-foreground">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold font-alan-sans mb-2">Exam Templates</h1>
+          <PageTitle className="mb-2">Exam Templates</PageTitle>
           <p className="text-foreground/70">Manage and use templates to quickly create exams.</p>
         </div>
       </div>
@@ -123,7 +124,7 @@ export default function TemplatesPage() {
               <div className="flex justify-between items-start mb-4">
                 <ClipboardCopy className="w-5 h-5" />
                 {template.isPublic ? (
-                  <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 bg-green-50 text-green-600 border border-green-100 rounded-full">
+                  <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full">
                     <Globe className="w-3 h-3" /> Public
                   </span>
                 ) : (

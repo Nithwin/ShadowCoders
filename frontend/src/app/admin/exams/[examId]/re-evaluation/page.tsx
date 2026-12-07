@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 type Attempt = {
   id: string;
@@ -210,7 +211,7 @@ export default function BulkReEvaluationPage() {
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 className="text-4xl font-bold font-alan-sans mb-2">Bulk Re-evaluation</h1>
+              <PageTitle className="mb-2">Bulk Re-evaluation</PageTitle>
               <p className="text-foreground/70">
                 Sequentially re-grade student attempts to fix scoring issues.
               </p>
@@ -305,7 +306,7 @@ export default function BulkReEvaluationPage() {
                             </span>
                           )}
                           {state.status === 'DONE' && (
-                            <span className="inline-flex items-center text-green-600 text-sm font-semibold">
+                            <span className="inline-flex items-center text-primary text-sm font-semibold">
                               <CheckCircle2 className="w-4 h-4 mr-1" /> Done
                             </span>
                           )}

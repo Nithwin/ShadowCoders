@@ -36,7 +36,7 @@ const features = [
   {
     icon: Trophy,
     title: 'Gamified Experience',
-    desc: 'Points, rankings, redeemable rewards, and achievement badges to boost engagement.',
+    desc: 'Rankings, streaks, and achievement badges to keep learners engaged.',
     accent: '#dc2626',
   },
   {

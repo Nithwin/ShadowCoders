@@ -3,6 +3,7 @@
 import { BarChart3 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { type ExamPerformance } from './dashboard-types';
+import { ChartCard } from '@/components/ui/chart-card';
 
 interface PerformanceByExamChartProps {
   data: ExamPerformance[];
@@ -17,11 +18,7 @@ interface PerformanceByExamChartProps {
  */
 export function PerformanceByExamChart({ data }: PerformanceByExamChartProps) {
   return (
-    <div className="surface-card rounded-2xl p-6">
-      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
-        <BarChart3 className="h-6 w-6 text-muted-foreground" />
-        <h2 className="text-2xl font-bold text-foreground">Performance by Exam</h2>
-      </div>
+    <ChartCard title="Performance by Exam" icon={<BarChart3 className="h-5 w-5" />}>
       {data.length > 0 ? (
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={data}>
@@ -40,7 +37,6 @@ export function PerformanceByExamChart({ data }: PerformanceByExamChartProps) {
                 backgroundColor: 'var(--popover)',
                 border: '1px solid var(--border)',
                 borderRadius: '12px',
-                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
               }}
               labelStyle={{ color: 'var(--popover-foreground)', fontWeight: 'bold' }}
             />
@@ -54,6 +50,6 @@ export function PerformanceByExamChart({ data }: PerformanceByExamChartProps) {
           <p className="text-sm mt-1">Complete exams to see performance breakdown</p>
         </div>
       )}
-    </div>
+    </ChartCard>
   );
 }

@@ -390,7 +390,7 @@ export default function SpeakingQuestion({
                         flex items-center justify-center gap-2
                         ${
                           success
-                            ? 'bg-green-600'
+                            ? 'bg-primary'
                             : isUploading
                               ? 'bg-gray-400 cursor-not-allowed'
                               : 'bg-purple-600 hover:bg-purple-700'
@@ -426,8 +426,8 @@ export default function SpeakingQuestion({
                   )}
 
                   {success && (
-                    <div className="w-full bg-green-50 border border-green-200 rounded-lg p-3">
-                      <div className="flex items-center gap-2 text-sm text-green-800">
+                    <div className="w-full bg-primary/10 border border-primary/20 rounded-lg p-3">
+                      <div className="flex items-center gap-2 text-sm text-primary">
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Your recording has been submitted successfully!</span>
                       </div>

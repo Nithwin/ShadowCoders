@@ -513,12 +513,12 @@ export default function AdminGradingPage() {
 
       <div className="max-w-4xl mx-auto px-6 py-10 space-y-8">
         {manualQs.length === 0 && (
-          <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-8 text-center">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Trophy className="w-8 h-8 text-emerald-600" />
+          <div className="bg-primary/10 border border-primary/20 rounded-2xl p-8 text-center">
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trophy className="w-8 h-8 text-primary" />
             </div>
-            <h3 className="text-xl font-bold text-emerald-900 mb-2">Grading Complete!</h3>
-            <p className="text-emerald-700">All questions were auto-graded successfully.</p>
+            <h3 className="text-xl font-bold text-primary mb-2">Grading Complete!</h3>
+            <p className="text-primary">All questions were auto-graded successfully.</p>
           </div>
         )}
 
@@ -550,7 +550,7 @@ export default function AdminGradingPage() {
                       Q{q.order || idx + 1}
                     </span>
                     {saved && (
-                      <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
+                      <span className="flex items-center gap-1 text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
                         <CheckCircle2 className="w-3 h-3" /> Saved
                       </span>
                     )}
@@ -690,7 +690,7 @@ export default function AdminGradingPage() {
                       disabled={isSaving || saved}
                       className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center transition-all ${
                         saved
-                          ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                          ? 'bg-primary/10 text-primary border border-primary/20'
                           : 'bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5'
                       }`}
                     >

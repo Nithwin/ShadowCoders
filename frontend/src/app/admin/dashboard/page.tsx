@@ -25,6 +25,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import AnimatedStatCard from '@/features/admin/components/dashboard/animated-stat-card';
+import { PageHeader } from '@/components/ui/page-header';
 import LeaderboardWidget from '@/features/admin/components/dashboard/leaderboard-widget';
 import ActivityFeed from '@/features/admin/components/dashboard/activity-feed';
 
@@ -124,7 +125,7 @@ function BentoCard({
       initial="hidden"
       animate="show"
       custom={custom}
-      className={`bg-secondary dark:bg-secondary rounded-3xl border border-border shadow-[0_2px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_32px_rgba(2,6,23,0.35)] p-6 ${className}`}
+      className={`bg-secondary dark:bg-secondary rounded-3xl border border-border p-6 ${className}`}
     >
       {children}
     </motion.div>
@@ -149,7 +150,7 @@ function SectionHeader({
       <div className="flex items-center gap-3">
         <Icon className={`h-[18px] w-[18px] ${iconColor}`} />
         <div>
-          <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
           <p className="text-[11px] text-muted-foreground mt-0.5">{subtitle}</p>
         </div>
       </div>
@@ -279,34 +280,31 @@ export default function AdminDashboardPage() {
   const o = overview.overview;
 
   return (
-    <div className="max-w-[1600px] mx-auto space-y-5">
+    <div className="w-full space-y-5">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="rounded-3xl border border-border bg-card p-7 shadow-sm md:p-9"
       >
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="mb-1.5 text-sm font-medium text-muted-foreground">{greeting}</p>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-              Dashboard Overview
-            </h1>
-            <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Monitor exams, track student performance, and manage your platform.
-            </p>
-          </div>
-          <Link
-            href="/admin/exams/new"
-            className="inline-flex items-center gap-2 self-start rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-150 hover:bg-primary/90 active:scale-[0.97] md:self-center"
-          >
-            <Plus className="w-4 h-4" />
-            Create Exam
-          </Link>
-        </div>
+        <PageHeader
+          eyebrow={greeting}
+          title="Overview"
+          description="Monitor exams, track student performance, and manage your platform."
+          className="mb-0"
+          actions={
+            <Link
+              href="/admin/exams/new"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Plus className="h-4 w-4" />
+              Create Exam
+            </Link>
+          }
+        />
       </motion.div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 2xl:gap-5">
         <AnimatedStatCard
           idx={0}
           title="Total Exams"
@@ -368,9 +366,9 @@ export default function AdminDashboardPage() {
         ))}
       </motion.div>
 
-      <div className="grid grid-cols-12 gap-4 md:gap-5">
+      <div className="grid grid-cols-12 items-start gap-4 md:gap-5 2xl:gap-6">
         <div className="col-span-12 lg:col-span-8">
-          <BentoCard custom={6} className="h-full">
+          <BentoCard custom={6} className="">
             <SectionHeader
               icon={BarChart3}
               iconColor="text-muted-foreground"
@@ -390,7 +388,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-4">
-          <BentoCard custom={7} className="h-full">
+          <BentoCard custom={7} className="">
             <SectionHeader
               icon={PieChart}
               iconColor="text-muted-foreground"
@@ -402,7 +400,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-7">
-          <BentoCard custom={8} className="h-full">
+          <BentoCard custom={8} className="">
             <SectionHeader
               icon={Trophy}
               iconColor="text-muted-foreground"
@@ -422,7 +420,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-5">
-          <BentoCard custom={9} className="h-full">
+          <BentoCard custom={9} className="">
             <SectionHeader
               icon={Activity}
               iconColor="text-muted-foreground"

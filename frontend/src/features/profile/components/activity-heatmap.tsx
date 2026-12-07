@@ -20,11 +20,11 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const INTENSITY_CLASSES = [
   'bg-muted',
-  'bg-green-200',
-  'bg-green-400',
-  'bg-green-500',
-  'bg-green-600',
-  'bg-green-700',
+  'bg-primary/20',
+  'bg-primary/60',
+  'bg-primary',
+  'bg-primary',
+  'bg-primary/90',
 ];
 
 /**

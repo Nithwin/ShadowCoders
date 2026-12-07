@@ -105,7 +105,7 @@ export function ExamFormTabs({
                   <AlertCircle className="w-4 h-4 text-red-500" aria-label="Has errors" />
                 )}
                 {isCompleted && !isActive && !hasError && (
-                  <CheckCircle2 className="w-4 h-4 text-green-500" aria-label="Completed" />
+                  <CheckCircle2 className="w-4 h-4 text-primary" aria-label="Completed" />
                 )}
                 {!isCompleted && isVisited && !isActive && !hasError && (
                   <div

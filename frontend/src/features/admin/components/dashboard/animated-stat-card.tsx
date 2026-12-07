@@ -72,7 +72,7 @@ export default function AnimatedStatCard({
       initial="hidden"
       animate="show"
       custom={idx}
-      className="surface-card group flex flex-col justify-between rounded-3xl p-5 transition-shadow duration-200 hover:shadow-md"
+      className="surface-card group flex flex-col justify-between rounded-2xl p-5 transition-shadow duration-200 hover:shadow-md"
     >
       <div className="flex items-start justify-between mb-4">
         <Icon

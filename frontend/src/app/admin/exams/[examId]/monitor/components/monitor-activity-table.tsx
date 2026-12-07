@@ -199,7 +199,7 @@ export default function MonitorActivityTable({
                             isSubmitted
                               ? 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-700 border-blue-500/30'
                               : activity.status === 'active'
-                                ? 'bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-700 border-green-500/30'
+                                ? 'bg-gradient-to-r from-primary/20 to-accent-brand/20 text-primary border-primary/30/30'
                                 : activity.status === 'idle'
                                   ? 'bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-700 border-yellow-500/30'
                                   : 'bg-gradient-to-r from-gray-500/20 to-slate-500/20 text-foreground border-gray-500/30'
@@ -207,7 +207,7 @@ export default function MonitorActivityTable({
                         >
                           {isSubmitted && <CheckCircle2 className="w-3 h-3" />}
                           {!isSubmitted && activity.status === 'active' && (
-                            <div className="w-1.5 h-1.5 bg-green-600 rounded-full animate-pulse" />
+                            <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
                           )}
                           {!isSubmitted && activity.status === 'idle' && (
                             <Clock className="w-3 h-3" />
@@ -236,7 +236,7 @@ export default function MonitorActivityTable({
                           <div
                             className={`h-2.5 rounded-full bg-gradient-to-r ${
                               progress >= 75
-                                ? 'from-green-500 to-emerald-600'
+                                ? 'from-primary to-accent-brand'
                                 : progress >= 50
                                   ? 'from-blue-500 to-blue-600'
                                   : progress >= 25
@@ -292,7 +292,7 @@ export default function MonitorActivityTable({
                             {hasViolation && (
                               <button
                                 onClick={() => onResolveViolation(buildViolation(), 'continue')}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-xs font-semibold rounded-lg transition-all duration-300 shadow-sm hover:shadow-md w-full justify-center"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/90 text-white text-xs font-semibold rounded-lg transition-all duration-300 shadow-sm hover:shadow-md w-full justify-center"
                               >
                                 <CheckCircle2 className="w-3 h-3" />
                                 Resume
@@ -314,7 +314,7 @@ export default function MonitorActivityTable({
                             onClick={() =>
                               onResumeAttempt(activity.attemptId, activity.studentName)
                             }
-                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-xs font-semibold rounded-lg transition-all duration-300 shadow-sm hover:shadow-md w-full justify-center"
+                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/90 text-white text-xs font-semibold rounded-lg transition-all duration-300 shadow-sm hover:shadow-md w-full justify-center"
                           >
                             <RefreshCw className="w-3 h-3" />
                             Resume Test

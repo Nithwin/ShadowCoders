@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { api } from '@/lib/api';
 import { Loader2, XCircle } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
 import { DashboardStatsCards } from './_components/dashboard-stats';
 import { ScoreTrendChart } from './_components/score-trend-chart';
 import { GradeDistributionChart } from './_components/grade-distribution-chart';
@@ -205,15 +206,10 @@ export default function StudentDashboard() {
   }
 
   return (
-    <div className="text-foreground min-h-screen bg-background">
-      <div className="mb-8">
-        <div className="mb-6">
-          <h1 className="text-5xl font-bold font-alan-sans mb-3 text-foreground">My Dashboard</h1>
-          <p className="text-lg text-foreground/70 font-medium">
-            Track your performance and progress
-          </p>
-        </div>
+    <div className="w-full text-foreground">
+      <PageHeader title="Overview" description="Track your performance and progress" />
 
+      <div className="mb-8">
         <DashboardStatsCards stats={stats} />
       </div>
 

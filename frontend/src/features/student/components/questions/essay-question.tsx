@@ -221,7 +221,7 @@ export default function EssayQuestion({
                       ? 'bg-red-50 text-red-800 border-red-300'
                       : wordCount >= wordLimit * 0.9
                         ? 'bg-yellow-50 text-yellow-800 border-yellow-300'
-                        : 'bg-green-50 text-green-800 border-green-300'
+                        : 'bg-primary/10 text-primary border-primary/30'
                   }`}
                 >
                   {wordCount} / {wordLimit} words
@@ -233,7 +233,7 @@ export default function EssayQuestion({
                         ? 'bg-red-500'
                         : wordCount >= wordLimit * 0.9
                           ? 'bg-yellow-500'
-                          : 'bg-green-500'
+                          : 'bg-primary'
                     }`}
                     style={{ width: `${Math.min((wordCount / wordLimit) * 100, 100)}%` }}
                   />
@@ -280,7 +280,7 @@ export default function EssayQuestion({
         </div>
 
         {submitSuccess && (
-          <div className="bg-green-50 border-t border-green-300 px-6 py-3 text-green-800 shadow-sm flex-shrink-0">
+          <div className="bg-primary/10 border-t border-primary/30 px-6 py-3 text-primary shadow-sm flex-shrink-0">
             <div className="flex items-center gap-2">
               <Save className="w-4 h-4" />
               <span className="text-sm font-semibold">✅ Answer saved successfully!</span>

@@ -408,9 +408,9 @@ export default function ManualQuestionForm({
                   </label>
                 </div>
               ) : (
-                <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-primary/10 border border-primary/20 rounded-lg">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-green-800 font-medium">
+                    <span className="text-sm text-primary font-medium">
                       {audioFile?.name || 'Audio uploaded'}
                     </span>
                   </div>

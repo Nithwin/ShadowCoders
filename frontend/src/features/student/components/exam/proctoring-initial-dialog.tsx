@@ -77,7 +77,7 @@ export function ProctoringInitialDialog({
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
         <div className="bg-secondary rounded-lg p-8 max-w-md shadow-xl border border-border text-center">
-          <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+          <CheckCircle2 className="w-16 h-16 text-primary mx-auto mb-4" />
           <h2 className="text-xl font-bold text-foreground mb-2">Camera Access Granted</h2>
           <p className="text-foreground/70 mb-6">
             Your camera is ready for proctoring. Starting exam...

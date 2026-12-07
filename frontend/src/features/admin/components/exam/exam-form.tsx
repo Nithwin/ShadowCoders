@@ -314,7 +314,7 @@ export default function ExamForm({
       </div>
 
       {successMessage && (
-        <div className="p-4 rounded-md bg-green-50 border border-green-200 text-green-800">
+        <div className="p-4 rounded-md bg-primary/10 border border-primary/20 text-primary">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5" />
             <p className="font-medium">{successMessage}</p>

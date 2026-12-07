@@ -47,6 +47,7 @@
   --input: #f0e8d9;
   --ring: #2563eb;
 
+  --chart-neutral: #94a3b8;
   --surface-raised: #fffdf8;
   --surface-sunken: #efe8db;
   --shadow-color: 32 28% 18%;
@@ -97,6 +98,7 @@
   --input: #111a2b;
   --ring: #93c5fd;
 
+  --chart-neutral: #94a3b8;
   --surface-raised: #111a2b;
   --surface-sunken: #050810;
   --shadow-color: 220 60% 2%;
@@ -107,6 +109,19 @@
   --sidebar-active: #1d4ed8;
   --sidebar-active-foreground: #eff6ff;
   --sidebar-border: #1a2538;
+}
+
+@theme {
+  /* Flat surfaces: cards and panels use borders, not drop shadows. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+  --shadow-inner: 0 0 #0000;
 }
 
 @theme inline {
@@ -144,6 +159,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-chart-neutral: var(--chart-neutral);
   --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface-sunken);
 

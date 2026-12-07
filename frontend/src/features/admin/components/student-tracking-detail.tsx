@@ -264,7 +264,7 @@ export default function StudentTrackingDetail({
                   className={`px-2 py-1 rounded-full text-xs font-medium ${
                     attempt.status === 'SUBMITTED'
                       ? 'bg-blue-100 text-blue-800'
-                      : 'bg-green-100 text-green-800'
+                      : 'bg-primary/10 text-primary'
                   }`}
                 >
                   {attempt.status}
@@ -322,7 +322,7 @@ export default function StudentTrackingDetail({
                   <div
                     key={question.id}
                     className={`border rounded-lg p-4 ${
-                      isAnswered ? 'border-green-200 bg-green-50' : 'border-border bg-secondary'
+                      isAnswered ? 'border-primary/20 bg-primary/10' : 'border-border bg-secondary'
                     }`}
                   >
                     <div className="flex items-start justify-between mb-3">
@@ -330,7 +330,7 @@ export default function StudentTrackingDetail({
                         <div
                           className={`p-2 rounded ${
                             isAnswered
-                              ? 'bg-green-100 text-green-700'
+                              ? 'bg-primary/10 text-primary'
                               : 'bg-muted text-muted-foreground'
                           }`}
                         >
@@ -342,7 +342,7 @@ export default function StudentTrackingDetail({
                               Question {index + 1} ({question.type})
                             </span>
                             {isAnswered ? (
-                              <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              <CheckCircle2 className="w-5 h-5 text-primary" />
                             ) : (
                               <AlertCircle className="w-5 h-5 text-muted-foreground" />
                             )}
@@ -364,7 +364,7 @@ export default function StudentTrackingDetail({
                     <div
                       className={`p-3 rounded ${
                         isAnswered
-                          ? 'bg-secondary border border-green-200'
+                          ? 'bg-secondary border border-primary/20'
                           : 'bg-muted border border-border'
                       }`}
                     >

@@ -114,7 +114,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                 <div
                   className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg font-bold shrink-0 ${
                     isCorrect
-                      ? 'bg-green-100 text-green-700'
+                      ? 'bg-primary/10 text-primary'
                       : isPartial
                         ? 'bg-yellow-100 text-yellow-700'
                         : isNotAnswered
@@ -131,7 +131,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                       {question.type}
                     </span>
                     {isCorrect && (
-                      <span className="text-xs font-semibold text-green-700 bg-green-100 px-2 py-1 rounded flex items-center gap-1">
+                      <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-1 rounded flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" /> Correct
                       </span>
                     )}
@@ -169,7 +169,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                   <div
                     className={`text-2xl font-bold ${
                       isCorrect
-                        ? 'text-green-600'
+                        ? 'text-primary'
                         : isPartial
                           ? 'text-yellow-600'
                           : isNotAnswered
@@ -235,7 +235,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
                     <div
                       className={`mt-4 rounded-lg p-4 text-sm ${
                         isCorrect
-                          ? 'bg-green-50 text-green-900 border border-green-200'
+                          ? 'bg-primary/10 text-primary border border-primary/20'
                           : isPartial
                             ? 'bg-yellow-50 text-yellow-900 border border-yellow-200'
                             : 'bg-red-50 text-red-900 border border-red-200'

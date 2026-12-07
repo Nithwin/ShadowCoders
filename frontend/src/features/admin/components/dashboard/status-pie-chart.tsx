@@ -6,7 +6,7 @@ import { useTheme } from '@/providers/theme-context';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
   PUBLISHED: { label: 'Published', color: 'var(--primary)', bg: 'bg-primary/10 text-primary' },
-  DRAFT: { label: 'Draft', color: 'var(--muted-foreground)', bg: 'bg-muted text-muted-foreground' },
+  DRAFT: { label: 'Draft', color: 'var(--chart-neutral)', bg: 'bg-muted text-muted-foreground' },
   CLOSED: {
     label: 'Closed',
     color: 'var(--accent-brand)',

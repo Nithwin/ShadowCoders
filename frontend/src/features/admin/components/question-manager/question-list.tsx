@@ -156,7 +156,7 @@ export default function QuestionList({
                       <button
                         onClick={() => onEdit(q)}
                         title="Edit Question"
-                        className="p-2 hover:bg-primary/10 rounded-md hover:text-green-600 transition-colors"
+                        className="p-2 hover:bg-primary/10 rounded-md hover:text-primary transition-colors"
                       >
                         <Edit className="w-4 h-4" />
                       </button>

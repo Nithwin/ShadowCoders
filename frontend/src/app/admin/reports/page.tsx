@@ -184,7 +184,7 @@ export default function ReportsDashboard() {
       {/* Notification Toast */}
       {notification && (
         <div
-          className={`fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 text-white font-medium animate-in fade-in slide-in-from-top-2 ${notification.type === 'success' ? 'bg-green-600' : 'bg-red-600'}`}
+          className={`fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 text-white font-medium animate-in fade-in slide-in-from-top-2 ${notification.type === 'success' ? 'bg-primary' : 'bg-red-600'}`}
         >
           {notification.message}
         </div>
@@ -219,7 +219,7 @@ export default function ReportsDashboard() {
       <div className="grid gap-4">
         {reports.length === 0 && !isLoading && (
           <div className="text-center py-12 text-muted-foreground bg-secondary rounded-lg border border-border">
-            <CheckCircle size={48} className="mx-auto text-green-500 mb-3" />
+            <CheckCircle size={48} className="mx-auto text-primary mb-3" />
             <h3 className="text-lg font-medium">No reports found</h3>
           </div>
         )}
@@ -308,7 +308,7 @@ export default function ReportsDashboard() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => handleUpdateStatus(report.id, 'RESOLVED')}
-                  className="flex items-center justify-center gap-2 px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm font-medium"
+                  className="flex items-center justify-center gap-2 px-3 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
                 >
                   <CheckCircle size={16} />
                   Resolve

@@ -78,7 +78,7 @@ export function PerformanceChart({ responses, maxScore }: PerformanceChartProps)
                 </div>
                 <div className="flex items-center gap-3 text-xs">
                   <div className="flex items-center gap-1">
-                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                    <div className="w-3 h-3 rounded-full bg-primary"></div>
                     <span className="text-muted-foreground">{stats.correct}</span>
                   </div>
                   {stats.partial > 0 && (
@@ -98,7 +98,7 @@ export function PerformanceChart({ responses, maxScore }: PerformanceChartProps)
                 <div className="absolute inset-0 flex">
                   {correctPercent > 0 && (
                     <div
-                      className="bg-green-500 h-full transition-all duration-1000 ease-out"
+                      className="bg-primary h-full transition-all duration-1000 ease-out"
                       style={{ width: `${correctPercent}%` }}
                       title={`Correct: ${stats.correct}`}
                     />
@@ -127,7 +127,7 @@ export function PerformanceChart({ responses, maxScore }: PerformanceChartProps)
       <div className="mt-6 pt-6 border-t border-border">
         <div className="flex items-center justify-center gap-6 text-sm">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded-full bg-green-500"></div>
+            <div className="w-4 h-4 rounded-full bg-primary"></div>
             <span className="text-muted-foreground">Correct</span>
           </div>
           <div className="flex items-center gap-2">

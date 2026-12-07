@@ -6,9 +6,10 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useToastNotification } from '@/providers/toast-context';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
- * Form for editing an existing user's profile, role, points and student
+ * Form for editing an existing user's profile, role and student
  * details.
  *
  * @returns The edit-user page.
@@ -34,7 +35,6 @@ export default function EditUserPage() {
     section: '',
     leetcodeId: '',
     githubUrl: '',
-    points: '',
     pictureUrl: '',
   });
 
@@ -58,7 +58,6 @@ export default function EditUserPage() {
         section: user.section || '',
         leetcodeId: user.leetcodeId || '',
         githubUrl: user.githubUrl || '',
-        points: user.points ? String(user.points) : '0',
         pictureUrl: user.pictureUrl || '',
       });
     } catch (err) {
@@ -92,8 +91,6 @@ export default function EditUserPage() {
 
       payload.leetcodeId = formData.leetcodeId?.trim() || null;
       payload.githubUrl = formData.githubUrl?.trim() || null;
-
-      payload.points = formData.points ? parseInt(formData.points) : 0;
 
       payload.pictureUrl = formData.pictureUrl?.trim() || null;
 
@@ -133,7 +130,7 @@ export default function EditUserPage() {
         >
           <ArrowLeft className="w-6 h-6" />
         </Link>
-        <h1 className="text-3xl font-bold font-alan-sans">Edit User</h1>
+        <PageTitle>Edit User</PageTitle>
       </div>
 
       <div className="bg-secondary rounded-lg shadow-md p-6 md:p-8">
@@ -223,19 +220,6 @@ export default function EditUserPage() {
                 onChange={handleChange}
                 className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="e.g. octocat"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-foreground/70 mb-1">Points</label>
-              <input
-                type="number"
-                name="points"
-                value={formData.points}
-                onChange={handleChange}
-                min="0"
-                className="w-full px-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
-                placeholder="0"
               />
             </div>
 

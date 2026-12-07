@@ -45,10 +45,10 @@ export function Toast({ message, type = 'info', duration = 5000, onClose }: Toas
 
   const typeStyles = {
     success: {
-      bg: 'bg-green-50',
-      border: 'border-green-200',
-      text: 'text-green-800',
-      icon: <CheckCircle2 className="w-5 h-5 text-green-600" />,
+      bg: 'bg-primary/10',
+      border: 'border-primary/20',
+      text: 'text-primary',
+      icon: <CheckCircle2 className="w-5 h-5 text-primary" />,
     },
     error: {
       bg: 'bg-red-50',

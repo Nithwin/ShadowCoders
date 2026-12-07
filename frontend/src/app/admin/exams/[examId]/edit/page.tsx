@@ -28,6 +28,7 @@ import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { useToastNotification } from '@/providers/toast-context';
 
 import Modal from '@/components/ui/modal';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Edit page for an exam. Hosts the settings form plus sections, questions and
@@ -276,7 +277,7 @@ export default function EditExamPage() {
       <div className="mb-6">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-4xl font-bold font-alan-sans mb-2">Edit Exam</h1>
+            <PageTitle className="mb-2">Edit Exam</PageTitle>
             <p className="text-foreground/70">
               Manage exam settings, questions, sections, and assignments.
             </p>
@@ -285,7 +286,7 @@ export default function EditExamPage() {
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-medium ${
                     examData.status === 'PUBLISHED'
-                      ? 'bg-green-100 text-green-800'
+                      ? 'bg-primary/10 text-primary'
                       : examData.status === 'DRAFT'
                         ? 'bg-yellow-100 text-yellow-800'
                         : 'bg-red-100 text-red-800'
@@ -297,7 +298,7 @@ export default function EditExamPage() {
                   <Button
                     onClick={handlePublishExam}
                     disabled={isPublishing}
-                    className="bg-green-600 hover:bg-green-700 text-white border-0"
+                    className="bg-primary hover:bg-primary/90 text-white border-0"
                   >
                     {isPublishing ? (
                       <>
@@ -348,7 +349,7 @@ export default function EditExamPage() {
       </div>
 
       {successMessage && (
-        <div className="mb-4 p-4 rounded-md bg-green-50 border border-green-200 text-green-800">
+        <div className="mb-4 p-4 rounded-md bg-primary/10 border border-primary/20 text-primary">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5" />
             <p className="font-medium">{successMessage}</p>

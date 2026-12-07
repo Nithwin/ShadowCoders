@@ -218,7 +218,7 @@ export default function QuestionNavigation({
                       isCurrent
                         ? 'bg-blue-600 text-white border-2 border-blue-700 scale-110 shadow-md ring-1 ring-blue-300'
                         : isCompleted
-                          ? 'bg-green-500 text-white border-2 border-green-600 hover:bg-green-600 hover:scale-105 hover:shadow-sm'
+                          ? 'bg-primary text-white border-2 border-primary/60 hover:bg-primary hover:scale-105 hover:shadow-sm'
                           : isPartiallyCompleted
                             ? 'bg-orange-100 text-orange-600 border-2 border-orange-300 hover:bg-orange-200 hover:scale-105'
                             : 'bg-secondary text-foreground border border-border hover:bg-muted hover:border-gray-400 hover:scale-105'

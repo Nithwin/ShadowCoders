@@ -38,13 +38,13 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
       <div
         className={`p-3 rounded-lg border ${
           testResults.passed === testResults.total
-            ? 'bg-emerald-900/20 border-emerald-600/50'
+            ? 'bg-primary/20 border-primary/50'
             : 'bg-amber-900/20 border-amber-600/50'
         }`}
       >
         <div
           className={`flex items-center gap-3 text-base font-bold ${
-            testResults.passed === testResults.total ? 'text-emerald-400' : 'text-amber-400'
+            testResults.passed === testResults.total ? 'text-primary' : 'text-amber-400'
           }`}
         >
           {testResults.passed === testResults.total ? (
@@ -87,7 +87,7 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
           <div className="flex gap-4">
             <div className="px-3 py-1.5 rounded bg-gray-800 border border-gray-700 text-xs text-muted-foreground font-mono">
               <span className="text-muted-foreground mr-2">Time:</span>
-              <span className="text-emerald-400 font-bold">
+              <span className="text-primary font-bold">
                 {testResults.complexity.timeComplexity}
               </span>
             </div>
