@@ -1,9 +1,10 @@
 'use client';
 
-import { X, Code, FileText, CheckCircle2, Eye } from 'lucide-react';
-import { QType } from '@/types';
+import { CheckCircle2, Code, Eye, FileText, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { QType } from '@/types';
+import { cn } from '@/lib/utils';
 
 type Question = {
   id: string;
@@ -25,18 +26,33 @@ type Question = {
 };
 
 interface ViewQuestionModalProps {
+  /** Question to display. */
   question: Question | null;
+  /** Whether the modal is visible. */
   open: boolean;
+  /** Called when visibility changes. */
   onOpenChange: (open: boolean) => void;
 }
 
+const TYPE_META: Record<
+  QType,
+  { label: string; icon: React.ComponentType<{ className?: string }> }
+> = {
+  [QType.MCQ]: { label: 'Multiple choice', icon: CheckCircle2 },
+  [QType.CODING]: { label: 'Coding', icon: Code },
+  [QType.ESSAY]: { label: 'Essay', icon: FileText },
+  [QType.SQL]: { label: 'SQL', icon: Code },
+  [QType.FILL]: { label: 'Fill in the blank', icon: FileText },
+  [QType.READING]: { label: 'Reading', icon: FileText },
+  [QType.LISTENING]: { label: 'Listening', icon: FileText },
+  [QType.SPEAKING]: { label: 'Speaking', icon: FileText },
+};
+
 /**
- * Read-only modal that renders a question with its type-specific details.
+ * Read-only preview for a question, including type-specific details such as
+ * options, starter code, and test cases.
  *
  * @param props - Component props.
- * @param props.question - Question to display.
- * @param props.open - Whether the modal is visible.
- * @param props.onOpenChange - Called when visibility changes.
  * @returns The question preview modal, or null when closed.
  */
 export default function ViewQuestionModal({
@@ -46,110 +62,77 @@ export default function ViewQuestionModal({
 }: ViewQuestionModalProps) {
   if (!open || !question) return null;
 
-  const getQuestionTypeIcon = () => {
-    switch (question.type) {
-      case QType.CODING:
-        return <Code className="w-6 h-6 text-purple-600" />;
-      case QType.ESSAY:
-        return <FileText className="w-6 h-6 text-orange-600" />;
-      case QType.MCQ:
-        return <CheckCircle2 className="w-6 h-6 text-blue-600" />;
-      default:
-        return <FileText className="w-6 h-6 text-muted-foreground" />;
-    }
-  };
-
-  const getQuestionTypeColor = () => {
-    switch (question.type) {
-      case QType.CODING:
-        return 'bg-purple-50 text-purple-700 border-purple-200';
-      case QType.ESSAY:
-        return 'bg-orange-50 text-orange-700 border-orange-200';
-      case QType.MCQ:
-        return 'bg-blue-50 text-blue-700 border-blue-200';
-      default:
-        return 'bg-muted text-foreground border-border';
-    }
-  };
+  const typeMeta = TYPE_META[question.type] ?? { label: question.type, icon: FileText };
+  const TypeIcon = typeMeta.icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-secondary rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border bg-gradient-to-r from-gray-50 to-secondary">
-          <div className="flex items-center gap-4">
-            <div className={`p-3 rounded-lg border-2 ${getQuestionTypeColor()}`}>
-              {getQuestionTypeIcon()}
-            </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-card shadow-2xl">
+        <header className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <TypeIcon className="h-5 w-5" />
+            </span>
             <div>
-              <h2 className="text-2xl font-bold text-foreground">View Question</h2>
-              <div className="flex items-center gap-3 mt-1">
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${getQuestionTypeColor()}`}
-                >
-                  {question.type}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  Question #{question.order} • {question.points}{' '}
+              <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground">
+                Question preview
+              </h2>
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="font-semibold text-primary">{typeMeta.label}</span>
+                <span className="text-muted-foreground">
+                  Question #{question.order} · {question.points}{' '}
                   {question.points === 1 ? 'point' : 'points'}
                 </span>
               </div>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => onOpenChange(false)}
-            className="p-2 hover:bg-muted rounded-lg transition-colors"
+            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             title="Close"
           >
-            <X className="w-6 h-6 text-muted-foreground" />
+            <X className="h-4 w-4" />
           </button>
-        </div>
+        </header>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
-          {/* Question Prompt */}
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Eye className="w-5 h-5 text-muted-foreground" />
-              Question Prompt
+        <div className="custom-scrollbar flex-1 overflow-y-auto p-6">
+          <section>
+            <h3 className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+              <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+              Prompt
             </h3>
-            <div className="bg-muted border border-border rounded-lg p-6">
+            <div className="rounded-xl bg-muted/40 p-5">
               {question.type === QType.CODING ? (
-                <div className="text-foreground leading-relaxed">
+                <div className="text-[13px] leading-relaxed text-foreground">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
                       h1: ({ node, ...props }) => (
-                        <h1 className="text-2xl font-bold text-foreground mt-6 mb-4" {...props} />
+                        <h1 className="mb-3 mt-5 text-xl font-bold text-foreground" {...props} />
                       ),
                       h2: ({ node, ...props }) => (
-                        <h2 className="text-xl font-bold text-foreground mt-5 mb-3" {...props} />
+                        <h2 className="mb-2 mt-4 text-lg font-bold text-foreground" {...props} />
                       ),
                       h3: ({ node, ...props }) => (
                         <h3
-                          className="text-lg font-semibold text-foreground mt-4 mb-2"
+                          className="mb-2 mt-3 text-base font-semibold text-foreground"
                           {...props}
                         />
                       ),
                       p: ({ node, ...props }) => (
-                        <p className="text-foreground leading-relaxed mb-4" {...props} />
+                        <p className="mb-3 leading-relaxed text-foreground" {...props} />
                       ),
                       code(props) {
                         const { children, className, node, ...rest } = props;
                         const match = /language-(\w+)/.exec(className || '');
-                        // react-markdown does not reliably expose an inline flag,
-                        // so infer inline code from the absence of a language and newlines.
                         const isInline = !match && !String(children).includes('\n');
 
                         if (isInline) {
                           return (
                             <code
                               {...rest}
-                              className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-sm font-mono border border-blue-100 align-middle inline-block mx-0.5"
-                              style={{
-                                whiteSpace: 'normal',
-                                wordBreak: 'break-word',
-                              }}
+                              className="mx-0.5 inline-block rounded bg-primary/10 px-1.5 py-0.5 align-middle font-mono text-[12px] text-primary"
                             >
                               {children}
                             </code>
@@ -157,63 +140,47 @@ export default function ViewQuestionModal({
                         }
 
                         return (
-                          <code {...rest} className="bg-transparent text-inherit p-0 border-none">
+                          <code {...rest} className="border-none bg-transparent p-0 text-inherit">
                             {children}
                           </code>
                         );
                       },
                       pre: ({ node, ...props }) => (
-                        <div className="my-4 rounded-lg overflow-hidden border border-border bg-secondary shadow-sm">
-                          <pre
-                            {...props}
-                            className="p-4 overflow-x-auto text-foreground text-sm font-mono m-0 bg-secondary"
-                          />
-                        </div>
+                        <pre
+                          {...props}
+                          className="my-3 overflow-x-auto rounded-lg bg-[#0f1b20] p-4 font-mono text-[12px] text-gray-100"
+                        />
                       ),
                       ul: ({ node, ...props }) => (
-                        <ul
-                          className="list-disc list-inside space-y-1 mb-3 text-foreground pl-4"
-                          {...props}
-                        />
+                        <ul className="mb-3 list-inside list-disc space-y-1 pl-4" {...props} />
                       ),
                       ol: ({ node, ...props }) => (
-                        <ol
-                          className="list-decimal list-inside space-y-1 mb-3 text-foreground pl-4"
-                          {...props}
-                        />
+                        <ol className="mb-3 list-inside list-decimal space-y-1 pl-4" {...props} />
                       ),
-                      li: ({ node, ...props }) => (
-                        <li className="text-foreground mb-1" {...props} />
-                      ),
+                      li: ({ node, ...props }) => <li className="mb-1" {...props} />,
                       blockquote: ({ node, ...props }) => (
                         <blockquote
-                          className="border-l-4 border-blue-300 pl-4 italic text-foreground my-4 bg-blue-50/50 py-2 rounded-r"
+                          className="my-3 rounded-r border-l-4 border-primary bg-primary/5 py-2 pl-4 italic"
                           {...props}
                         />
                       ),
                       table: ({ node, ...props }) => (
-                        <div className="overflow-x-auto my-4 border border-border rounded-lg">
+                        <div className="my-3 overflow-x-auto rounded-lg bg-card">
                           <table className="min-w-full divide-y divide-border" {...props} />
                         </div>
                       ),
-                      thead: ({ node, ...props }) => <thead className="bg-muted" {...props} />,
+                      thead: ({ node, ...props }) => <thead className="bg-muted/60" {...props} />,
                       th: ({ node, ...props }) => (
                         <th
-                          className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
+                          className="px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
                           {...props}
                         />
                       ),
                       td: ({ node, ...props }) => (
-                        <td
-                          className="px-4 py-3 whitespace-nowrap text-sm text-foreground border-t border-border"
-                          {...props}
-                        />
+                        <td className="px-4 py-2.5 text-[12px] text-foreground" {...props} />
                       ),
                       a: ({ node, ...props }) => (
-                        <a
-                          className="text-blue-600 hover:text-blue-800 underline transition-colors"
-                          {...props}
-                        />
+                        <a className="text-primary underline underline-offset-2" {...props} />
                       ),
                     }}
                   >
@@ -221,123 +188,123 @@ export default function ViewQuestionModal({
                   </ReactMarkdown>
                 </div>
               ) : (
-                <div className="text-foreground whitespace-pre-wrap leading-relaxed">
+                <div className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground">
                   {question.prompt || 'No prompt provided'}
                 </div>
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Type-specific content */}
-          {question.type === QType.MCQ && question.options && (
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-foreground mb-3">Options</h3>
+          {question.type === QType.MCQ && question.options ? (
+            <section className="mt-5">
+              <h3 className="mb-2 text-[12px] font-semibold text-foreground">Options</h3>
               <div className="space-y-2">
                 {question.options.map((option, index) => {
                   const isCorrect = question.correctOptionIds?.includes(option.id);
                   return (
                     <div
                       key={option.id}
-                      className={`p-4 rounded-lg border-2 ${
-                        isCorrect ? 'bg-primary/10 border-primary/30' : 'bg-secondary border-border'
-                      }`}
+                      className={cn(
+                        'flex items-start gap-3 rounded-xl px-4 py-3',
+                        isCorrect ? 'bg-primary/10' : 'bg-muted/40',
+                      )}
                     >
-                      <div className="flex items-start gap-3">
-                        <span
-                          className={`font-semibold ${
-                            isCorrect ? 'text-primary' : 'text-muted-foreground'
-                          }`}
-                        >
-                          {String.fromCharCode(65 + index)}.
-                        </span>
-                        <span
-                          className={`flex-1 ${isCorrect ? 'text-primary font-medium' : 'text-foreground'}`}
-                        >
-                          {option.text}
-                        </span>
-                        {isCorrect && (
-                          <span className="px-2 py-1 bg-primary text-white text-xs font-semibold rounded">
-                            Correct
-                          </span>
+                      <span
+                        className={cn(
+                          'font-semibold',
+                          isCorrect ? 'text-primary' : 'text-muted-foreground',
                         )}
-                      </div>
+                      >
+                        {String.fromCharCode(65 + index)}.
+                      </span>
+                      <span
+                        className={cn(
+                          'flex-1 text-[13px]',
+                          isCorrect ? 'font-medium text-primary' : 'text-foreground',
+                        )}
+                      >
+                        {option.text}
+                      </span>
+                      {isCorrect ? (
+                        <span className="rounded bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                          Correct
+                        </span>
+                      ) : null}
                     </div>
                   );
                 })}
               </div>
-            </div>
-          )}
+            </section>
+          ) : null}
 
-          {question.type === QType.CODING && (
+          {question.type === QType.CODING ? (
             <>
-              {question.config?.forbiddenKeywords && (
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-foreground mb-3">Forbidden Keywords</h3>
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                    <span className="text-sm text-red-800 font-mono font-semibold">
-                      {question.config.forbiddenKeywords
-                        .split(',')
-                        .map((k) => k.trim())
-                        .filter((k) => k.length > 0)
-                        .join(', ')}
-                    </span>
+              {question.config?.forbiddenKeywords ? (
+                <section className="mt-5">
+                  <h3 className="mb-2 text-[12px] font-semibold text-foreground">
+                    Forbidden keywords
+                  </h3>
+                  <div className="rounded-xl bg-destructive/10 p-4 font-mono text-[12px] font-medium text-destructive">
+                    {question.config.forbiddenKeywords
+                      .split(',')
+                      .map((keyword) => keyword.trim())
+                      .filter(Boolean)
+                      .join(', ')}
                   </div>
-                </div>
-              )}
+                </section>
+              ) : null}
 
-              {question.starterCode && (
-                <div className="mb-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-lg font-semibold text-foreground">Starter Code</h3>
-                    <span className="text-xs font-semibold text-muted-foreground bg-muted border border-border rounded-full px-3 py-1">
+              {question.starterCode ? (
+                <section className="mt-5">
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-[12px] font-semibold text-foreground">Starter code</h3>
+                    <span className="rounded-md bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                       {new TextEncoder().encode(question.starterCode).length} bytes
                     </span>
                   </div>
-                  <div className="bg-[#1e1e1e] border border-border rounded-lg p-4 overflow-x-auto">
-                    <pre className="text-sm text-gray-100 font-mono">
-                      <code>{question.starterCode}</code>
-                    </pre>
-                  </div>
-                </div>
-              )}
+                  <pre className="overflow-x-auto rounded-xl bg-[#0f1b20] p-4 font-mono text-[12px] text-gray-100">
+                    <code>{question.starterCode}</code>
+                  </pre>
+                </section>
+              ) : null}
 
-              {question.testcases && question.testcases.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-foreground mb-3">
-                    Test Cases ({question.testcases.length})
+              {question.testcases && question.testcases.length > 0 ? (
+                <section className="mt-5">
+                  <h3 className="mb-2 text-[12px] font-semibold text-foreground">
+                    Test cases ({question.testcases.length})
                   </h3>
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {question.testcases.map((testcase, index) => (
-                      <div key={index} className="bg-muted border border-border rounded-lg p-4">
-                        <div className="flex items-center gap-2 mb-3">
-                          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
-                            Test Case {index + 1}
+                      <div key={index} className="rounded-xl bg-muted/40 p-4">
+                        <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                          <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">
+                            Case {index + 1}
                           </span>
-                          {testcase.isHidden && (
-                            <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-semibold">
+                          {testcase.isHidden ? (
+                            <span className="rounded bg-warning/10 px-2 py-0.5 text-warning">
                               Hidden
                             </span>
-                          )}
-                          {testcase.timeoutMs && (
-                            <span className="px-3 py-1 bg-muted text-foreground rounded-full text-xs font-semibold">
-                              Timeout: {testcase.timeoutMs}ms
+                          ) : null}
+                          {testcase.timeoutMs ? (
+                            <span className="rounded bg-card px-2 py-0.5 text-muted-foreground">
+                              {testcase.timeoutMs}ms timeout
                             </span>
-                          )}
+                          ) : null}
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div>
-                            <div className="text-xs font-semibold text-muted-foreground mb-1 uppercase">
+                            <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                               Input
-                            </div>
-                            <pre className="bg-secondary border border-border rounded p-3 text-sm font-mono text-foreground overflow-x-auto">
+                            </p>
+                            <pre className="overflow-x-auto rounded-lg bg-card p-3 font-mono text-[12px] text-foreground">
                               {testcase.input || '(empty)'}
                             </pre>
                           </div>
                           <div>
-                            <div className="text-xs font-semibold text-muted-foreground mb-1 uppercase">
-                              Expected Output
-                            </div>
-                            <pre className="bg-secondary border border-border rounded p-3 text-sm font-mono text-foreground overflow-x-auto">
+                            <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                              Expected output
+                            </p>
+                            <pre className="overflow-x-auto rounded-lg bg-card p-3 font-mono text-[12px] text-foreground">
                               {testcase.expectedOutput}
                             </pre>
                           </div>
@@ -345,30 +312,30 @@ export default function ViewQuestionModal({
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
+                </section>
+              ) : null}
             </>
-          )}
+          ) : null}
 
-          {question.type === QType.ESSAY && question.wordLimit && (
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-foreground mb-3">Word Limit</h3>
-              <div className="bg-muted border border-border rounded-lg p-4">
-                <span className="text-foreground font-medium">{question.wordLimit} words</span>
+          {question.type === QType.ESSAY && question.wordLimit ? (
+            <section className="mt-5">
+              <h3 className="mb-2 text-[12px] font-semibold text-foreground">Word limit</h3>
+              <div className="rounded-xl bg-muted/40 p-4 text-[13px] font-medium text-foreground">
+                {question.wordLimit} words
               </div>
-            </div>
-          )}
+            </section>
+          ) : null}
         </div>
 
-        {/* Footer */}
-        <div className="p-6 border-t border-border bg-muted flex justify-end">
+        <footer className="flex justify-end border-t border-border px-6 py-3.5">
           <button
+            type="button"
             onClick={() => onOpenChange(false)}
-            className="px-6 py-2 bg-muted text-foreground rounded-lg hover:bg-border transition-colors font-medium"
+            className="rounded-lg bg-muted px-4 py-2 text-[12px] font-medium text-foreground transition-colors hover:bg-muted/70"
           >
             Close
           </button>
-        </div>
+        </footer>
       </div>
     </div>
   );

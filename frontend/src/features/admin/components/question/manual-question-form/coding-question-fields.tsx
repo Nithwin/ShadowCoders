@@ -52,7 +52,7 @@ export default function CodingQuestionFields({
         <textarea
           rows={6}
           {...register('starterCode')}
-          className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+          className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
           placeholder="function solution() {&#10;  // Your code here&#10;}"
         />
         <p className="mt-1 text-xs text-foreground/60">
@@ -72,10 +72,10 @@ export default function CodingQuestionFields({
                 key={keyword}
                 type="button"
                 onClick={() => onToggleForbiddenKeyword(keyword)}
-                className={`px-2.5 py-1 rounded-md text-xs border transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
                   isSelected
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-primary/5 text-foreground/80 border-primary/20 hover:bg-primary/10'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted/60 text-foreground hover:bg-muted'
                 }`}
               >
                 {keyword}
@@ -99,7 +99,7 @@ export default function CodingQuestionFields({
         </label>
         <select
           {...register('language')}
-          className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
           <option value="">General Coding (All Languages)</option>
           <option value="sql">SQL (SQLite)</option>
@@ -111,17 +111,17 @@ export default function CodingQuestionFields({
       </div>
 
       {language === 'sql' && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <label className="block text-sm font-semibold text-blue-900 mb-2">
-            Database Schema (DDL) <span className="text-red-500">*</span>
+        <div className="bg-info/10 rounded-lg p-4">
+          <label className="block text-sm font-semibold text-info mb-2">
+            Database Schema (DDL) <span className="text-destructive">*</span>
           </label>
           <textarea
             rows={8}
             {...register('config.ddl')}
-            className="flex w-full rounded-md border border-blue-300 bg-secondary px-3 py-2 text-sm font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 resize-none"
+            className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-mono text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 resize-none"
             placeholder="CREATE TABLE users (&#10;  id INTEGER PRIMARY KEY,&#10;  name TEXT NOT NULL&#10;);"
           />
-          <div className="mt-2 text-xs text-blue-800">
+          <div className="mt-2 text-xs text-info">
             <p className="font-semibold">📝 Important:</p>
             <ul className="list-disc list-inside mt-1 space-y-1">
               <li>Include ONLY CREATE TABLE statements (schema definition)</li>
@@ -135,7 +135,7 @@ export default function CodingQuestionFields({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <label className="block text-sm font-semibold text-foreground">
-            Test Cases <span className="text-red-500">*</span>
+            Test Cases <span className="text-destructive">*</span>
           </label>
           <Button type="button" onClick={onAppendTestcase} className="h-8 px-3 text-xs">
             <Plus className="w-3 h-3 mr-1" />
@@ -143,7 +143,7 @@ export default function CodingQuestionFields({
           </Button>
         </div>
         {testcaseFields.map((field, index) => (
-          <div key={field.id} className="p-3 border border-border rounded-md space-y-2">
+          <div key={field.id} className="space-y-2 rounded-xl bg-muted/30 p-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-foreground">Test Case {index + 1}</span>
               <div className="flex items-center gap-2">
@@ -159,7 +159,7 @@ export default function CodingQuestionFields({
                   <button
                     type="button"
                     onClick={() => onRemoveTestcase(index)}
-                    className="p-1 text-red-500 hover:text-red-700"
+                    className="p-1 text-destructive hover:text-destructive"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -170,13 +170,13 @@ export default function CodingQuestionFields({
               rows={3}
               {...register(`testcases.${index}.input`)}
               placeholder="Input"
-              className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             />
             <textarea
               rows={3}
               {...register(`testcases.${index}.expectedOutput`)}
               placeholder="Expected Output"
-              className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             />
             <Input
               type="number"
@@ -187,7 +187,7 @@ export default function CodingQuestionFields({
           </div>
         ))}
         {'testcases' in errors && errors.testcases && (
-          <p className="text-sm text-red-500">{errors.testcases.message}</p>
+          <p className="text-sm text-destructive">{errors.testcases.message}</p>
         )}
       </div>
     </div>

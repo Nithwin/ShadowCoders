@@ -191,201 +191,211 @@ export default function SectionManager({
   };
 
   return (
-    <div className="p-6 bg-secondary border border-border rounded-lg shadow-md">
-      <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h2 className="text-2xl font-bold font-alan-sans text-foreground">Manage Sections</h2>
-          <p className="text-sm text-foreground/70 mt-1">
-            Build your exam section-wise: create custom sections and assign questions to each
-            section.
+          <h2 className="font-heading text-2xl font-semibold text-foreground">Manage sections</h2>
+          <p className="mt-1 max-w-2xl text-[12px] text-muted-foreground">
+            Build the exam section by section, then assign questions to each section.
           </p>
-          <div className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-foreground px-2 py-1 rounded-full border border-border">
-              <Clock3 className="w-3 h-3" />
-              Timing:{' '}
+          <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] font-medium text-primary">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock3 className="h-3.5 w-3.5" />
               {timingMode === 'OVERALL_ONLY'
-                ? 'Overall Only'
+                ? 'Overall timing'
                 : timingMode === 'PER_SECTION_ONLY'
-                  ? 'Per Section'
-                  : 'Both'}
+                  ? 'Per-section timing'
+                  : 'Overall and section timing'}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-foreground px-2 py-1 rounded-full border border-border">
-              <Lock className="w-3 h-3" />
-              Lock:{' '}
+            <span className="inline-flex items-center gap-1.5">
+              <Lock className="h-3.5 w-3.5" />
               {sectionLockPolicy === 'NONE'
-                ? 'Unlocked'
+                ? 'Sections unlocked'
                 : sectionLockPolicy === 'LOCK_ON_COMPLETE'
-                  ? 'Lock on Complete'
-                  : 'Linear No Backtrack'}
+                  ? 'Lock on complete'
+                  : 'Linear, no backtrack'}
             </span>
           </div>
         </div>
-        <Button onClick={() => setIsCreateModalOpen(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Create Section
+        <Button
+          onClick={() => setIsCreateModalOpen(true)}
+          className="h-9 rounded-lg px-3.5 text-[12px]"
+        >
+          <Plus className="mr-1.5 h-3.5 w-3.5" />
+          Create section
         </Button>
       </div>
 
-      {isLoading && (
-        <div className="flex justify-center items-center p-8 text-foreground/70">
-          <Loader2 className="w-6 h-6 animate-spin mr-3" />
-          <span>Loading sections...</span>
+      {isLoading ? (
+        <div className="flex items-center justify-center rounded-2xl bg-card p-10 text-muted-foreground">
+          <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-primary" />
+          <span className="text-[12px]">Loading sections...</span>
         </div>
-      )}
+      ) : null}
 
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-md text-red-800 mb-4">
-          <p className="font-medium">Error:</p>
-          <p className="text-sm mt-1">{error}</p>
+      {error ? (
+        <div className="rounded-xl bg-destructive/10 px-4 py-3 text-[12px] text-destructive">
+          <p className="font-semibold">Could not load sections</p>
+          <p className="mt-0.5 opacity-90">{error}</p>
         </div>
-      )}
+      ) : null}
 
-      {missingDurationCount > 0 && (
-        <div className="p-3 bg-amber-50 border border-amber-200 rounded-md text-amber-800 mb-4 text-sm">
-          {missingDurationCount} section{missingDurationCount !== 1 ? 's are' : ' is'} missing
+      {missingDurationCount > 0 ? (
+        <div className="rounded-xl bg-warning/10 px-4 py-3 text-[12px] text-warning">
+          {missingDurationCount} section{missingDurationCount !== 1 ? 's are' : ' is'} missing a
           duration while section timing is enabled.
         </div>
-      )}
+      ) : null}
 
-      {!isLoading && !error && (
-        <div className="space-y-4">
-          {sections.length === 0 ? (
-            <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg">
-              <p className="text-foreground/60 text-lg mb-2">No sections created yet</p>
-              <p className="text-foreground/50 text-sm">
-                Start by creating a section like Grammar MCQ, Technical MCQ, Easy Coding, or
-                Advanced Coding.
-              </p>
-              <Button onClick={() => setIsCreateModalOpen(true)} className="mt-4">
-                <Plus className="w-4 h-4 mr-2" />
-                Add First Section
-              </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {sortedSections.map((section) => (
-                <div
-                  key={section.id}
-                  draggable
-                  onDragStart={() => setDraggingSectionId(section.id)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => handleDropReorder(section.id)}
-                  className={`border border-border rounded-lg p-4 bg-primary/5 hover:bg-primary/10 transition-colors ${isReordering ? 'opacity-70' : ''}`}
-                >
-                  <div className="flex flex-col h-full">
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            className="p-1 rounded border border-border bg-secondary text-foreground/70 cursor-grab active:cursor-grabbing"
-                            title="Drag to reorder section"
-                          >
-                            <GripVertical className="w-4 h-4" />
-                          </button>
-                          <span className="text-xs font-semibold bg-primary/20 text-foreground px-2 py-1 rounded-full">
-                            Order {section.order}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => moveSection(section.id, 'up')}
-                            disabled={isReordering || sortedSections[0]?.id === section.id}
-                            className="p-1 rounded border border-border bg-secondary text-foreground disabled:opacity-40"
-                            title="Move up"
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveSection(section.id, 'down')}
-                            disabled={
-                              isReordering ||
-                              sortedSections[sortedSections.length - 1]?.id === section.id
-                            }
-                            className="p-1 rounded border border-border bg-secondary text-foreground disabled:opacity-40"
-                            title="Move down"
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 mb-2">
-                        <h3 className="text-lg font-semibold text-foreground">{section.title}</h3>
-                      </div>
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="text-xs bg-primary/20 text-foreground px-2 py-1 rounded-full">
-                          {section.questions.length} question
-                          {section.questions.length !== 1 ? 's' : ''}
-                        </span>
-                        <span className="text-xs text-foreground/70 border border-border bg-secondary px-2 py-1 rounded-full">
-                          {timingMode === 'OVERALL_ONLY'
-                            ? 'Section timing disabled'
-                            : section.durationMins
-                              ? `${section.durationMins} mins`
-                              : 'Timing not set'}
-                        </span>
-                      </div>
-                      {section.questions.length > 0 && (
-                        <div className="mt-3 pt-3 border-t border-primary/10">
-                          <p className="text-xs font-medium text-foreground/60 mb-2">Questions:</p>
-                          <div className="space-y-1 max-h-32 overflow-y-auto">
-                            {section.questions.map((sq) => (
-                              <div
-                                key={sq.questionId}
-                                className="flex items-center justify-between p-2 bg-primary/5 rounded text-sm"
-                              >
-                                <span className="text-foreground/80 truncate flex-1">
-                                  {sq.order}. {sq.question.prompt || 'Untitled Question'}
-                                </span>
-                                <button
-                                  onClick={() => handleRemoveQuestion(section.id, sq.questionId)}
-                                  className="text-red-600 hover:text-red-700 p-1 ml-2 flex-shrink-0"
-                                  title="Remove from section"
-                                >
-                                  <X className="w-3 h-3" />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-primary/10">
-                      <div className="grid grid-cols-3 gap-2">
-                        <Button
-                          onClick={() => setSelectedSection(section)}
-                          className="bg-secondary border border-border text-foreground hover:bg-primary/10"
-                          title="Manage Questions"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          onClick={() => setEditingSection(section)}
-                          className="bg-secondary border border-border text-foreground hover:bg-primary/10"
-                          title="Edit Section"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          onClick={() => handleDelete(section.id)}
-                          className="bg-secondary border border-red-200 text-red-600 hover:bg-red-50"
-                          title="Delete Section"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
+      {!isLoading && !error ? (
+        sections.length === 0 ? (
+          <div className="rounded-2xl bg-card px-6 py-12 text-center">
+            <p className="text-[14px] font-semibold text-foreground">No sections yet</p>
+            <p className="mx-auto mt-1 max-w-md text-[12px] text-muted-foreground">
+              Start with a section such as Grammar MCQ, Technical MCQ, Easy Coding, or Advanced
+              Coding.
+            </p>
+            <Button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="mt-4 h-9 rounded-lg px-3.5 text-[12px]"
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              Add first section
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {sortedSections.map((section) => (
+              <div
+                key={section.id}
+                draggable
+                onDragStart={() => setDraggingSectionId(section.id)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={() => handleDropReorder(section.id)}
+                className={`flex flex-col rounded-2xl bg-card p-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)] transition-all ${
+                  isReordering ? 'opacity-70' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="cursor-grab rounded p-1.5 text-muted-foreground active:cursor-grabbing"
+                      title="Drag to reorder section"
+                    >
+                      <GripVertical className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="rounded-md bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                      Order {section.order}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveSection(section.id, 'up')}
+                      disabled={isReordering || sortedSections[0]?.id === section.id}
+                      className="rounded-lg bg-[#24343c] p-1.5 text-white transition-colors hover:bg-[#1b272d] disabled:opacity-40"
+                      title="Move up"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveSection(section.id, 'down')}
+                      disabled={
+                        isReordering || sortedSections[sortedSections.length - 1]?.id === section.id
+                      }
+                      className="rounded-lg bg-[#24343c] p-1.5 text-white transition-colors hover:bg-[#1b272d] disabled:opacity-40"
+                      title="Move down"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
-      {editingSection && (
+                <h3 className="mt-3 font-heading text-xl font-semibold text-foreground">
+                  {section.title}
+                </h3>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                  <span className="font-medium text-primary">
+                    {section.questions.length} question
+                    {section.questions.length !== 1 ? 's' : ''}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {timingMode === 'OVERALL_ONLY'
+                      ? 'Section timing disabled'
+                      : section.durationMins
+                        ? `${section.durationMins} min`
+                        : 'Timing not set'}
+                  </span>
+                </div>
+
+                <div className="mt-3 min-h-[72px] flex-1">
+                  {section.questions.length > 0 ? (
+                    <div className="max-h-32 space-y-1 overflow-y-auto">
+                      {section.questions.map((sectionQuestion) => (
+                        <div
+                          key={sectionQuestion.questionId}
+                          className="flex items-center justify-between gap-2 rounded-lg bg-background/70 px-2.5 py-1.5 text-[12px]"
+                        >
+                          <span className="min-w-0 flex-1 truncate text-foreground/80">
+                            {sectionQuestion.order}.{' '}
+                            {sectionQuestion.question.prompt || 'Untitled question'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleRemoveQuestion(section.id, sectionQuestion.questionId)
+                            }
+                            className="shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            title="Remove from section"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-muted-foreground/70">
+                      No questions assigned yet.
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-2 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSection(section)}
+                    className="inline-flex h-8 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+                    title="Manage questions"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingSection(section)}
+                    className="inline-flex h-8 items-center justify-center rounded-lg bg-[#3b4b55] text-white transition-colors hover:bg-[#2f3d46]"
+                    title="Edit section"
+                  >
+                    <Edit className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(section.id)}
+                    className="inline-flex h-8 items-center justify-center rounded-lg bg-destructive text-destructive-foreground transition-colors hover:bg-destructive/90"
+                    title="Delete section"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      ) : null}
+
+      {editingSection ? (
         <EditSectionModal
           section={editingSection}
           timingMode={timingMode}
@@ -396,7 +406,7 @@ export default function SectionManager({
             setEditingSection(null);
           }}
         />
-      )}
+      ) : null}
 
       <CreateSectionModal
         examId={examId}
@@ -407,7 +417,7 @@ export default function SectionManager({
         defaultOrder={sections.length + 1}
       />
 
-      {selectedSection && (
+      {selectedSection ? (
         <ManageSectionQuestionsModal
           section={selectedSection}
           availableQuestions={availableQuestions}
@@ -418,7 +428,7 @@ export default function SectionManager({
             setSelectedSection(null);
           }}
         />
-      )}
+      ) : null}
     </div>
   );
 }

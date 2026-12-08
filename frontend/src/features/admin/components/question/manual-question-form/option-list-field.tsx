@@ -41,7 +41,7 @@ export default function OptionListField({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <label className="block text-sm font-semibold text-foreground">
-          Options <span className="text-red-500">*</span>
+          Options <span className="text-destructive">*</span>
         </label>
         {fields.length < 8 && (
           <Button type="button" onClick={onAppend} className="h-8 px-3 text-xs">
@@ -75,7 +75,7 @@ export default function OptionListField({
                 }
                 onRemove(index);
               }}
-              className="p-2 text-red-500 hover:text-red-700"
+              className="p-2 text-destructive hover:text-destructive"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -83,10 +83,10 @@ export default function OptionListField({
         </div>
       ))}
       {'options' in errors && errors.options && (
-        <p className="text-sm text-red-500">{errors.options.message}</p>
+        <p className="text-sm text-destructive">{errors.options.message}</p>
       )}
       {'correctOptionIds' in errors && errors.correctOptionIds && (
-        <p className="text-sm text-red-500">{errors.correctOptionIds.message}</p>
+        <p className="text-sm text-destructive">{errors.correctOptionIds.message}</p>
       )}
     </div>
   );

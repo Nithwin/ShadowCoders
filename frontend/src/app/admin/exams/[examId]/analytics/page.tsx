@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/providers/auth-context';
 import {
@@ -14,13 +14,11 @@ import {
   FileText,
   AlertCircle,
   Download,
-  ArrowLeft,
   Loader2,
 } from 'lucide-react';
 import {
   BarChart,
   Bar,
-  LineChart,
   Line,
   AreaChart,
   Area,
@@ -30,11 +28,8 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  Cell,
   ComposedChart,
 } from 'recharts';
-import Link from 'next/link';
-import { PageTitle } from '@/components/ui/page-title';
 
 type AnalyticsData = {
   statistics: {
@@ -91,8 +86,6 @@ type AnalyticsData = {
   }>;
 };
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
-
 /**
  * Per-exam analytics page with score trends, question difficulty and timing
  * charts plus a per-question performance table.
@@ -102,7 +95,6 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
 export default function ExamAnalyticsPage() {
   useAuth();
   const params = useParams();
-  const router = useRouter();
   const examId = params?.examId as string;
 
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
@@ -190,33 +182,21 @@ export default function ExamAnalyticsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex-center min-h-screen bg-gradient-to-br from-primary/5 via-secondary to-primary/5">
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
-          <p className="text-foreground/70">Loading analytics...</p>
-        </div>
+      <div className="flex items-center justify-center rounded-2xl bg-card py-16">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <span className="ml-2.5 text-[13px] text-muted-foreground">Loading analytics...</span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-secondary to-primary/5 p-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-red-800">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-5 h-5" />
-              <h2 className="text-lg font-semibold">Error Loading Analytics</h2>
-            </div>
-            <p>{error}</p>
-            <button
-              onClick={() => router.back()}
-              className="mt-4 px-4 py-2 bg-primary text-secondary rounded-lg hover:bg-primary/80 transition-colors"
-            >
-              Go Back
-            </button>
-          </div>
+      <div className="rounded-xl bg-destructive/10 px-4 py-3 text-destructive">
+        <div className="flex items-center gap-2">
+          <AlertCircle className="h-4 w-4" />
+          <p className="text-[12px] font-semibold">Could not load analytics</p>
         </div>
+        <p className="mt-0.5 text-[12px] opacity-90">{error}</p>
       </div>
     );
   }
@@ -228,335 +208,319 @@ export default function ExamAnalyticsPage() {
   const stats = analytics.statistics;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-secondary to-primary/5 p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <Link
-            href={`/admin/exams/${examId}/submissions`}
-            className="inline-flex items-center gap-2 text-foreground/70 hover:text-foreground mb-4 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Submissions
-          </Link>
-          <div className="flex justify-between items-start">
-            <div>
-              <PageTitle className="mb-2">Analytics Dashboard</PageTitle>
-              <p className="text-xl text-foreground/70">{stats.exam.title}</p>
-            </div>
-            <button
-              onClick={() => {
-                window.print();
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-secondary rounded-lg shadow-md hover:bg-primary/80 transition-colors"
-            >
-              <Download className="w-5 h-5" />
-              Export Report
-            </button>
-          </div>
+    <div className="space-y-5">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#24343c] px-3.5 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d]"
+        >
+          <Download className="h-3.5 w-3.5" />
+          Export report
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)] px-4 py-4">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Submissions
+          </span>
+          <span className="mt-1 block font-heading text-[26px] font-bold leading-none text-foreground">
+            {stats.submittedAttempts}
+          </span>
+          <span className="mt-1 block text-[11px] text-muted-foreground">
+            {stats.totalAttempts} total attempts
+          </span>
         </div>
-
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="surface-card rounded-xl p-6">
-            <div className="flex items-center justify-between mb-2">
-              <Users className="w-6 h-6 text-muted-foreground" />
-            </div>
-            <h3 className="text-3xl font-bold text-foreground mb-1">{stats.submittedAttempts}</h3>
-            <p className="text-sm text-foreground/60">Submissions</p>
-            <p className="text-xs text-foreground/50 mt-1">{stats.totalAttempts} total attempts</p>
-          </div>
-
-          <div className="surface-card rounded-xl p-6">
-            <div className="flex items-center justify-between mb-2">
-              <Award className="w-6 h-6 text-muted-foreground" />
-            </div>
-            <h3 className="text-3xl font-bold text-foreground mb-1">
-              {stats.averagePercentage.toFixed(1)}%
-            </h3>
-            <p className="text-sm text-foreground/60">Average Score</p>
-            <p className="text-xs text-foreground/50 mt-1">
-              {stats.averageScore.toFixed(2)} / {stats.highestScore.toFixed(2)}
-            </p>
-          </div>
-
-          <div className="surface-card rounded-xl p-6">
-            <div className="flex items-center justify-between mb-2">
-              <Target className="w-6 h-6 text-muted-foreground" />
-            </div>
-            <h3 className="text-3xl font-bold text-foreground mb-1">
-              {stats.completionRate.toFixed(1)}%
-            </h3>
-            <p className="text-sm text-foreground/60">Completion Rate</p>
-            <p className="text-xs text-foreground/50 mt-1">{stats.totalQuestions} questions</p>
-          </div>
-
-          <div className="surface-card rounded-xl p-6">
-            <div className="flex items-center justify-between mb-2">
-              <Clock className="w-6 h-6 text-muted-foreground" />
-            </div>
-            <h3 className="text-3xl font-bold text-foreground mb-1">
-              {formatTime(stats.averageTimeSpent)}
-            </h3>
-            <p className="text-sm text-foreground/60">Avg Time Spent</p>
-            <p className="text-xs text-foreground/50 mt-1">
-              {stats.exam.durationMins} min duration
-            </p>
-          </div>
+        <div className="rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)] px-4 py-4">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Average score
+          </span>
+          <span className="mt-1 block font-heading text-[26px] font-bold leading-none text-primary">
+            {stats.averagePercentage.toFixed(1)}%
+          </span>
+          <span className="mt-1 block text-[11px] text-muted-foreground">
+            High {stats.highestScore.toFixed(0)} pts
+          </span>
         </div>
-
-        {/* Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          {/* Performance Trends */}
-          <div className="bg-secondary rounded-xl p-6 border border-border shadow-md">
-            <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="w-5 h-5 text-foreground" />
-              <h2 className="text-xl font-semibold text-foreground">Performance Trends</h2>
-            </div>
-            {performanceTrendsData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={performanceTrendsData}>
-                  <defs>
-                    <linearGradient id="colorPercentage" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.3} />
-                  <XAxis dataKey="attempt" stroke="#9ca3af" fontSize={12} />
-                  <YAxis stroke="#9ca3af" fontSize={12} domain={[0, 100]} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1f2937',
-                      border: '1px solid #374151',
-                      borderRadius: '8px',
-                    }}
-                    labelStyle={{ color: '#f3f4f6' }}
-                    formatter={(value) => [`${Number(value ?? 0).toFixed(1)}%`, 'Score']}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="percentage"
-                    stroke="#3b82f6"
-                    fillOpacity={1}
-                    fill="url(#colorPercentage)"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-[300px] flex items-center justify-center text-foreground/50">
-                <p>No performance data available</p>
-              </div>
-            )}
-          </div>
-
-          {/* Question Difficulty & Discrimination */}
-          <div className="bg-secondary rounded-xl p-6 border border-border shadow-md">
-            <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-5 h-5 text-foreground" />
-              <h2 className="text-xl font-semibold text-foreground">
-                Question Difficulty & Discrimination
-              </h2>
-            </div>
-            {difficultyHeatMapData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <ComposedChart data={difficultyHeatMapData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.3} />
-                  <XAxis dataKey="question" stroke="#9ca3af" fontSize={12} />
-                  <YAxis yAxisId="left" stroke="#9ca3af" fontSize={12} domain={[0, 1]} />
-                  <YAxis
-                    yAxisId="right"
-                    orientation="right"
-                    stroke="#9ca3af"
-                    fontSize={12}
-                    domain={[-1, 1]}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1f2937',
-                      border: '1px solid #374151',
-                      borderRadius: '8px',
-                    }}
-                    labelStyle={{ color: '#f3f4f6' }}
-                    formatter={(value, name) => {
-                      const v = Number(value ?? 0);
-                      if (name === 'difficulty') return [v.toFixed(3), 'Difficulty (p-value)'];
-                      if (name === 'discrimination') return [v.toFixed(3), 'Discrimination Index'];
-                      return [v, name];
-                    }}
-                  />
-                  <Legend />
-                  <Bar
-                    yAxisId="left"
-                    dataKey="difficulty"
-                    fill="#3b82f6"
-                    name="Difficulty"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey="discrimination"
-                    stroke="#10b981"
-                    strokeWidth={2}
-                    name="Discrimination"
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-[300px] flex items-center justify-center text-foreground/50">
-                <p>No question data available</p>
-              </div>
-            )}
-          </div>
+        <div className="rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)] px-4 py-4">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Completion
+          </span>
+          <span className="mt-1 block font-heading text-[26px] font-bold leading-none text-foreground">
+            {stats.completionRate.toFixed(1)}%
+          </span>
+          <span className="mt-1 block text-[11px] text-muted-foreground">
+            {stats.totalQuestions} questions
+          </span>
         </div>
+        <div className="rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)] px-4 py-4">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Avg time
+          </span>
+          <span className="mt-1 block font-heading text-[26px] font-bold leading-none text-foreground">
+            {formatTime(stats.averageTimeSpent)}
+          </span>
+          <span className="mt-1 block text-[11px] text-muted-foreground">
+            {stats.exam.durationMins} min duration
+          </span>
+        </div>
+      </div>
 
-        {/* Time Spent Analysis */}
-        <div className="bg-secondary rounded-xl p-6 border border-border shadow-md mb-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Clock className="w-5 h-5 text-foreground" />
-            <h2 className="text-xl font-semibold text-foreground">Time Spent per Question</h2>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl bg-card p-5">
+          <div className="mb-4 flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-primary" />
+            <h2 className="text-[13px] font-semibold text-foreground">Performance trends</h2>
           </div>
-          {timeSpentData.length > 0 ? (
+          {performanceTrendsData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={timeSpentData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.3} />
-                <XAxis dataKey="question" stroke="#9ca3af" fontSize={12} />
-                <YAxis stroke="#9ca3af" fontSize={12} />
+              <AreaChart data={performanceTrendsData}>
+                <defs>
+                  <linearGradient id="colorPercentage" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
+                <XAxis dataKey="attempt" stroke="var(--muted-foreground)" fontSize={12} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={12} domain={[0, 100]} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#1f2937',
-                    border: '1px solid #374151',
+                    backgroundColor: 'var(--card)',
+                    border: '1px solid var(--border)',
                     borderRadius: '8px',
                   }}
-                  labelStyle={{ color: '#f3f4f6' }}
-                  formatter={(value) => formatTime(Number(value ?? 0))}
+                  labelStyle={{ color: 'var(--foreground)' }}
+                  formatter={(value) => [`${Number(value ?? 0).toFixed(1)}%`, 'Score']}
                 />
-                <Legend />
-                <Bar dataKey="average" fill="#8b5cf6" name="Average" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="median" fill="#ec4899" name="Median" radius={[4, 4, 0, 0]} />
-              </BarChart>
+                <Area
+                  type="monotone"
+                  dataKey="percentage"
+                  stroke="var(--primary)"
+                  fillOpacity={1}
+                  fill="url(#colorPercentage)"
+                  strokeWidth={2}
+                />
+              </AreaChart>
             </ResponsiveContainer>
           ) : (
             <div className="h-[300px] flex items-center justify-center text-foreground/50">
-              <p>No time data available</p>
+              <p>No performance data available</p>
             </div>
           )}
         </div>
 
-        {/* Question Performance Table */}
-        <div className="bg-secondary rounded-xl p-6 border border-border shadow-md">
-          <div className="flex items-center gap-2 mb-4">
-            <FileText className="w-5 h-5 text-foreground" />
-            <h2 className="text-xl font-semibold text-foreground">Question Performance Details</h2>
+        {/* Question Difficulty & Discrimination */}
+        <div className="rounded-2xl bg-card p-5">
+          <div className="mb-4 flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            <h2 className="text-[13px] font-semibold text-foreground">
+              Question difficulty &amp; discrimination
+            </h2>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[800px]">
-              <thead>
-                <tr className="border-b border-primary/10">
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Question
-                  </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Type
-                  </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Difficulty
-                  </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Discrimination
-                  </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Pass Rate
-                  </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Avg Score
-                  </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                    Avg Time
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-primary/10">
-                {analytics.questionMetrics.map((q) => (
-                  <tr key={q.questionId} className="hover:bg-primary/5">
-                    <td className="p-3">
-                      <div className="font-medium">Q{q.questionOrder}</div>
-                      <div className="text-xs text-foreground/50 truncate max-w-xs">
-                        {q.questionPrompt}
-                      </div>
-                    </td>
-                    <td className="p-3">
-                      <span className="px-2 py-1 rounded-full text-xs bg-primary/10 text-foreground">
-                        {q.questionType}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      {q.difficulty !== null ? (
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-primary/10 rounded-full h-2 overflow-hidden">
-                            <div
-                              className={`h-full ${
-                                q.difficulty > 0.7
-                                  ? 'bg-primary'
-                                  : q.difficulty > 0.4
-                                    ? 'bg-yellow-500'
-                                    : 'bg-red-500'
-                              }`}
-                              style={{ width: `${q.difficulty * 100}%` }}
-                            />
-                          </div>
-                          <span className="text-xs text-foreground/70 w-12 text-right">
-                            {(q.difficulty * 100).toFixed(0)}%
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-foreground/50">N/A</span>
-                      )}
-                    </td>
-                    <td className="p-3">
-                      {q.discriminationIndex !== null ? (
-                        <span
-                          className={`text-xs font-medium ${
-                            q.discriminationIndex > 0.3
-                              ? 'text-primary'
-                              : q.discriminationIndex > 0.1
-                                ? 'text-yellow-600'
-                                : 'text-red-600'
-                          }`}
-                        >
-                          {q.discriminationIndex.toFixed(3)}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-foreground/50">N/A</span>
-                      )}
-                    </td>
-                    <td className="p-3">
+          {difficultyHeatMapData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={300}>
+              <ComposedChart data={difficultyHeatMapData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
+                <XAxis dataKey="question" stroke="var(--muted-foreground)" fontSize={12} />
+                <YAxis
+                  yAxisId="left"
+                  stroke="var(--muted-foreground)"
+                  fontSize={12}
+                  domain={[0, 1]}
+                />
+                <YAxis
+                  yAxisId="right"
+                  orientation="right"
+                  stroke="var(--muted-foreground)"
+                  fontSize={12}
+                  domain={[-1, 1]}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--card)',
+                    border: '1px solid var(--border)',
+                    borderRadius: '8px',
+                  }}
+                  labelStyle={{ color: 'var(--foreground)' }}
+                  formatter={(value, name) => {
+                    const v = Number(value ?? 0);
+                    if (name === 'difficulty') return [v.toFixed(3), 'Difficulty (p-value)'];
+                    if (name === 'discrimination') return [v.toFixed(3), 'Discrimination Index'];
+                    return [v, name];
+                  }}
+                />
+                <Legend />
+                <Bar
+                  yAxisId="left"
+                  dataKey="difficulty"
+                  fill="var(--primary)"
+                  name="Difficulty"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Line
+                  yAxisId="right"
+                  type="monotone"
+                  dataKey="discrimination"
+                  stroke="#10b981"
+                  strokeWidth={2}
+                  name="Discrimination"
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-[300px] flex items-center justify-center text-foreground/50">
+              <p>No question data available</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Time Spent Analysis */}
+      <div className="rounded-2xl bg-card p-5 mb-5">
+        <div className="flex items-center gap-2 mb-4">
+          <Clock className="w-5 h-5 text-foreground" />
+          <h2 className="text-xl font-semibold text-foreground">Time Spent per Question</h2>
+        </div>
+        {timeSpentData.length > 0 ? (
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={timeSpentData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />
+              <XAxis dataKey="question" stroke="var(--muted-foreground)" fontSize={12} />
+              <YAxis stroke="var(--muted-foreground)" fontSize={12} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'var(--card)',
+                  border: '1px solid var(--border)',
+                  borderRadius: '8px',
+                }}
+                labelStyle={{ color: 'var(--foreground)' }}
+                formatter={(value) => formatTime(Number(value ?? 0))}
+              />
+              <Legend />
+              <Bar dataKey="average" fill="var(--primary)" name="Average" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="median" fill="var(--warning)" name="Median" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        ) : (
+          <div className="h-[300px] flex items-center justify-center text-foreground/50">
+            <p>No time data available</p>
+          </div>
+        )}
+      </div>
+
+      {/* Question Performance Table */}
+      <div className="rounded-2xl bg-card p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <FileText className="w-5 h-5 text-foreground" />
+          <h2 className="text-xl font-semibold text-foreground">Question Performance Details</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[800px]">
+            <thead>
+              <tr className="border-b border-primary/10">
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  Question
+                </th>
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  Type
+                </th>
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  Difficulty
+                </th>
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  Discrimination
+                </th>
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  Pass Rate
+                </th>
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  Avg Score
+                </th>
+                <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  Avg Time
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-primary/10">
+              {analytics.questionMetrics.map((q) => (
+                <tr key={q.questionId} className="hover:bg-primary/5">
+                  <td className="p-3">
+                    <div className="font-medium">Q{q.questionOrder}</div>
+                    <div className="text-xs text-foreground/50 truncate max-w-xs">
+                      {q.questionPrompt}
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    <span className="px-2 py-1 rounded-full text-xs bg-primary/10 text-foreground">
+                      {q.questionType}
+                    </span>
+                  </td>
+                  <td className="p-3">
+                    {q.difficulty !== null ? (
                       <div className="flex items-center gap-2">
                         <div className="flex-1 bg-primary/10 rounded-full h-2 overflow-hidden">
-                          <div className="h-full bg-blue-500" style={{ width: `${q.passRate}%` }} />
+                          <div
+                            className={`h-full ${
+                              q.difficulty > 0.7
+                                ? 'bg-primary'
+                                : q.difficulty > 0.4
+                                  ? 'bg-yellow-500'
+                                  : 'bg-red-500'
+                            }`}
+                            style={{ width: `${q.difficulty * 100}%` }}
+                          />
                         </div>
                         <span className="text-xs text-foreground/70 w-12 text-right">
-                          {q.passRate.toFixed(0)}%
+                          {(q.difficulty * 100).toFixed(0)}%
                         </span>
                       </div>
-                    </td>
-                    <td className="p-3">
-                      <span className="text-sm text-foreground">
-                        {q.averageScore.toFixed(2)} / {q.totalPoints}
+                    ) : (
+                      <span className="text-xs text-foreground/50">N/A</span>
+                    )}
+                  </td>
+                  <td className="p-3">
+                    {q.discriminationIndex !== null ? (
+                      <span
+                        className={`text-xs font-medium ${
+                          q.discriminationIndex > 0.3
+                            ? 'text-primary'
+                            : q.discriminationIndex > 0.1
+                              ? 'text-warning'
+                              : 'text-destructive'
+                        }`}
+                      >
+                        {q.discriminationIndex.toFixed(3)}
                       </span>
-                    </td>
-                    <td className="p-3">
-                      <span className="text-xs text-foreground/70">
-                        {formatTime(q.averageTimeSpent)}
+                    ) : (
+                      <span className="text-xs text-foreground/50">N/A</span>
+                    )}
+                  </td>
+                  <td className="p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 bg-primary/10 rounded-full h-2 overflow-hidden">
+                        <div className="h-full bg-primary" style={{ width: `${q.passRate}%` }} />
+                      </div>
+                      <span className="text-xs text-foreground/70 w-12 text-right">
+                        {q.passRate.toFixed(0)}%
                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    <span className="text-sm text-foreground">
+                      {q.averageScore.toFixed(2)} / {q.totalPoints}
+                    </span>
+                  </td>
+                  <td className="p-3">
+                    <span className="text-xs text-foreground/70">
+                      {formatTime(q.averageTimeSpent)}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

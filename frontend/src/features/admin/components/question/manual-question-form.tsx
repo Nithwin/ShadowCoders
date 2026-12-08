@@ -284,16 +284,16 @@ export default function ManualQuestionForm({
   };
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Add Question Manually">
+    <Modal open={open} onOpenChange={onOpenChange} title="Add question" size="xl">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
-            Question Type <span className="text-red-500">*</span>
+            Question Type <span className="text-destructive">*</span>
           </label>
           <select
             value={questionType}
             onChange={(e) => handleTypeChange(e.target.value as QType)}
-            className="flex h-10 w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           >
             <option value={QType.MCQ}>Multiple Choice (MCQ)</option>
             <option value={QType.CODING}>Coding</option>
@@ -305,7 +305,7 @@ export default function ManualQuestionForm({
 
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
-            Points <span className="text-red-500">*</span>
+            Points <span className="text-destructive">*</span>
           </label>
           <Input
             type="number"
@@ -314,20 +314,24 @@ export default function ManualQuestionForm({
             placeholder="e.g. 10"
             className="w-full"
           />
-          {errors.points && <p className="mt-1.5 text-sm text-red-500">{errors.points.message}</p>}
+          {errors.points && (
+            <p className="mt-1.5 text-sm text-destructive">{errors.points.message}</p>
+          )}
         </div>
 
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
-            Question Prompt <span className="text-red-500">*</span>
+            Question Prompt <span className="text-destructive">*</span>
           </label>
           <textarea
             rows={4}
             {...register('prompt')}
-            className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+            className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
             placeholder="Enter your question here..."
           />
-          {errors.prompt && <p className="mt-1.5 text-sm text-red-500">{errors.prompt?.message}</p>}
+          {errors.prompt && (
+            <p className="mt-1.5 text-sm text-destructive">{errors.prompt?.message}</p>
+          )}
         </div>
 
         {questionType === QType.MCQ && (
@@ -382,10 +386,10 @@ export default function ManualQuestionForm({
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-semibold text-foreground mb-2">
-                Audio File <span className="text-red-500">*</span>
+                Audio File <span className="text-destructive">*</span>
               </label>
               {!audioAssetId ? (
-                <div className="border-2 border-dashed border-primary/30 rounded-lg p-6 text-center">
+                <div className="bg-muted/40 rounded-lg p-6 text-center">
                   <input
                     type="file"
                     accept="audio/*"
@@ -408,7 +412,7 @@ export default function ManualQuestionForm({
                   </label>
                 </div>
               ) : (
-                <div className="flex items-center justify-between p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-background rounded-lg">
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-primary font-medium">
                       {audioFile?.name || 'Audio uploaded'}
@@ -421,7 +425,7 @@ export default function ManualQuestionForm({
                       setAudioAssetId(null);
                       setValue('mediaAssetId', '');
                     }}
-                    className="text-red-600 hover:text-red-700"
+                    className="text-destructive hover:text-destructive"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -435,7 +439,7 @@ export default function ManualQuestionForm({
               {questionType === QType.LISTENING &&
                 'mediaAssetId' in errors &&
                 errors.mediaAssetId && (
-                  <p className="mt-1.5 text-sm text-red-500">
+                  <p className="mt-1.5 text-sm text-destructive">
                     {(errors.mediaAssetId as { message?: string }).message}
                   </p>
                 )}
@@ -505,7 +509,7 @@ export default function ManualQuestionForm({
         )}
 
         {apiError && (
-          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+          <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
             <div className="flex items-center gap-2">
               <Info className="w-4 h-4" />
               <p>{apiError}</p>
@@ -513,28 +517,32 @@ export default function ManualQuestionForm({
           </div>
         )}
 
-        <div className="flex justify-end gap-3 pt-4">
-          <button
+        <div className="flex justify-end gap-2 pt-2">
+          <Button
             type="button"
             onClick={() => {
               onOpenChange(false);
               reset();
               setQuestionType(QType.MCQ);
             }}
-            className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-md hover:bg-primary/5"
+            className="h-9 rounded-lg bg-muted px-3 text-[12px] font-medium text-foreground hover:bg-muted/70"
           >
             Cancel
-          </button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-[100px]">
+          </Button>
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-9 min-w-[110px] rounded-lg px-3.5 text-[12px]"
+          >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                 Saving...
               </>
             ) : (
               <>
-                <Save className="w-4 h-4 mr-2" />
-                Add Question
+                <Save className="mr-1.5 h-3.5 w-3.5" />
+                Add question
               </>
             )}
           </Button>

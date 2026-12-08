@@ -48,59 +48,59 @@ export default function QuestionList({
   onDelete,
 }: QuestionListProps) {
   return (
-    <div className="border-t border-primary/10">
+    <div className="overflow-hidden rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
       {isSaving && (
-        <div className="flex justify-center items-center p-8 text-foreground/70">
-          <Loader2 className="w-6 h-6 animate-spin mr-3" />
-          <span>Processing...</span>
+        <div className="flex items-center justify-center p-8 text-muted-foreground">
+          <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-primary" />
+          <span className="text-[12px]">Processing...</span>
         </div>
       )}
       {isLoading && !isSaving && (
-        <div className="flex justify-center items-center p-8 text-foreground/70">
-          <Loader2 className="w-6 h-6 animate-spin mr-3" />
-          <span>Loading questions...</span>
+        <div className="flex items-center justify-center p-8 text-muted-foreground">
+          <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-primary" />
+          <span className="text-[12px]">Loading questions...</span>
         </div>
       )}
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-md text-red-800 m-4">
-          <p className="font-medium">Error:</p>
-          <p className="text-sm mt-1">{error}</p>
+        <div className="m-4 rounded-xl bg-destructive/10 px-4 py-3 text-destructive">
+          <p className="text-[12px] font-semibold">Could not load questions</p>
+          <p className="mt-0.5 text-[12px] opacity-90">{error}</p>
         </div>
       )}
 
       {!isLoading && !error && !isSaving && (
         <>
           {questions.length > 0 && (
-            <div className="grid grid-cols-[auto_auto_1fr_auto] gap-4 p-3 border-b border-primary/10 bg-primary/5 text-xs font-semibold text-foreground/70 uppercase tracking-wider">
+            <div className="grid grid-cols-[auto_auto_1fr_auto] gap-4 bg-background/60 p-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
               <div className="flex items-center pl-2">
                 <input
                   type="checkbox"
                   checked={questions.length > 0 && selectedIds.size === questions.length}
                   onChange={(e) => onSelectAll(e.target.checked)}
-                  className="h-4 w-4 rounded border-primary/30 text-accent focus:ring-accent/50"
+                  className="h-3.5 w-3.5 accent-[var(--primary)]"
                 />
               </div>
               <div className="w-8 text-center">#</div>
               <div>Question</div>
-              <div className="text-right pr-12">Points</div>
+              <div className="pr-12 text-right">Points</div>
             </div>
           )}
 
-          <div className="divide-y divide-primary/10">
+          <div className="divide-y divide-border/60">
             {questions.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg m-4">
-                <p className="text-foreground/60 text-lg mb-2">No questions found</p>
-                <p className="text-foreground/50 text-sm">
+              <div className="px-6 py-12 text-center">
+                <p className="text-[14px] font-semibold text-foreground">No questions found</p>
+                <p className="mx-auto mt-1 max-w-sm text-[12px] text-muted-foreground">
                   {filterType !== 'ALL'
-                    ? 'Try changing the filter or add new questions'
-                    : 'Get started by adding questions manually or generating them with AI'}
+                    ? 'Try changing the filter or add new questions.'
+                    : 'Add questions manually or generate them with AI to get started.'}
                 </p>
               </div>
             ) : (
               questions.map((q, index) => (
                 <div
                   key={q.id}
-                  className={`grid grid-cols-[auto_auto_1fr_auto] gap-4 p-4 hover:bg-primary/5 transition-colors items-center ${
+                  className={`grid grid-cols-[auto_auto_1fr_auto] items-center gap-4 px-4 py-3 transition-colors hover:bg-background/40 ${
                     selectedIds.has(q.id) ? 'bg-primary/5' : ''
                   }`}
                 >
@@ -109,63 +109,66 @@ export default function QuestionList({
                       type="checkbox"
                       checked={selectedIds.has(q.id)}
                       onChange={() => onToggleSelect(q.id)}
-                      className="h-4 w-4 rounded border-primary/30 text-accent focus:ring-accent/50"
+                      className="h-3.5 w-3.5 accent-[var(--primary)]"
                     />
                   </div>
 
-                  <div className="w-8 text-center text-sm font-medium text-foreground/60">
+                  <div className="w-8 text-center text-[12px] font-medium text-muted-foreground">
                     {index + 1}
                   </div>
 
                   <div className="min-w-0 pr-4">
-                    <div className="flex items-center gap-2 mb-1.5">
+                    <div className="mb-1.5 flex items-center gap-2">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${
+                        className={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-semibold ${
                           q.type === QType.MCQ
-                            ? 'bg-blue-50 text-blue-700 border-blue-200'
+                            ? 'bg-primary text-primary-foreground'
                             : q.type === QType.CODING
-                              ? 'bg-purple-50 text-purple-700 border-purple-200'
+                              ? 'bg-primary text-primary-foreground'
                               : q.type === QType.ESSAY
-                                ? 'bg-orange-50 text-orange-700 border-orange-200'
-                                : 'bg-muted text-foreground border-border'
+                                ? 'bg-warning text-warning-foreground'
+                                : 'bg-[#24343c] text-white'
                         }`}
                       >
                         {q.type}
                       </span>
                     </div>
                     <p
-                      className="text-sm font-medium text-foreground line-clamp-2"
+                      className="line-clamp-2 text-[13px] font-medium text-foreground"
                       title={q.prompt || ''}
                     >
-                      {q.prompt || 'Untitled Question'}
+                      {q.prompt || 'Untitled question'}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4">
-                    <div className="text-sm font-medium text-foreground w-16 text-right">
+                  <div className="flex items-center gap-3">
+                    <div className="w-16 text-right text-[12px] font-medium text-foreground">
                       {q.points} pts
                     </div>
                     <div className="flex items-center gap-1">
                       <button
+                        type="button"
                         onClick={() => onView(q)}
-                        title="View Question"
-                        className="p-2 hover:bg-primary/10 rounded-md hover:text-blue-600 transition-colors"
+                        title="View question"
+                        className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
                       >
-                        <Eye className="w-4 h-4" />
+                        <Eye className="h-3.5 w-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => onEdit(q)}
-                        title="Edit Question"
-                        className="p-2 hover:bg-primary/10 rounded-md hover:text-primary transition-colors"
+                        title="Edit question"
+                        className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
                       >
-                        <Edit className="w-4 h-4" />
+                        <Edit className="h-3.5 w-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => onDelete(q.id)}
-                        title="Delete Question"
-                        className="p-2 hover:bg-primary/10 rounded-md hover:text-red-600 transition-colors"
+                        title="Delete question"
+                        className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>

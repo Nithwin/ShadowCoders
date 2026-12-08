@@ -18,9 +18,8 @@ const links: SidebarLink[] = [
   { name: 'Exams', href: '/admin/exams', icon: FileText },
   { name: 'Templates', href: '/admin/templates', icon: ClipboardCheck },
   { name: 'Issue Reports', href: '/admin/reports', icon: AlertTriangle },
-  { name: 'Submissions', href: '/admin/submissions', icon: ClipboardCheck },
   { name: 'Reattempts', href: '/admin/reattempts', icon: RefreshCw },
-  { name: 'LeetCode Stats', href: '/admin/leetcode', icon: Code2 },
+  { name: 'Coding Profiles', href: '/admin/leetcode', icon: Code2 },
   { name: 'Users', href: '/admin/users', icon: UserIcon },
   { name: 'Settings', href: '/admin/settings', icon: Settings },
 ];

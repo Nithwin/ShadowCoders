@@ -48,7 +48,6 @@ export function ExamFormProgress({
 
   return (
     <div className="space-y-3">
-      {/* Progress Bar */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
           <span className="text-foreground/70">
@@ -66,7 +65,6 @@ export function ExamFormProgress({
         </div>
       </div>
 
-      {/* Navigation Buttons */}
       <div className="flex items-center justify-between pt-2">
         <Button
           type="button"

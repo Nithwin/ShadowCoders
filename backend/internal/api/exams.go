@@ -135,7 +135,18 @@ func (s *Server) listExams(w http.ResponseWriter, r *http.Request) {
 	var total int64
 	query.Count(&total)
 	var exams []models.Exam
-	if err := query.Order("created_at DESC").Offset((page - 1) * pageSize).Limit(pageSize).Find(&exams).Error; err != nil {
+	order := "created_at DESC"
+	switch r.URL.Query().Get("sort") {
+	case "oldest":
+		order = "created_at ASC"
+	case "title":
+		order = "title ASC"
+	case "start":
+		order = "start_at ASC"
+	case "submissions":
+		order = "(SELECT COUNT(*) FROM attempts WHERE attempts.exam_id = exams.id) DESC"
+	}
+	if err := query.Order(order).Offset((page - 1) * pageSize).Limit(pageSize).Find(&exams).Error; err != nil {
 		dbError(w, err)
 		return
 	}
@@ -151,6 +162,28 @@ func (s *Server) listExams(w http.ResponseWriter, r *http.Request) {
 		totalPages = 1
 	}
 	writeOK(w, map[string]any{"data": data, "meta": map[string]any{"page": page, "pageSize": pageSize, "totalCount": total, "totalPages": totalPages}})
+}
+
+// examStats returns aggregate exam counts for the admin overview. Published
+// exams whose end date has passed are reported as closed so the counts match
+// the status shown in the exam list.
+func (s *Server) examStats(w http.ResponseWriter, r *http.Request) {
+	now := time.Now()
+	var total, draft, published, closed, attempts, submitted int64
+	s.DB.Model(&models.Exam{}).Count(&total)
+	s.DB.Model(&models.Exam{}).Where("status = ? AND end_at >= ?", models.ExamDraft, now).Count(&draft)
+	s.DB.Model(&models.Exam{}).Where("status = ? AND end_at >= ?", models.ExamPublished, now).Count(&published)
+	s.DB.Model(&models.Exam{}).Where("status = ? OR end_at < ?", models.ExamClosed, now).Count(&closed)
+	s.DB.Model(&models.Attempt{}).Count(&attempts)
+	s.DB.Model(&models.Attempt{}).Where("status = ?", models.AttemptSubmitted).Count(&submitted)
+	writeOK(w, map[string]any{
+		"total":     total,
+		"draft":     draft,
+		"published": published,
+		"closed":    closed,
+		"attempts":  attempts,
+		"submitted": submitted,
+	})
 }
 
 func dec(v *float64) any {

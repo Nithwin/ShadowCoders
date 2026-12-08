@@ -35,48 +35,51 @@ export default function LeetCodeTable({
   onPageChange,
 }: LeetCodeTableProps) {
   return (
-    <div className="bg-secondary rounded-2xl border border-border shadow-sm overflow-hidden">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-secondary/50 border-b border-primary/10">
-              <th className="px-6 py-4 text-left text-xs font-semibold text-foreground/60 uppercase tracking-wider">
+            <tr className="bg-background/60">
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Student
               </th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-foreground/60 uppercase tracking-wider">
-                LeetCode ID
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                LeetCode
               </th>
-              <th className="px-6 py-4 text-center text-xs font-semibold text-foreground/60 uppercase tracking-wider">
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                GitHub
+              </th>
+              <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Solved
               </th>
-              <th className="px-6 py-4 text-center text-xs font-semibold text-foreground/60 uppercase tracking-wider">
+              <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Rating
               </th>
-              <th className="px-6 py-4 text-center text-xs font-semibold text-foreground/60 uppercase tracking-wider">
+              <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Contests
               </th>
-              <th className="px-6 py-4 text-right text-xs font-semibold text-foreground/60 uppercase tracking-wider">
+              <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-primary/5">
+          <tbody className="divide-y divide-border/70">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-foreground/60">
+                <td colSpan={7} className="px-6 py-8 text-center text-muted-foreground">
                   Loading data...
                 </td>
               </tr>
             ) : students.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-foreground/60">
+                <td colSpan={7} className="px-6 py-8 text-center text-muted-foreground">
                   No students found matching your criteria
                 </td>
               </tr>
             ) : (
               students.map((student) => (
-                <tr key={student.id} className="hover:bg-secondary/30 transition-colors">
-                  <td className="px-6 py-4">
+                <tr key={student.id} className="hover:bg-background/40 transition-colors">
+                  <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
                         {student.pictureUrl ? (
@@ -93,73 +96,88 @@ export default function LeetCodeTable({
                       </div>
                       <div>
                         <p className="font-medium text-foreground">{student.name}</p>
-                        <p className="text-xs text-foreground/60">{student.reg_no}</p>
+                        <p className="text-xs text-muted-foreground">{student.reg_no}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-4 py-3">
                     {student.leetcodeId ? (
                       <a
                         href={`https://leetcode.com/${student.leetcodeId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-blue-600 hover:underline"
+                        className="flex items-center gap-1 text-primary hover:underline"
                       >
                         {student.leetcodeId}
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
-                      <span className="text-foreground/40 italic">Not linked</span>
+                      <span className="text-muted-foreground/60 italic">Not linked</span>
                     )}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-4 py-3">
+                    {student.githubUrl ? (
+                      <a
+                        href={student.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                      >
+                        Profile
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : (
+                      <span className="italic text-muted-foreground/60">Not linked</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
                     {student.leetcodeStats ? (
                       <div className="flex flex-col items-center gap-1">
                         <span className="font-bold text-foreground">
                           {student.leetcodeStats.total}
                         </span>
                         <div className="flex gap-1 text-[10px]">
-                          <span className="text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                          <span className="bg-primary text-primary-foreground px-1.5 py-0.5 rounded">
                             {student.leetcodeStats.easy}
                           </span>
-                          <span className="text-yellow-600 bg-yellow-100 px-1.5 py-0.5 rounded">
+                          <span className="bg-warning text-warning-foreground px-1.5 py-0.5 rounded">
                             {student.leetcodeStats.medium}
                           </span>
-                          <span className="text-red-600 bg-red-100 px-1.5 py-0.5 rounded">
+                          <span className="bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded">
                             {student.leetcodeStats.hard}
                           </span>
                         </div>
                       </div>
                     ) : (
-                      <div className="text-center text-foreground/40">-</div>
+                      <div className="text-center text-muted-foreground/60">-</div>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-center">
+                  <td className="px-4 py-3 text-center">
                     {student.leetcodeStats?.contest?.rating ? (
                       <span className="font-medium text-foreground">
                         {Math.round(student.leetcodeStats.contest.rating)}
                       </span>
                     ) : (
-                      <span className="text-foreground/40">-</span>
+                      <span className="text-muted-foreground/60">-</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-center">
+                  <td className="px-4 py-3 text-center">
                     {student.leetcodeStats?.contest ? (
                       <div className="flex flex-col items-center">
                         <span className="font-medium text-foreground">
                           {student.leetcodeStats.contest.attended}
                         </span>
-                        <span className="text-[10px] text-foreground/60">
+                        <span className="text-[10px] text-muted-foreground">
                           W: {student.leetcodeStats.contest.weeklyAttended || 0} | B:{' '}
                           {student.leetcodeStats.contest.biweeklyAttended || 0}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-foreground/40">-</span>
+                      <span className="text-muted-foreground/60">-</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="p-2 hover:bg-secondary rounded-lg transition-colors text-foreground/60 hover:text-foreground">
+                  <td className="px-4 py-3 text-right">
+                    <button className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                       <MoreVertical className="w-4 h-4" />
                     </button>
                   </td>
@@ -170,8 +188,8 @@ export default function LeetCodeTable({
         </table>
       </div>
 
-      <div className="px-6 py-4 border-t border-primary/10 flex items-center justify-between bg-secondary/20">
-        <p className="text-sm text-foreground/60">
+      <div className="flex flex-col gap-3 border-t border-border bg-background/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] text-muted-foreground">
           Showing <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> to{' '}
           <span className="font-medium">{Math.min(currentPage * itemsPerPage, totalFiltered)}</span>{' '}
           of <span className="font-medium">{totalFiltered}</span> results
@@ -180,14 +198,14 @@ export default function LeetCodeTable({
           <button
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
-            className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex h-8 items-center rounded-lg bg-muted px-3 text-[12px] font-medium text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft className="w-5 h-5 text-foreground" />
           </button>
           <button
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
-            className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex h-8 items-center rounded-lg bg-muted px-3 text-[12px] font-medium text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronRight className="w-5 h-5 text-foreground" />
           </button>

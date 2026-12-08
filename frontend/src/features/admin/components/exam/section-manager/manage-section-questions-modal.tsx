@@ -159,7 +159,7 @@ export default function ManageSectionQuestionsModal({
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="h-10 rounded-md border border-border bg-primary/10 px-3 text-sm text-foreground"
+                className="h-10 rounded-lg border border-border bg-background px-3 text-sm text-foreground"
               >
                 {questionTypes.map((type) => (
                   <option key={type} value={type}>
@@ -172,7 +172,7 @@ export default function ManageSectionQuestionsModal({
                 onChange={(e) =>
                   setAssignmentFilter(e.target.value as 'ALL' | 'ASSIGNED' | 'UNASSIGNED')
                 }
-                className="h-10 rounded-md border border-border bg-primary/10 px-3 text-sm text-foreground"
+                className="h-10 rounded-lg border border-border bg-background px-3 text-sm text-foreground"
               >
                 <option value="ALL">All</option>
                 <option value="ASSIGNED">Assigned</option>
@@ -183,23 +183,23 @@ export default function ManageSectionQuestionsModal({
               <button
                 type="button"
                 onClick={selectAllVisible}
-                className="px-2.5 py-1 rounded border border-border bg-secondary text-foreground hover:bg-primary/10"
+                className="px-2.5 py-1 rounded-lg bg-[#24343c] text-white hover:bg-[#1b272d]"
               >
                 Select all visible
               </button>
               <button
                 type="button"
                 onClick={clearVisibleSelection}
-                className="px-2.5 py-1 rounded border border-border bg-secondary text-foreground hover:bg-primary/10"
+                className="px-2.5 py-1 rounded-lg bg-[#24343c] text-white hover:bg-[#1b272d]"
               >
                 Clear visible
               </button>
-              <span className="px-2.5 py-1 rounded-full bg-primary/10 border border-border text-foreground">
+              <span className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground">
                 Selected {selectedQuestionIds.length} total ({visibleSelectedCount} visible)
               </span>
             </div>
           </div>
-          <div className="max-h-96 overflow-y-auto space-y-2 border border-border rounded-md p-3">
+          <div className="max-h-96 space-y-2 overflow-y-auto rounded-xl bg-muted/30 p-3">
             {filteredQuestions.length === 0 ? (
               <p className="text-sm text-foreground/60 text-center py-4">
                 No questions matched your filters.
@@ -212,7 +212,7 @@ export default function ManageSectionQuestionsModal({
                   <div
                     key={question.id}
                     onClick={() => handleToggleQuestion(question.id)}
-                    className={`flex items-center gap-3 p-2 bg-primary/5 rounded border cursor-pointer transition-colors ${isSelected ? 'border-primary/40 bg-primary/10' : 'border-primary/10 hover:bg-primary/10'}`}
+                    className={`flex items-center gap-3 p-2 bg-muted/40 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-primary/10' : 'hover:bg-muted/60'}`}
                   >
                     <input
                       type="checkbox"
@@ -226,14 +226,14 @@ export default function ManageSectionQuestionsModal({
                         {question.prompt || 'Untitled Question'}
                       </p>
                       <div className="flex gap-2 mt-1">
-                        <span className="text-xs bg-primary/20 text-foreground px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded">
                           {question.type}
                         </span>
-                        <span className="text-xs text-foreground/60 border border-border bg-secondary px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-medium text-white bg-[#24343c] px-2 py-0.5 rounded">
                           {question.points} pts
                         </span>
                         {isInSection && (
-                          <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                          <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded">
                             In Section
                           </span>
                         )}
@@ -247,7 +247,7 @@ export default function ManageSectionQuestionsModal({
         </div>
 
         {apiError && (
-          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+          <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
             <strong>Error:</strong> {apiError}
           </div>
         )}
@@ -255,7 +255,7 @@ export default function ManageSectionQuestionsModal({
         <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
-            className="bg-secondary border border-border text-foreground hover:bg-muted"
+            className="bg-muted text-foreground hover:bg-muted/70"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >

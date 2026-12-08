@@ -121,6 +121,7 @@ func (s *Server) apiRoutes(r chiRouter) {
 
 			r.Post("/admin/exams", s.createExam)
 			r.Get("/admin/exams", s.listExams)
+			r.Get("/admin/exams/stats", s.examStats)
 			r.Get("/admin/exams/{examId}", s.getExam)
 			r.Put("/admin/exams/{examId}", s.updateExam)
 			r.Delete("/admin/exams/{examId}", s.deleteExam)

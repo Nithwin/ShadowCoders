@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
-import { Search, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
+import { Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToastNotification } from '@/providers/toast-context';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { type Exam } from '@/types';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterToolbar } from '@/components/ui/filter-toolbar';
 
 type Student = {
   id: string;
@@ -257,37 +258,38 @@ export default function ReattemptsPage() {
   const selectedExam = exams.find((e) => e.id === selectedExamId);
 
   return (
-    <div className="text-foreground">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <PageTitle className="mb-2">Enable Reattempt</PageTitle>
-          <p className="text-foreground/70">
-            Reset submitted attempts to allow students to retake exams.
-          </p>
-        </div>
-        <Button
-          onClick={async () => {
-            await fetchExams();
-            if (selectedExamId) {
-              await fetchStudents();
-            }
-          }}
-          disabled={isLoadingExams || isLoadingStudents}
-          className="flex items-center gap-2 bg-primary/10 text-foreground border border-border hover:bg-primary/20"
-        >
-          <RefreshCw
-            className={`w-4 h-4 ${isLoadingExams || isLoadingStudents ? 'animate-spin' : ''}`}
-          />
-          <span>Refresh</span>
-        </Button>
-      </div>
+    <div className="space-y-5 text-foreground">
+      <PageHeader
+        className="border-b border-border pb-5"
+        title="Reattempts"
+        description="Reset submitted attempts or resume auto-submitted tests."
+        actions={
+          <button
+            type="button"
+            onClick={async () => {
+              await fetchExams();
+              if (selectedExamId) {
+                await fetchStudents();
+              }
+            }}
+            disabled={isLoadingExams || isLoadingStudents}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d] disabled:opacity-50"
+          >
+            <RefreshCw
+              className={
+                isLoadingExams || isLoadingStudents ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'
+              }
+            />
+            Refresh
+          </button>
+        }
+      />
 
-      {/* Exam Selection */}
-      <div className="bg-secondary rounded-lg shadow-md p-6 mb-6">
-        <label className="block text-sm font-medium text-foreground mb-2">Select Exam</label>
+      <div className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
+        <label className="mb-2 block text-[12px] font-medium text-foreground">Select exam</label>
         {isLoadingExams ? (
-          <div className="flex items-center gap-2 text-foreground/70">
-            <Loader2 className="w-4 h-4 animate-spin" />
+          <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
             <span>Loading exams...</span>
           </div>
         ) : (
@@ -299,9 +301,9 @@ export default function ReattemptsPage() {
               setResetAll(false);
               setResumeAll(false);
             }}
-            className="w-full md:w-96 px-4 py-2 rounded-lg bg-primary/10 border border-transparent focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
+            className="h-9 w-full rounded-lg border border-border bg-background/50 px-3 text-[13px] text-foreground focus:border-primary focus:outline-none md:w-96"
           >
-            <option value="">-- Select an exam --</option>
+            <option value="">Select an exam</option>
             {exams.map((exam) => (
               <option key={exam.id} value={exam.id}>
                 {exam.title}
@@ -309,21 +311,20 @@ export default function ReattemptsPage() {
             ))}
           </select>
         )}
-        {selectedExam && (
-          <p className="mt-2 text-sm text-foreground/60">
-            Selected: <span className="font-medium">{selectedExam.title}</span>
+        {selectedExam ? (
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            Selected: <span className="font-medium text-foreground">{selectedExam.title}</span>
           </p>
-        )}
+        ) : null}
       </div>
 
-      {/* Students Selection */}
-      {selectedExamId && (
-        <div className="bg-secondary rounded-lg shadow-md p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Select Students</h2>
-            {students.length > 0 && (
-              <div className="flex items-center gap-4">
-                <label className="flex items-center gap-2 cursor-pointer">
+      {selectedExamId ? (
+        <div className="space-y-4">
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+            <h2 className="font-heading text-xl font-semibold">Select students</h2>
+            {students.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-foreground">
                   <input
                     type="checkbox"
                     checked={resumeAll}
@@ -334,11 +335,11 @@ export default function ReattemptsPage() {
                         setSelectedStudents(new Set());
                       }
                     }}
-                    className="w-4 h-4 rounded"
+                    className="h-3.5 w-3.5 accent-[var(--primary)]"
                   />
-                  <span className="text-sm font-medium">Resume All Auto-Submitted</span>
+                  Resume all auto-submitted
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-foreground">
                   <input
                     type="checkbox"
                     checked={resetAll}
@@ -349,12 +350,12 @@ export default function ReattemptsPage() {
                         setSelectedStudents(new Set());
                       }
                     }}
-                    className="w-4 h-4 rounded"
+                    className="h-3.5 w-3.5 accent-[var(--primary)]"
                   />
-                  <span className="text-sm font-medium">Reset All Students</span>
+                  Reset all students
                 </label>
               </div>
-            )}
+            ) : null}
           </div>
 
           {isLoadingStudents ? (
@@ -369,58 +370,54 @@ export default function ReattemptsPage() {
             </div>
           ) : (
             <>
-              {/* Search */}
-              <div className="relative mb-4">
-                <input
-                  type="text"
-                  placeholder="Search by name, email, or registration number..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-lg bg-primary/10 border border-transparent focus:outline-none focus:ring-2 focus:ring-primary/50"
-                />
-                <Search className="w-5 h-5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
-              </div>
+              <FilterToolbar
+                searchValue={searchQuery}
+                onSearchChange={setSearchQuery}
+                searchPlaceholder="Search by name, email, or registration number..."
+                hasActiveFilters={Boolean(searchQuery)}
+                onReset={() => setSearchQuery('')}
+              >
+                <span className="text-[11px] text-muted-foreground">
+                  {filteredStudents.length} student(s)
+                </span>
+                <Button
+                  onClick={handleSelectAll}
+                  className="h-9 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white hover:bg-[#1b272d]"
+                >
+                  {selectedStudents.size === filteredStudents.length
+                    ? 'Deselect all'
+                    : 'Select all'}
+                </Button>
+              </FilterToolbar>
 
               {/* Students List */}
               {!resetAll && !resumeAll && (
                 <>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm text-foreground/70">
-                      {filteredStudents.length} student(s) found
-                    </span>
-                    <Button
-                      onClick={handleSelectAll}
-                      className="text-sm bg-primary/10 text-foreground border border-border hover:bg-primary/20"
-                    >
-                      {selectedStudents.size === filteredStudents.length
-                        ? 'Deselect All'
-                        : 'Select All'}
-                    </Button>
-                  </div>
-
-                  <div className="max-h-96 overflow-y-auto border border-border rounded-lg">
+                  <div className="max-h-96 overflow-y-auto rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
                     {filteredStudents.length === 0 ? (
                       <div className="p-4 text-center text-foreground/60">
                         No students match your search.
                       </div>
                     ) : (
-                      <div className="divide-y divide-primary/10">
+                      <div className="divide-y divide-border/70">
                         {filteredStudents.map((student) => (
                           <label
                             key={student.id}
-                            className="flex items-center gap-3 p-3 hover:bg-primary/5 cursor-pointer"
+                            className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-background/40"
                           >
                             <input
                               type="checkbox"
                               checked={selectedStudents.has(student.id)}
                               onChange={() => handleStudentToggle(student.id)}
-                              className="w-4 h-4 rounded"
+                              className="h-3.5 w-3.5 accent-[var(--primary)]"
                             />
                             <div className="flex-1">
                               <p className="font-medium text-foreground">{student.name}</p>
-                              <p className="text-sm text-foreground/60">{student.email}</p>
+                              <p className="text-[11px] text-muted-foreground">{student.email}</p>
                               {student.reg_no && (
-                                <p className="text-xs text-foreground/50">Reg: {student.reg_no}</p>
+                                <p className="text-[10px] text-muted-foreground">
+                                  Reg: {student.reg_no}
+                                </p>
                               )}
                             </div>
                           </label>
@@ -432,12 +429,12 @@ export default function ReattemptsPage() {
               )}
 
               {resumeAll && (
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg mb-4">
+                <div className="rounded-xl bg-primary/10 p-4">
                   <div className="flex items-start gap-2">
-                    <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+                    <AlertCircle className="w-5 h-5 text-primary mt-0.5" />
                     <div>
-                      <p className="font-medium text-blue-800">Resume All Auto-Submitted Tests</p>
-                      <p className="text-sm text-blue-700 mt-1">
+                      <p className="font-medium text-primary">Resume All Auto-Submitted Tests</p>
+                      <p className="text-sm text-primary/80 mt-1">
                         This will resume all auto-submitted attempts for this exam. Students will be
                         able to continue their tests from where they left off.
                       </p>
@@ -447,12 +444,12 @@ export default function ReattemptsPage() {
               )}
 
               {resetAll && (
-                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg mb-4">
+                <div className="rounded-xl bg-warning/10 p-4">
                   <div className="flex items-start gap-2">
-                    <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                    <AlertCircle className="w-5 h-5 text-warning mt-0.5" />
                     <div>
-                      <p className="font-medium text-yellow-800">Reset All Students</p>
-                      <p className="text-sm text-yellow-700 mt-1">
+                      <p className="font-medium text-warning">Reset All Students</p>
+                      <p className="text-sm text-warning/80 mt-1">
                         This will reset all submitted attempts for this exam. All students will be
                         able to retake the exam.
                       </p>
@@ -462,7 +459,7 @@ export default function ReattemptsPage() {
               )}
 
               {/* Action Buttons */}
-              <div className="mt-6 flex justify-end gap-3">
+              <div className="mt-2 flex flex-wrap justify-end gap-2">
                 {/* Check if there are any auto-submitted attempts */}
                 {attemptsData.some(
                   (a) => a.status === 'SUBMITTED' && a.submissionType === 'AUTO',
@@ -470,7 +467,7 @@ export default function ReattemptsPage() {
                   <Button
                     onClick={handleResumeAttempts}
                     disabled={isResuming || (!resumeAll && selectedStudents.size === 0)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white border-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="h-9 rounded-lg bg-primary px-3.5 text-[12px] font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isResuming ? (
                       <>
@@ -490,7 +487,7 @@ export default function ReattemptsPage() {
                 <Button
                   onClick={handleResetAttempts}
                   disabled={isResetting || (!resetAll && selectedStudents.size === 0)}
-                  className="bg-red-600 hover:bg-red-700 text-white border-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-9 rounded-lg bg-destructive px-3.5 text-[12px] font-medium text-destructive-foreground hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isResetting ? (
                     <>
@@ -510,7 +507,7 @@ export default function ReattemptsPage() {
             </>
           )}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
