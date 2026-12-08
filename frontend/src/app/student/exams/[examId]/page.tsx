@@ -181,7 +181,7 @@ export default function ExamDetailPage() {
       if (exam.attemptStatus === 'IN_PROGRESS' && isWithinTimeWindow) {
         return {
           label: 'In Progress',
-          color: 'bg-blue-100 text-blue-800',
+          color: 'bg-primary/10 text-primary',
           canStart: true,
           canResume: true,
           message: 'You have an exam in progress. You can resume it.',
@@ -211,7 +211,7 @@ export default function ExamDetailPage() {
     if (now < start) {
       return {
         label: 'Upcoming',
-        color: 'bg-blue-100 text-blue-800',
+        color: 'bg-primary/10 text-primary',
         canStart: false,
         message: `This exam will be available on ${formatDate(exam.startAt)}`,
       };

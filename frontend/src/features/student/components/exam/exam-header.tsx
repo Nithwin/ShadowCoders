@@ -121,7 +121,7 @@ export default function ExamHeader({
           <div className="flex items-center gap-3">
             <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-blue-600 transition-all duration-300 rounded-full"
+                className="h-full bg-primary transition-all duration-300 rounded-full"
                 style={{ width: `${(answeredCount / totalQuestions) * 100}%` }}
               />
             </div>
@@ -137,7 +137,7 @@ export default function ExamHeader({
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-lg md:text-xl font-bold text-foreground">{examTitle}</h1>
-              <div className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-semibold border border-blue-200">
+              <div className="px-2 py-1 bg-primary/10 text-primary rounded text-xs font-semibold border border-border">
                 Q {currentQuestionIndex + 1} / {totalQuestions}
               </div>
               {/* Section Navigation Buttons */}
@@ -181,7 +181,7 @@ export default function ExamHeader({
                       const getButtonStyles = () => {
                         if (isActive) {
                           if (sectionType === QType.MCQ) {
-                            return 'bg-blue-600 text-white border-blue-700 shadow-sm';
+                            return 'bg-primary text-white border-primary shadow-sm';
                           } else if (sectionType === QType.CODING) {
                             return 'bg-primary text-white border-primary/60 shadow-sm';
                           } else if (sectionType === QType.SQL) {

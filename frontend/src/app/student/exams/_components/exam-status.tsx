@@ -33,7 +33,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
   if (exam.hasAttempt && exam.attemptStatus === 'IN_PROGRESS' && isWithinTimeWindow) {
     return {
       label: 'In Progress',
-      color: 'bg-blue-100 text-blue-800',
+      color: 'bg-primary/10 text-primary',
       icon: <Clock className="w-4 h-4" />,
       canStart: true,
       canResume: true,
@@ -63,7 +63,7 @@ export function getExamStatus(exam: Exam): ExamStatus {
   if (now < start) {
     return {
       label: 'Upcoming',
-      color: 'bg-blue-100 text-blue-800',
+      color: 'bg-primary/10 text-primary',
       icon: <Calendar className="w-4 h-4" />,
       canStart: false,
       canRetake: false,

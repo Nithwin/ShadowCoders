@@ -45,7 +45,7 @@ export default function TestCasesModal({ testCases, onClose }: TestCasesModalPro
                 className="bg-secondary border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
               >
                 <div className="px-5 py-3 border-b border-border bg-secondary flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-blue-100">
+                  <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-blue-100">
                     {index + 1}
                   </span>
                   <span className="text-sm font-bold text-foreground">Test Case {index + 1}</span>
@@ -57,7 +57,7 @@ export default function TestCasesModal({ testCases, onClose }: TestCasesModalPro
                         Input
                       </span>
                       <button
-                        className="text-[10px] text-blue-600 hover:text-blue-800 font-medium hover:underline"
+                        className="text-[10px] text-primary hover:text-primary font-medium hover:underline"
                         onClick={() => {
                           navigator.clipboard.writeText(testCase.input);
                         }}

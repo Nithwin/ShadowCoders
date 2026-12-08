@@ -641,7 +641,7 @@ export default function CodingQuestion({
         />
 
         {queueStatus && queueStatus.queued > 0 && (
-          <div className="bg-blue-900/30 border-b border-blue-700/50 px-4 py-2 flex items-center gap-2 text-xs text-blue-300 flex-shrink-0">
+          <div className="bg-[#0f1b20] border-b border-white/10 px-4 py-2 flex items-center gap-2 text-xs text-white/60 flex-shrink-0">
             <Info className="w-3.5 h-3.5" />
             <span>
               {queueStatus.queued} job{queueStatus.queued !== 1 ? 's' : ''} in queue

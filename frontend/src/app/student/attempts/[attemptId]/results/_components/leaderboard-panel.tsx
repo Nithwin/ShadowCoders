@@ -102,7 +102,7 @@ export function LeaderboardPanel({ leaderboard, isLoading }: LeaderboardPanelPro
                 key={entry.studentId}
                 className={`p-4 rounded-lg border transition-colors ${
                   entry.isCurrentStudent
-                    ? 'bg-blue-50 border-blue-200'
+                    ? 'bg-primary/10 border-border'
                     : isTopThree
                       ? 'bg-muted border-border'
                       : 'bg-secondary border-border'
@@ -127,7 +127,7 @@ export function LeaderboardPanel({ leaderboard, isLoading }: LeaderboardPanelPro
                       <div className="font-semibold text-foreground truncate flex items-center gap-2">
                         {entry.studentName || entry.studentEmail}
                         {entry.isCurrentStudent && (
-                          <span className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">
+                          <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full">
                             You
                           </span>
                         )}

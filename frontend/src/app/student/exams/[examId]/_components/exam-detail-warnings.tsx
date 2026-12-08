@@ -56,7 +56,7 @@ export function ExamDetailWarnings({ status }: ExamDetailWarningsProps) {
           className={`p-3 rounded-lg text-sm ${
             status.canStart
               ? 'bg-primary/10 border border-primary/20 text-primary'
-              : 'bg-blue-50 border border-blue-200 text-blue-800'
+              : 'bg-primary/10 border border-border text-primary'
           }`}
         >
           <div className="flex items-center gap-2">

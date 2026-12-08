@@ -170,18 +170,18 @@ export default function LeetCodeIdPrompt() {
           </p>
 
           {/* Benefits List */}
-          <div className="bg-blue-50 rounded-lg p-4 mb-4 text-left">
+          <div className="bg-primary/10 rounded-lg p-4 mb-4 text-left">
             <ul className="space-y-2 text-sm text-foreground">
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">✓</span>
+                <span className="text-primary mt-0.5">✓</span>
                 <span>Track your problem-solving progress</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">✓</span>
+                <span className="text-primary mt-0.5">✓</span>
                 <span>Compete on the leaderboard</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">✓</span>
+                <span className="text-primary mt-0.5">✓</span>
                 <span>Showcase your coding skills</span>
               </li>
             </ul>
@@ -207,7 +207,7 @@ export default function LeetCodeIdPrompt() {
           </button>
           <button
             onClick={handleGoToProfile}
-            className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
           >
             Go to Profile
             <ExternalLink className="w-4 h-4" />

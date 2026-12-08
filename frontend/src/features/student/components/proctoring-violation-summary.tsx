@@ -69,7 +69,7 @@ export function ProctoringViolationSummary({
     return (
       <div className="bg-secondary rounded-xl border border-border shadow-sm p-6">
         <div className="flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
         </div>
       </div>
     );
@@ -82,7 +82,7 @@ export function ProctoringViolationSummary({
         <div className="flex gap-2">
           <button
             onClick={fetchStats}
-            className="px-4 py-2 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition"
+            className="px-4 py-2 bg-primary text-white rounded text-sm hover:bg-primary/90 transition"
           >
             Retry
           </button>
@@ -152,7 +152,7 @@ export function ProctoringViolationSummary({
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-muted rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Eye className="w-5 h-5 text-blue-600" />
+              <Eye className="w-5 h-5 text-primary" />
               <h4 className="font-medium text-foreground">Eye Tracking</h4>
             </div>
             <p className="text-2xl font-bold text-foreground">{stats.totalEyeViolations}</p>
@@ -203,7 +203,7 @@ export function ProctoringViolationSummary({
                         ? 'bg-orange-500'
                         : event.severity === 'medium'
                           ? 'bg-yellow-500'
-                          : 'bg-blue-500'
+                          : 'bg-primary'
                   }`}
                 />
                 <div className="flex-1 min-w-0">

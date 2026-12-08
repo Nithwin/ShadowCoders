@@ -81,9 +81,9 @@ export default function SchemaVisualization({ ddl }: SchemaVisualizationProps) {
   }
 
   return (
-    <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+    <div className="mb-6 p-4 bg-primary/10 border border-border rounded-lg">
       <div className="flex items-center gap-2 mb-4">
-        <Database className="w-5 h-5 text-blue-700" />
+        <Database className="w-5 h-5 text-primary" />
         <h2 className="text-lg font-bold text-blue-900">Database Schema</h2>
       </div>
 
@@ -93,7 +93,7 @@ export default function SchemaVisualization({ ddl }: SchemaVisualizationProps) {
         ))}
       </div>
 
-      <div className="mt-4 text-sm text-blue-800">
+      <div className="mt-4 text-sm text-primary">
         <p className="font-medium">📝 Note:</p>
         <p className="mt-1">
           The tables above show the database structure and sample data. Write your SQL query to work

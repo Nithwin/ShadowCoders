@@ -67,7 +67,7 @@ export function QuestionReview({ questions, responses }: QuestionReviewProps) {
               onClick={() => setQuestionFilter(key)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 questionFilter === key
-                  ? 'bg-blue-600 text-white shadow-md'
+                  ? 'bg-primary text-white shadow-md'
                   : 'bg-secondary text-foreground border border-border hover:border-border hover:shadow-sm'
               }`}
             >

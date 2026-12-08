@@ -120,7 +120,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
             {isCustomInput ? (
               <div>
                 <span className="font-bold text-sm text-muted-foreground mb-2 block flex items-center gap-2">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full"></div>
                   Your Output:
                 </span>
                 <pre className="mt-2 p-4 bg-[#0d0d0d] text-primary rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">
@@ -136,7 +136,7 @@ export default function TestResultItem({ result, index, isSubmitMode }: TestResu
               result.actualOutput !== undefined && (
                 <div>
                   <span className="font-bold text-sm text-muted-foreground mb-2 block flex items-center gap-2">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
                     Your Output:
                   </span>
                   <pre className="mt-2 p-4 bg-[#0d0d0d] text-primary rounded-lg font-mono text-sm overflow-x-auto border-2 border-gray-800">

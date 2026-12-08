@@ -154,7 +154,7 @@ export default function ListeningQuestion({
                         canListen && !error
                           ? isPlaying
                             ? 'bg-red-500 hover:bg-red-600 text-white'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            : 'bg-primary hover:bg-primary/90 text-white'
                           : 'bg-gray-400 cursor-not-allowed text-white'
                       }
                     `}

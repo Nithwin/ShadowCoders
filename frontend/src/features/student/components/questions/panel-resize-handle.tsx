@@ -30,10 +30,10 @@ export default function PanelResizeHandle({
 }: PanelResizeHandleProps) {
   return (
     <div
-      className={`w-1 bg-border hover:bg-blue-500 cursor-col-resize flex-shrink-0 transition-colors relative group ${className}`}
+      className={`w-1 bg-border hover:bg-primary cursor-col-resize flex-shrink-0 transition-colors relative group ${className}`}
     >
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-1 h-12 bg-gray-400 group-hover:bg-blue-500 rounded-full transition-colors" />
+        <div className="w-1 h-12 bg-gray-400 group-hover:bg-primary rounded-full transition-colors" />
       </div>
       {onChange && (
         <input

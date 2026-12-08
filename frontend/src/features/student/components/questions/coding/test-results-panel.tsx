@@ -58,7 +58,7 @@ export default function TestResultsPanel({
               type="checkbox"
               checked={showCustomInput}
               onChange={(e) => onShowCustomInputChange(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-600 bg-[#2d2d2d] text-blue-600 focus:ring-blue-500 focus:ring-offset-[#252526]"
+              className="w-4 h-4 rounded border-gray-600 bg-[#2d2d2d] text-primary focus:ring-primary/30 focus:ring-offset-[#252526]"
             />
             <span className="text-xs font-medium text-muted-foreground">Custom Input</span>
           </label>
