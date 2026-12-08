@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -150,11 +151,20 @@ func (s *Server) listExams(w http.ResponseWriter, r *http.Request) {
 		dbError(w, err)
 		return
 	}
+	ids := make([]string, 0, len(exams))
+	for i := range exams {
+		ids = append(ids, exams[i].ID)
+	}
+	counts := s.examCountsBatch(ids)
 	data := make([]map[string]any, 0, len(exams))
 	for i := range exams {
 		m := toMap(&exams[i])
 		m["negativeMarkPerWrong"] = dec(exams[i].NegativeMarkPerWrong)
-		m["_count"] = s.examCounts(exams[i].ID)
+		if row, ok := counts[exams[i].ID]; ok {
+			m["_count"] = row
+		} else {
+			m["_count"] = map[string]int64{"questions": 0, "sections": 0, "attempts": 0}
+		}
 		data = append(data, m)
 	}
 	totalPages := int((total + int64(pageSize) - 1) / int64(pageSize))
@@ -199,6 +209,36 @@ func (s *Server) examCounts(examID string) map[string]int64 {
 	s.DB.Model(&models.ExamSection{}).Where("exam_id = ?", examID).Count(&sections)
 	s.DB.Model(&models.Attempt{}).Where("exam_id = ?", examID).Count(&attempts)
 	return map[string]int64{"questions": questions, "sections": sections, "attempts": attempts}
+}
+
+type examCountRow struct {
+	ExamID string
+	Count  int64
+}
+
+// examCountsBatch loads question, section, and attempt counts for many exams in
+// three grouped queries instead of three queries per exam.
+func (s *Server) examCountsBatch(examIDs []string) map[string]map[string]int64 {
+	result := make(map[string]map[string]int64, len(examIDs))
+	if len(examIDs) == 0 {
+		return result
+	}
+	for _, id := range examIDs {
+		result[id] = map[string]int64{"questions": 0, "sections": 0, "attempts": 0}
+	}
+	load := func(model any, key string) {
+		var rows []examCountRow
+		s.DB.Model(model).Select("exam_id, COUNT(*) AS count").Where("exam_id IN ?", examIDs).Group("exam_id").Scan(&rows)
+		for _, row := range rows {
+			if bucket, ok := result[row.ExamID]; ok {
+				bucket[key] = row.Count
+			}
+		}
+	}
+	load(&models.Question{}, "questions")
+	load(&models.ExamSection{}, "sections")
+	load(&models.Attempt{}, "attempts")
+	return result
 }
 
 func (s *Server) getExam(w http.ResponseWriter, r *http.Request) {
@@ -568,6 +608,12 @@ func (s *Server) getExamForStudent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := chi.URLParam(r, "examId")
+	if s.Cache != nil {
+		if raw, ok := s.Cache.Get(r.Context(), studentExamCacheKey(id, student.ID)); ok {
+			writeJSON(w, http.StatusOK, json.RawMessage(raw))
+			return
+		}
+	}
 	var e models.Exam
 	if err := s.DB.First(&e, "id = ? AND status = ?", id, models.ExamPublished).Error; err != nil || !s.studentCanAccessExam(id, student) {
 		writeError(w, http.StatusNotFound, "RESOURCE_NOT_FOUND", "Exam not found or not accessible")
@@ -619,6 +665,13 @@ func (s *Server) getExamForStudent(w http.ResponseWriter, r *http.Request) {
 	var c int64
 	s.DB.Model(&models.Attempt{}).Where("exam_id = ? AND student_id = ?", id, student.ID).Count(&c)
 	m["attemptCount"] = c
+	if s.Cache != nil {
+		if raw, err := json.Marshal(m); err == nil {
+			ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+			_ = s.Cache.Set(ctx, studentExamCacheKey(id, student.ID), string(raw), 10*time.Second)
+			cancel()
+		}
+	}
 	writeOK(w, m)
 }
 

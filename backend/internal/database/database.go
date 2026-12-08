@@ -61,6 +61,10 @@ func Migrate(db *gorm.DB) error {
 		`CREATE UNIQUE INDEX IF NOT EXISTS uniq_section_question ON section_questions (section_id, question_id)`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS uniq_attempt_section ON attempt_sections (attempt_id, section_id)`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS uniq_dynamic_session ON dynamic_exam_sessions (student_id, exam_id)`,
+		`CREATE INDEX IF NOT EXISTS idx_attempts_exam_student_status ON attempts (exam_id, student_id, status)`,
+		`CREATE INDEX IF NOT EXISTS idx_attempts_exam_status ON attempts (exam_id, status)`,
+		`CREATE INDEX IF NOT EXISTS idx_attempts_submitted_at ON attempts (submitted_at)`,
+		`CREATE INDEX IF NOT EXISTS idx_proctoring_attempt_timestamp ON proctoring_events (attempt_id, timestamp)`,
 	}
 	for _, s := range stmts {
 		if err := db.Exec(s).Error; err != nil {
