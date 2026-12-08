@@ -156,6 +156,7 @@ type answerPayload struct {
 	Code            string   `json:"code"`
 	Language        string   `json:"language"`
 	AudioAssetID    string   `json:"audioAssetId"`
+	Text            string   `json:"text"`
 }
 
 func (s *Server) submitResponse(w http.ResponseWriter, r *http.Request) {
@@ -232,6 +233,13 @@ func (s *Server) submitResponse(w http.ResponseWriter, r *http.Request) {
 			gm := "AUTO"
 			gradingMode = &gm
 		}
+	}
+	if q.Type == models.QTypeFill {
+		pts, v := gradeFill(payload.Text, q)
+		earned = &pts
+		verdict = &v
+		gm := "AUTO"
+		gradingMode = &gm
 	}
 
 	var existing models.Response
@@ -401,6 +409,11 @@ func (s *Server) finishAttempt(w http.ResponseWriter, attemptID string, checkStu
 					_ = json.Unmarshal(q.CorrectOptionIDs, &correct)
 					_ = json.Unmarshal(resp.Answer, &ans)
 					points, verdict = gradeMCQ(ans.ChosenOptionIDs, correct, q.Points)
+				}
+				if q.Type == models.QTypeFill {
+					var ans answerPayload
+					_ = json.Unmarshal(resp.Answer, &ans)
+					points, verdict = gradeFill(ans.Text, q)
 				}
 			}
 			total += points
@@ -1071,4 +1084,27 @@ func (s *Server) invalidateStudentExamCache(examID, studentID string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	s.Cache.Unlock(ctx, studentExamCacheKey(examID, studentID))
+}
+
+// gradeFill compares a fill-in-the-blank response against accepted answers.
+func gradeFill(answer string, q models.Question) (float64, string) {
+	var cfg struct {
+		AcceptedAnswers []string `json:"acceptedAnswers"`
+		CaseSensitive   bool     `json:"caseSensitive"`
+	}
+	_ = json.Unmarshal(q.Config, &cfg)
+	normalized := strings.TrimSpace(answer)
+	if !cfg.CaseSensitive {
+		normalized = strings.ToLower(normalized)
+	}
+	for _, accepted := range cfg.AcceptedAnswers {
+		candidate := strings.TrimSpace(accepted)
+		if !cfg.CaseSensitive {
+			candidate = strings.ToLower(candidate)
+		}
+		if candidate != "" && normalized == candidate {
+			return q.Points, "PASS"
+		}
+	}
+	return 0, "FAIL"
 }

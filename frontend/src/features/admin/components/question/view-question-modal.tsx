@@ -22,7 +22,12 @@ type Question = {
   }>;
   starterCode?: string | null;
   wordLimit?: number | null;
-  config?: { forbiddenKeywords?: string; ddl?: string } | null;
+  config?: {
+    forbiddenKeywords?: string;
+    ddl?: string;
+    acceptedAnswers?: string[];
+    caseSensitive?: boolean;
+  } | null;
 };
 
 interface ViewQuestionModalProps {
@@ -62,6 +67,7 @@ export default function ViewQuestionModal({
 }: ViewQuestionModalProps) {
   if (!open || !question) return null;
 
+  const isCodeQuestion = question.type === QType.CODING || question.type === QType.SQL;
   const typeMeta = TYPE_META[question.type] ?? { label: question.type, icon: FileText };
   const TypeIcon = typeMeta.icon;
 
@@ -103,7 +109,7 @@ export default function ViewQuestionModal({
               Prompt
             </h3>
             <div className="rounded-xl bg-muted/40 p-5">
-              {question.type === QType.CODING ? (
+              {isCodeQuestion ? (
                 <div className="text-[13px] leading-relaxed text-foreground">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
@@ -237,7 +243,7 @@ export default function ViewQuestionModal({
             </section>
           ) : null}
 
-          {question.type === QType.CODING ? (
+          {isCodeQuestion ? (
             <>
               {question.config?.forbiddenKeywords ? (
                 <section className="mt-5">
@@ -315,6 +321,25 @@ export default function ViewQuestionModal({
                 </section>
               ) : null}
             </>
+          ) : null}
+
+          {question.type === QType.FILL && question.config?.acceptedAnswers?.length ? (
+            <section className="mt-5">
+              <h3 className="mb-2 text-[12px] font-semibold text-foreground">Accepted answers</h3>
+              <div className="flex flex-wrap gap-2">
+                {question.config.acceptedAnswers.map((answer) => (
+                  <span
+                    key={answer}
+                    className="rounded-md bg-primary/10 px-2.5 py-1 text-[12px] font-medium text-primary"
+                  >
+                    {answer}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {question.config.caseSensitive ? 'Case-sensitive match' : 'Case-insensitive match'}
+              </p>
+            </section>
           ) : null}
 
           {question.type === QType.ESSAY && question.wordLimit ? (

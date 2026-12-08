@@ -224,7 +224,7 @@ export default function QuestionNavigation({
                             : 'bg-secondary text-foreground border border-border hover:bg-muted hover:border-gray-400 hover:scale-105'
                     }
                   `}
-                  title={`Question ${displayNumber}: ${q.type === QType.MCQ ? 'MCQ' : q.type === QType.CODING ? 'Coding' : 'Essay'}`}
+                  title={`Question ${displayNumber}: ${q.type === QType.MCQ ? 'MCQ' : q.type === QType.CODING ? 'Coding' : q.type === QType.SQL ? 'SQL' : q.type === QType.FILL ? 'Fill in the blank' : 'Essay'}`}
                 >
                   {displayNumber}
                 </button>

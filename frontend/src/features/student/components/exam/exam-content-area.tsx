@@ -5,6 +5,7 @@ import CodingQuestion from '@/features/student/components/questions/coding-quest
 import EssayQuestion from '@/features/student/components/questions/essay-question';
 import ListeningQuestion from '@/features/student/components/questions/listening-question';
 import SpeakingQuestion from '@/features/student/components/questions/speaking-question';
+import FillQuestion from '@/features/student/components/questions/fill-question';
 import QuestionHeader from '@/features/student/components/exam/question-header';
 import QuestionNavigationButtons from '@/features/student/components/exam/question-navigation-buttons';
 
@@ -63,26 +64,29 @@ export default function ExamContentArea({
   allowedLanguages,
   reportButton,
 }: ExamContentAreaProps) {
-  const isCodingQuestion = currentQuestion?.type === QType.CODING;
+  const isCodingQuestion =
+    currentQuestion?.type === QType.CODING || currentQuestion?.type === QType.SQL;
   const isEssayQuestion = currentQuestion?.type === QType.ESSAY;
   const isMCQQuestion = currentQuestion?.type === QType.MCQ;
   const isListeningQuestion = currentQuestion?.type === QType.LISTENING;
   const isSpeakingQuestion = currentQuestion?.type === QType.SPEAKING;
+  const isFillQuestion = currentQuestion?.type === QType.FILL;
 
   return (
     <div
-      className={`flex-1 flex flex-col overflow-hidden ${isCodingQuestion || isEssayQuestion || isMCQQuestion || isListeningQuestion || isSpeakingQuestion ? 'h-full' : 'overflow-y-auto'}`}
+      className={`flex-1 flex flex-col overflow-hidden ${isCodingQuestion || isEssayQuestion || isMCQQuestion || isListeningQuestion || isSpeakingQuestion || isFillQuestion ? 'h-full' : 'overflow-y-auto'}`}
     >
       {!isCodingQuestion &&
         !isEssayQuestion &&
         !isMCQQuestion &&
         !isListeningQuestion &&
-        !isSpeakingQuestion && (
+        !isSpeakingQuestion &&
+        !isFillQuestion && (
           <QuestionHeader type={currentQuestion.type} points={currentQuestion.points} />
         )}
 
       <div
-        className={`flex-1 ${isCodingQuestion || isEssayQuestion || isMCQQuestion || isListeningQuestion || isSpeakingQuestion ? 'flex flex-col h-full' : 'pb-24'}`}
+        className={`flex-1 ${isCodingQuestion || isEssayQuestion || isMCQQuestion || isListeningQuestion || isSpeakingQuestion || isFillQuestion ? 'flex flex-col h-full' : 'pb-24'}`}
       >
         {currentQuestion.type === QType.MCQ &&
           currentQuestion.options &&
@@ -166,7 +170,7 @@ export default function ExamContentArea({
             );
           })()}
 
-        {currentQuestion.type === QType.CODING && (
+        {(currentQuestion.type === QType.CODING || currentQuestion.type === QType.SQL) && (
           <CodingQuestion
             questionId={currentQuestion.id}
             prompt={currentQuestion.prompt || ''}
@@ -182,19 +186,27 @@ export default function ExamContentArea({
             canGoPrev={currentQuestionIndex > 0}
             isLastQuestion={currentQuestionIndex === questions.length - 1}
             onSubmit={onSubmitExam}
-            allowedLanguages={
-              // SQL questions reuse the coding editor but must be locked to SQL.
-              currentQuestion.type === QType.CODING && (currentQuestion as any).config?.ddl
-                ? ['sql']
-                : allowedLanguages
-            }
+            allowedLanguages={currentQuestion.type === QType.SQL ? ['sql'] : allowedLanguages}
             reportButton={reportButton}
             sqlDdl={
-              currentQuestion.type === QType.CODING && (currentQuestion as any).config?.ddl
-                ? (currentQuestion as any).config.ddl
-                : undefined
+              currentQuestion.type === QType.SQL ? (currentQuestion as any).config?.ddl : undefined
             }
             config={(currentQuestion as any).config}
+          />
+        )}
+
+        {currentQuestion.type === QType.FILL && (
+          <FillQuestion
+            questionId={currentQuestion.id}
+            prompt={currentQuestion.prompt || ''}
+            points={currentQuestion.points}
+            answer={
+              answers[currentQuestion.id]?.text
+                ? { text: answers[currentQuestion.id].text as string }
+                : undefined
+            }
+            onChange={(answer) => onAnswerChange(currentQuestion.id, answer)}
+            reportButton={reportButton}
           />
         )}
 

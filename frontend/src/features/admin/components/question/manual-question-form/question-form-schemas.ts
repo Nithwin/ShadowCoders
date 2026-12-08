@@ -66,6 +66,40 @@ export const codingQuestionSchema = z.object({
     .min(1, 'At least one test case required'),
 });
 
+/** Zod schema for manually creating a fill-in-the-blank question. */
+export const fillQuestionSchema = z.object({
+  type: z.literal(QType.FILL),
+  prompt: z.string().min(1, 'Prompt is required'),
+  points: pointsSchema,
+  acceptedAnswers: z.string().min(1, 'At least one accepted answer is required'),
+  caseSensitive: z.boolean().optional(),
+});
+
+/** Zod schema for manually creating a SQL question. */
+export const sqlQuestionSchema = z.object({
+  type: z.literal(QType.SQL),
+  prompt: z.string().min(1, 'Prompt is required'),
+  points: pointsSchema,
+  starterCode: z.string().optional(),
+  language: z.literal('sql'),
+  config: z
+    .object({
+      ddl: z.string().min(1, 'SQL schema is required'),
+      forbiddenKeywords: z.string().optional(),
+    })
+    .optional(),
+  testcases: z
+    .array(
+      z.object({
+        input: z.string(),
+        expectedOutput: z.string().min(1, 'Expected output is required'),
+        isHidden: z.boolean().default(false),
+        timeoutMs: z.number().int().positive().default(2000),
+      }),
+    )
+    .min(1, 'At least one test case required'),
+});
+
 /** Zod schema for manually creating an essay question. */
 export const essayQuestionSchema = z.object({
   type: z.literal(QType.ESSAY),
@@ -106,6 +140,8 @@ export const speakingQuestionSchema = z.object({
 export const questionFormSchema = z.discriminatedUnion('type', [
   mcqQuestionSchema,
   codingQuestionSchema,
+  sqlQuestionSchema,
+  fillQuestionSchema,
   essayQuestionSchema,
   listeningQuestionSchema,
   speakingQuestionSchema,

@@ -5,11 +5,12 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
 import { QType } from '@/types';
-import { Loader2, Save } from 'lucide-react';
+import { Eye, Loader2, Save } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import Modal from '@/components/ui/modal';
 import { api } from '@/lib/api';
+import ViewQuestionModal from './view-question-modal';
 import {
   EditCodingFields,
   EditEssayFields,
@@ -70,6 +71,43 @@ const codingQuestionSchema = z.object({
     .min(1, 'At least one test case required'),
 });
 
+const fillQuestionSchema = z.object({
+  type: z.literal(QType.FILL),
+  prompt: z.string().min(1, 'Prompt is required'),
+  points: z
+    .union([z.number(), z.string()])
+    .transform((val) => Number(val))
+    .pipe(z.number().positive('Points must be positive')),
+  acceptedAnswers: z.string().min(1, 'At least one accepted answer is required'),
+  caseSensitive: z.boolean().optional(),
+});
+
+const sqlQuestionSchema = z.object({
+  type: z.literal(QType.SQL),
+  prompt: z.string().min(1, 'Prompt is required'),
+  points: z
+    .union([z.number(), z.string()])
+    .transform((val) => Number(val))
+    .pipe(z.number().positive('Points must be positive')),
+  starterCode: z.string().optional(),
+  config: z
+    .object({
+      ddl: z.string().optional(),
+      forbiddenKeywords: z.string().optional(),
+    })
+    .optional(),
+  testcases: z
+    .array(
+      z.object({
+        input: z.string(),
+        expectedOutput: z.string().min(1, 'Expected output is required'),
+        isHidden: z.boolean().default(false),
+        timeoutMs: z.number().int().positive().default(2000),
+      }),
+    )
+    .min(1, 'At least one test case required'),
+});
+
 const essayQuestionSchema = z.object({
   type: z.literal(QType.ESSAY),
   prompt: z.string().min(1, 'Prompt is required'),
@@ -95,6 +133,8 @@ const essayQuestionSchema = z.object({
 const questionSchema = z.discriminatedUnion('type', [
   mcqQuestionSchema,
   codingQuestionSchema,
+  sqlQuestionSchema,
+  fillQuestionSchema,
   essayQuestionSchema,
 ]);
 
@@ -141,6 +181,7 @@ export default function EditQuestionModal({
 }: EditQuestionModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   const {
     register,
@@ -153,17 +194,23 @@ export default function EditQuestionModal({
   } = useForm<QuestionFormData>({
     resolver: zodResolver(questionSchema),
     defaultValues: {
-      type: question.type as QType.MCQ | QType.CODING | QType.ESSAY,
+      type: question.type as any,
       prompt: question.prompt || '',
       points: question.points,
       ...(question.type === QType.MCQ && {
         options: question.options || [],
         correctOptionIds: question.correctOptionIds || [],
       }),
-      ...(question.type === QType.CODING && {
+      ...((question.type === QType.CODING || question.type === QType.SQL) && {
         starterCode: question.starterCode || '',
         testcases: question.testcases || [],
         config: question.config || {},
+      }),
+      ...(question.type === QType.FILL && {
+        acceptedAnswers: Array.isArray(question.config?.acceptedAnswers)
+          ? question.config.acceptedAnswers.join('\n')
+          : '',
+        caseSensitive: Boolean(question.config?.caseSensitive),
       }),
       ...(question.type === QType.ESSAY && {
         wordLimit: question.wordLimit || undefined,
@@ -172,6 +219,29 @@ export default function EditQuestionModal({
   });
 
   const questionType = watch('type');
+  const previewQuestion = (() => {
+    const config = { ...(watch('config') || {}) } as Record<string, unknown>;
+    if (questionType === QType.FILL) {
+      config.acceptedAnswers = (watch('acceptedAnswers') || '')
+        .split(/[\n,]/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+      config.caseSensitive = Boolean(watch('caseSensitive'));
+    }
+    return {
+      id: question.id,
+      order: 1,
+      type: questionType,
+      prompt: watch('prompt') || '',
+      points: Number(watch('points')) || 0,
+      options: watch('options') || [],
+      correctOptionIds: watch('correctOptionIds') || [],
+      starterCode: watch('starterCode') || '',
+      testcases: watch('testcases') || [],
+      wordLimit: watch('wordLimit') || undefined,
+      config,
+    } as any;
+  })();
   const watchedStarterCode = watch('starterCode') || '';
   const watchedForbiddenKeywords = watch('config.forbiddenKeywords') || '';
   const selectedForbiddenKeywords = useMemo(
@@ -250,17 +320,23 @@ export default function EditQuestionModal({
         : [];
 
       reset({
-        type: question.type as QType.MCQ | QType.CODING | QType.ESSAY,
+        type: question.type as any,
         prompt: question.prompt || '',
         points: question.points,
         ...(question.type === QType.MCQ && {
           options: options,
           correctOptionIds: correctOptionIds,
         }),
-        ...(question.type === QType.CODING && {
+        ...((question.type === QType.CODING || question.type === QType.SQL) && {
           starterCode: question.starterCode || '',
           testcases: testcases,
           config: question.config || {},
+        }),
+        ...(question.type === QType.FILL && {
+          acceptedAnswers: Array.isArray(question.config?.acceptedAnswers)
+            ? question.config.acceptedAnswers.join('\n')
+            : '',
+          caseSensitive: Boolean(question.config?.caseSensitive),
         }),
         ...(question.type === QType.ESSAY && {
           wordLimit: question.wordLimit || undefined,
@@ -285,7 +361,7 @@ export default function EditQuestionModal({
       if (validatedData.type === QType.MCQ) {
         updateData.options = validatedData.options || [];
         updateData.correctOptionIds = validatedData.correctOptionIds || [];
-      } else if (validatedData.type === QType.CODING) {
+      } else if (validatedData.type === QType.CODING || validatedData.type === QType.SQL) {
         updateData.starterCode = validatedData.starterCode || null;
 
         const config: Record<string, string> = {};
@@ -337,6 +413,14 @@ export default function EditQuestionModal({
             'Coding question must have at least one test case. Please add test cases before saving.',
           );
         }
+      } else if (validatedData.type === QType.FILL) {
+        updateData.config = {
+          acceptedAnswers: validatedData.acceptedAnswers
+            .split(/[\n,]/)
+            .map((item) => item.trim())
+            .filter(Boolean),
+          caseSensitive: Boolean(validatedData.caseSensitive),
+        };
       } else if (validatedData.type === QType.ESSAY) {
         if (validatedData.wordLimit) {
           updateData.wordLimit = validatedData.wordLimit;
@@ -425,7 +509,7 @@ export default function EditQuestionModal({
               />
             )}
 
-            {questionType === QType.CODING && (
+            {(questionType === QType.CODING || questionType === QType.SQL) && (
               <EditCodingFields
                 register={register}
                 errors={errors}
@@ -446,6 +530,35 @@ export default function EditQuestionModal({
               />
             )}
 
+            {questionType === QType.FILL && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold text-foreground mb-2">
+                    Accepted answers <span className="text-destructive">*</span>
+                  </label>
+                  <textarea
+                    rows={4}
+                    {...register('acceptedAnswers')}
+                    className="flex w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    placeholder="One accepted answer per line"
+                  />
+                  {'acceptedAnswers' in errors && errors.acceptedAnswers ? (
+                    <p className="mt-1 text-sm text-destructive">
+                      {errors.acceptedAnswers.message}
+                    </p>
+                  ) : null}
+                </div>
+                <label className="flex items-center gap-2 text-[12px] font-medium text-foreground">
+                  <input
+                    type="checkbox"
+                    {...register('caseSensitive')}
+                    className="h-3.5 w-3.5 accent-[var(--primary)]"
+                  />
+                  Answers are case-sensitive
+                </label>
+              </div>
+            )}
+
             {questionType === QType.ESSAY && (
               <EditEssayFields register={register} errors={errors} />
             )}
@@ -458,7 +571,15 @@ export default function EditQuestionModal({
           </div>
         </div>
 
-        <div className="flex flex-shrink-0 justify-end gap-2 border-t border-border pt-3">
+        <div className="flex flex-shrink-0 flex-wrap justify-end gap-2 border-t border-border pt-3">
+          <Button
+            type="button"
+            onClick={() => setShowPreview(true)}
+            className="h-9 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white hover:bg-[#1b272d]"
+          >
+            <Eye className="mr-1.5 h-3.5 w-3.5" />
+            Preview
+          </Button>
           <Button
             type="button"
             onClick={() => onOpenChange(false)}
@@ -486,6 +607,11 @@ export default function EditQuestionModal({
           </Button>
         </div>
       </form>
+      <ViewQuestionModal
+        question={previewQuestion}
+        open={showPreview}
+        onOpenChange={setShowPreview}
+      />
     </Modal>
   );
 }
