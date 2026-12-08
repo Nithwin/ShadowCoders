@@ -92,8 +92,9 @@ dynamic session identity.
 ### Redis
 
 Redis is used for distributed rate limiting, attempt start locks, idempotency
-keys, and health reporting. The API degrades to in-memory rate limiting when
-Redis is unavailable.
+keys, server-authoritative attempt deadlines, short-lived student exam briefing
+cache entries, and health reporting. The API degrades to in-memory rate limiting
+when Redis is unavailable.
 
 ## Request Lifecycle
 

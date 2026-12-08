@@ -113,3 +113,23 @@ func (c *Client) MarkOnce(ctx context.Context, key string, ttl time.Duration) (b
 	}
 	return c.rdb.SetNX(ctx, key, "1", ttl).Result()
 }
+
+// Set stores a string value with a TTL.
+func (c *Client) Set(ctx context.Context, key, value string, ttl time.Duration) error {
+	if c == nil || c.rdb == nil {
+		return nil
+	}
+	return c.rdb.Set(ctx, key, value, ttl).Err()
+}
+
+// Get returns a stored string value.
+func (c *Client) Get(ctx context.Context, key string) (string, bool) {
+	if c == nil || c.rdb == nil {
+		return "", false
+	}
+	value, err := c.rdb.Get(ctx, key).Result()
+	if err != nil {
+		return "", false
+	}
+	return value, true
+}

@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -96,6 +97,8 @@ func (s *Server) startAttempt(w http.ResponseWriter, r *http.Request) {
 		dbError(w, err)
 		return
 	}
+	s.storeAttemptDeadline(&attempt, &exam)
+	s.invalidateStudentExamCache(examID, studentID)
 	writeCreated(w, attemptBase(&attempt))
 }
 
@@ -177,6 +180,10 @@ func (s *Server) submitResponse(w http.ResponseWriter, r *http.Request) {
 	}
 	if a.StudentID != userID(r) {
 		writeError(w, http.StatusForbidden, "FORBIDDEN", "You are not authorized to modify this attempt")
+		return
+	}
+	if time.Now().After(s.effectiveAttemptDeadline(r.Context(), &a).Add(45 * time.Second)) {
+		writeError(w, http.StatusForbidden, "TIME_EXPIRED", "The exam time has expired. Saved answers can no longer be changed.")
 		return
 	}
 	var q models.Question
@@ -352,6 +359,12 @@ func (s *Server) finishAttempt(w http.ResponseWriter, attemptID string, checkStu
 		writeError(w, http.StatusForbidden, "FORBIDDEN", "Attempt has already been "+strings.ToLower(a.Status))
 		return
 	}
+	if checkStudent && reason == "" {
+		if time.Now().After(s.effectiveAttemptDeadline(context.Background(), &a).Add(2 * time.Minute)) {
+			writeError(w, http.StatusForbidden, "TIME_EXPIRED", "The submission window has closed for this attempt.")
+			return
+		}
+	}
 
 	var questions []models.Question
 	s.DB.Where("exam_id = ?", a.ExamID).Find(&questions)
@@ -416,6 +429,8 @@ func (s *Server) finishAttempt(w http.ResponseWriter, attemptID string, checkStu
 	}
 	var updated models.Attempt
 	s.DB.First(&updated, "id = ?", attemptID)
+	s.clearAttemptDeadline(attemptID)
+	s.invalidateStudentExamCache(a.ExamID, a.StudentID)
 	writeOK(w, toMap(&updated))
 }
 
@@ -979,4 +994,81 @@ func (s *Server) applyReevaluation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeOK(w, map[string]any{"message": "Re-evaluation applied successfully"})
+}
+
+// attemptDeadlineKey returns the Redis key holding an attempt's server-side deadline.
+func attemptDeadlineKey(attemptID string) string {
+	return "attempt:deadline:" + attemptID
+}
+
+// effectiveAttemptDeadline resolves the earlier of the exam end and the attempt
+// duration limit. Redis is checked first so clients cannot extend their own time.
+func (s *Server) effectiveAttemptDeadline(ctx context.Context, attempt *models.Attempt) time.Time {
+	if s.Cache != nil {
+		if raw, ok := s.Cache.Get(ctx, attemptDeadlineKey(attempt.ID)); ok {
+			if unix, err := strconv.ParseInt(raw, 10, 64); err == nil {
+				return time.Unix(unix, 0)
+			}
+		}
+	}
+	var exam models.Exam
+	if err := s.DB.First(&exam, "id = ?", attempt.ExamID).Error; err == nil {
+		deadline := exam.EndAt
+		if exam.DurationMins > 0 {
+			durationDeadline := attempt.StartedAt.Add(time.Duration(exam.DurationMins) * time.Minute)
+			if durationDeadline.Before(deadline) {
+				deadline = durationDeadline
+			}
+		}
+		return deadline
+	}
+	return attempt.StartedAt.Add(24 * time.Hour)
+}
+
+// storeAttemptDeadline caches the computed deadline with a TTL that survives the
+// attempt so late submission checks stay consistent across API instances.
+func (s *Server) storeAttemptDeadline(attempt *models.Attempt, exam *models.Exam) {
+	if s.Cache == nil {
+		return
+	}
+	deadline := exam.EndAt
+	if exam.DurationMins > 0 {
+		durationDeadline := attempt.StartedAt.Add(time.Duration(exam.DurationMins) * time.Minute)
+		if durationDeadline.Before(deadline) {
+			deadline = durationDeadline
+		}
+	}
+	ttl := time.Until(deadline) + 2*time.Hour
+	if ttl < time.Minute {
+		ttl = time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_ = s.Cache.Set(ctx, attemptDeadlineKey(attempt.ID), strconv.FormatInt(deadline.Unix(), 10), ttl)
+}
+
+// clearAttemptDeadline removes the deadline key once an attempt is finalized.
+func (s *Server) clearAttemptDeadline(attemptID string) {
+	if s.Cache == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	s.Cache.Unlock(ctx, attemptDeadlineKey(attemptID))
+}
+
+// studentExamCacheKey returns the cache key for a student's exam briefing.
+func studentExamCacheKey(examID, studentID string) string {
+	return "student:exam:" + examID + ":" + studentID
+}
+
+// invalidateStudentExamCache clears a student's cached exam briefing after an
+// attempt lifecycle change.
+func (s *Server) invalidateStudentExamCache(examID, studentID string) {
+	if s.Cache == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	s.Cache.Unlock(ctx, studentExamCacheKey(examID, studentID))
 }
