@@ -370,7 +370,7 @@ export default function EditQuestionModal({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Edit Question"
+      title="Edit question"
       size="full"
       maxHeight="90vh"
     >
@@ -382,33 +382,33 @@ export default function EditQuestionModal({
                 <label className="block text-sm font-semibold text-foreground mb-2">
                   Question Type
                 </label>
-                <div className="px-3 py-2 bg-primary/10 rounded-md text-foreground font-medium w-full">
+                <div className="w-full rounded-lg bg-muted/50 px-3 py-2 font-medium text-foreground">
                   {questionType}
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-semibold text-foreground mb-2">
-                  Points <span className="text-red-500">*</span>
+                  Points <span className="text-destructive">*</span>
                 </label>
                 <Input type="number" min="1" {...register('points')} placeholder="10" />
                 {errors.points && (
-                  <p className="mt-1 text-sm text-red-500">{errors.points.message}</p>
+                  <p className="mt-1 text-sm text-destructive">{errors.points.message}</p>
                 )}
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-semibold text-foreground mb-2">
-                Question Prompt <span className="text-red-500">*</span>
+                Question Prompt <span className="text-destructive">*</span>
               </label>
               <textarea
                 {...register('prompt')}
                 rows={4}
-                className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[100px]"
+                className="flex min-h-[100px] w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                 placeholder="Enter the question prompt..."
               />
               {errors.prompt && (
-                <p className="mt-1 text-sm text-red-500">{errors.prompt.message}</p>
+                <p className="mt-1 text-sm text-destructive">{errors.prompt.message}</p>
               )}
             </div>
 
@@ -451,32 +451,36 @@ export default function EditQuestionModal({
             )}
 
             {apiError && (
-              <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+              <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
                 <strong>Error:</strong> {apiError}
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-primary/10 bg-secondary flex-shrink-0 z-10">
+        <div className="flex flex-shrink-0 justify-end gap-2 border-t border-border pt-3">
           <Button
             type="button"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
-            className="px-6 py-2 bg-primary/10 text-foreground hover:bg-primary/20 border border-border"
+            className="h-9 rounded-lg bg-muted px-3 text-[12px] font-medium text-foreground hover:bg-muted/70"
           >
             Cancel
           </Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-[140px]">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-9 min-w-[120px] rounded-lg px-3.5 text-[12px]"
+          >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                 Saving...
               </>
             ) : (
               <>
-                <Save className="w-4 h-4 mr-2" />
-                Save Changes
+                <Save className="mr-1.5 h-3.5 w-3.5" />
+                Save changes
               </>
             )}
           </Button>

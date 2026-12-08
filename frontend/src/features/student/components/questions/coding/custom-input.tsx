@@ -22,7 +22,7 @@ export default function CustomInput({ value, onChange }: CustomInputProps) {
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-24 bg-[#0d0d0d] text-muted-foreground border border-gray-700 rounded p-3 font-mono text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none"
+        className="w-full h-24 bg-[#0d0d0d] text-muted-foreground border border-gray-700 rounded p-3 font-mono text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 resize-none"
         placeholder="Enter your custom input here..."
       />
     </div>

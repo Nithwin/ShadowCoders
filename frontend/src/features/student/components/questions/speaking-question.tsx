@@ -322,7 +322,7 @@ export default function SpeakingQuestion({
                         <button
                           type="button"
                           onClick={playRecording}
-                          className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-lg transition-all"
+                          className="w-16 h-16 rounded-full bg-primary hover:bg-primary/90 text-white flex items-center justify-center shadow-lg transition-all"
                         >
                           {isPlaying ? (
                             <Pause className="w-6 h-6" />
@@ -354,8 +354,8 @@ export default function SpeakingQuestion({
                   )}
 
                   {maxDurationSec && (
-                    <div className="w-full bg-blue-50 border border-blue-200 rounded-lg p-3">
-                      <div className="flex items-center gap-2 text-sm text-blue-800">
+                    <div className="w-full bg-primary/10 border border-border rounded-lg p-3">
+                      <div className="flex items-center gap-2 text-sm text-primary">
                         <Clock className="w-4 h-4" />
                         <span>Maximum duration: {formatTime(maxDurationSec)}</span>
                       </div>
@@ -463,7 +463,7 @@ export default function SpeakingQuestion({
                   px-6 py-2 rounded-lg font-medium transition-all
                   ${
                     canGoNext
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                      ? 'bg-primary hover:bg-primary/90 text-white'
                       : 'bg-border text-muted-foreground cursor-not-allowed'
                   }
                 `}

@@ -19,7 +19,7 @@ type Assignment = {
   cohortDepartment: string | null;
   cohortSection: string | null;
   studentIds: string[] | null;
-  createdAt?: string; // Optional since it may not exist in the schema
+  createdAt?: string;
 };
 
 interface AssignmentManagerProps {
@@ -92,7 +92,7 @@ export default function AssignmentManager({
   useEffect(() => {
     fetchAssignments();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [examId]); // fetchAssignments is stable and doesn't need to be in deps
+  }, [examId]);
 
   const fetchAssignments = async () => {
     setIsLoading(true);
@@ -150,12 +150,14 @@ export default function AssignmentManager({
   };
 
   return (
-    <div className="p-6 bg-secondary border border-border rounded-lg shadow-md">
-      <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h2 className="text-2xl font-bold font-alan-sans text-foreground">Manage Assignments</h2>
-          <p className="text-sm text-foreground/70 mt-1">
-            Assign this exam to specific students, cohorts, or all students
+          <h2 className="font-heading text-2xl font-semibold text-foreground">
+            Manage assignments
+          </h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Assign this exam to specific students, cohorts, or all students.
           </p>
         </div>
         <Button
@@ -164,87 +166,86 @@ export default function AssignmentManager({
           title={
             examStatus === 'PUBLISHED' ? 'Cannot modify assignments after exam is published' : ''
           }
+          className="h-9 rounded-lg px-3.5 text-[12px]"
         >
-          <Users className="w-4 h-4 mr-2" />
-          Create Assignment
+          <Users className="mr-1.5 h-3.5 w-3.5" />
+          Create assignment
         </Button>
       </div>
 
-      {examStatus === 'PUBLISHED' && (
-        <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-md text-yellow-800 mb-4">
-          <div className="flex items-center gap-2">
-            <Info className="w-5 h-5" />
-            <p className="text-sm">
-              This exam is published. Assignments cannot be modified. Create a new assignment before
-              publishing.
+      {examStatus === 'PUBLISHED' ? (
+        <div className="flex items-center gap-2 rounded-xl bg-warning/10 px-4 py-3 text-warning">
+          <Info className="h-4 w-4 shrink-0" />
+          <p className="text-[12px]">
+            This exam is published. Assignments cannot be modified until it is reopened.
+          </p>
+        </div>
+      ) : null}
+
+      {successMessage ? (
+        <div className="flex items-center gap-2 rounded-xl bg-primary/10 px-4 py-3 text-primary">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <p className="text-[12px] font-medium">{successMessage}</p>
+        </div>
+      ) : null}
+
+      {isLoading ? (
+        <div className="flex items-center justify-center rounded-2xl bg-card p-10 text-muted-foreground">
+          <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-primary" />
+          <span className="text-[12px]">Loading assignments...</span>
+        </div>
+      ) : null}
+
+      {error ? (
+        <div className="rounded-xl bg-destructive/10 px-4 py-3 text-destructive">
+          <p className="text-[12px] font-semibold">Could not load assignments</p>
+          <p className="mt-0.5 text-[12px] opacity-90">{error}</p>
+        </div>
+      ) : null}
+
+      {!isLoading && !error ? (
+        assignments.length === 0 ? (
+          <div className="rounded-2xl bg-card px-6 py-12 text-center">
+            <p className="text-[14px] font-semibold text-foreground">No assignments yet</p>
+            <p className="mx-auto mt-1 max-w-md text-[12px] text-muted-foreground">
+              Create an assignment to make this exam available to students.
             </p>
           </div>
-        </div>
-      )}
-
-      {successMessage && (
-        <div className="p-4 bg-primary/10 border border-primary/20 rounded-md text-primary mb-4">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5" />
-            <p className="text-sm font-medium">{successMessage}</p>
-          </div>
-        </div>
-      )}
-
-      {isLoading && (
-        <div className="flex justify-center items-center p-8 text-foreground/70">
-          <Loader2 className="w-6 h-6 animate-spin mr-3" />
-          <span>Loading assignments...</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-md text-red-800 mb-4">
-          <p className="font-medium">Error:</p>
-          <p className="text-sm mt-1">{error}</p>
-        </div>
-      )}
-
-      {!isLoading && !error && (
-        <div className="space-y-3">
-          {assignments.length === 0 ? (
-            <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg">
-              <p className="text-foreground/60 text-lg mb-2">No assignments yet</p>
-              <p className="text-foreground/50 text-sm">
-                Create an assignment to make this exam available to students
-              </p>
-            </div>
-          ) : (
-            assignments.map((assignment) => (
+        ) : (
+          <div className="space-y-2">
+            {assignments.map((assignment) => (
               <div
                 key={assignment.id}
-                className="flex items-center justify-between p-4 bg-primary/5 rounded-lg border border-border hover:border-ring transition-colors"
+                className="flex items-center justify-between gap-4 rounded-2xl bg-card p-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]"
               >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Users className="w-4 h-4 text-foreground/60" />
-                    <p className="font-medium text-foreground">{formatAssignment(assignment)}</p>
-                  </div>
-                  {assignment.createdAt && (
-                    <p className="text-xs text-foreground/60">
-                      Created: {new Date(assignment.createdAt).toLocaleString()}
+                <div className="flex min-w-0 items-center gap-3">
+                  <Users className="h-4 w-4 shrink-0 text-primary" />
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-medium text-foreground">
+                      {formatAssignment(assignment)}
                     </p>
-                  )}
+                    {assignment.createdAt ? (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        Created {new Date(assignment.createdAt).toLocaleString()}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-                {examStatus !== 'PUBLISHED' && (
+                {examStatus !== 'PUBLISHED' ? (
                   <button
+                    type="button"
                     onClick={() => handleDelete(assignment)}
-                    className="p-2 hover:bg-primary/10 rounded-md hover:text-red-600 transition-colors"
-                    title="Remove Assignment"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20"
+                    title="Remove assignment"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
-                )}
+                ) : null}
               </div>
-            ))
-          )}
-        </div>
-      )}
+            ))}
+          </div>
+        )
+      ) : null}
 
       <CreateAssignmentModal
         examId={examId}
@@ -253,7 +254,7 @@ export default function AssignmentManager({
         onSuccess={() => {
           fetchAssignments();
           if (onUpdate) onUpdate();
-          setSuccessMessage('Assignment created successfully!');
+          setSuccessMessage('Assignment created successfully.');
           setTimeout(() => setSuccessMessage(null), 3000);
         }}
       />
@@ -346,7 +347,7 @@ function CreateAssignmentModal({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-foreground mb-3">
-            Assignment Type <span className="text-red-500">*</span>
+            Assignment Type <span className="text-destructive">*</span>
           </label>
           <div className="space-y-2">
             <label className="flex items-center gap-3 p-3 border border-border rounded-md cursor-pointer hover:bg-primary/5">
@@ -382,7 +383,6 @@ function CreateAssignmentModal({
           </div>
         </div>
 
-        {/* Cohort Fields */}
         {assignmentType === 'cohort' && (
           <div className="space-y-4 p-4 bg-primary/5 rounded-md border border-border">
             <div className="grid grid-cols-3 gap-4">
@@ -396,7 +396,7 @@ function CreateAssignmentModal({
                   placeholder="e.g. 1"
                 />
                 {errors.cohortYear && (
-                  <p className="mt-1 text-sm text-red-500">{errors.cohortYear.message}</p>
+                  <p className="mt-1 text-sm text-destructive">{errors.cohortYear.message}</p>
                 )}
               </div>
               <div>
@@ -405,14 +405,14 @@ function CreateAssignmentModal({
                 </label>
                 <Input {...register('cohortDepartment')} placeholder="e.g. CSE" />
                 {errors.cohortDepartment && (
-                  <p className="mt-1 text-sm text-red-500">{errors.cohortDepartment.message}</p>
+                  <p className="mt-1 text-sm text-destructive">{errors.cohortDepartment.message}</p>
                 )}
               </div>
               <div>
                 <label className="block text-sm font-semibold text-foreground mb-2">Section</label>
                 <Input {...register('cohortSection')} placeholder="e.g. A" />
                 {errors.cohortSection && (
-                  <p className="mt-1 text-sm text-red-500">{errors.cohortSection.message}</p>
+                  <p className="mt-1 text-sm text-destructive">{errors.cohortSection.message}</p>
                 )}
               </div>
             </div>
@@ -424,13 +424,13 @@ function CreateAssignmentModal({
         )}
 
         {errors.assignToAll && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-800 text-sm">
+          <div className="p-3 bg-destructive/10 border border-destructive rounded-md text-destructive text-sm">
             <strong>Validation Error:</strong> {errors.assignToAll.message}
           </div>
         )}
 
         {apiError && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-800 text-sm">
+          <div className="p-3 bg-destructive/10 border border-destructive rounded-md text-destructive text-sm">
             <strong>Error:</strong> {apiError}
           </div>
         )}

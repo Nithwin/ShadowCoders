@@ -4,10 +4,12 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"backend/internal/cache"
 	"backend/internal/config"
 	"backend/pkg/jwt"
 
@@ -18,16 +20,17 @@ import (
 
 // Server holds shared dependencies for all HTTP handlers.
 type Server struct {
-	DB  *gorm.DB
-	Cfg config.Config
+	DB    *gorm.DB
+	Cfg   config.Config
+	Cache *cache.Client
 }
 
 type chiRouter = chi.Router
 
 func chiNewRouter() *chi.Mux { return chi.NewRouter() }
 
-func NewServer(db *gorm.DB, cfg config.Config) *Server {
-	return &Server{DB: db, Cfg: cfg}
+func NewServer(db *gorm.DB, cfg config.Config, cacheClient *cache.Client) *Server {
+	return &Server{DB: db, Cfg: cfg, Cache: cacheClient}
 }
 
 func (s *Server) Router() http.Handler { return s.routes() }
@@ -39,9 +42,10 @@ func (s *Server) routes() http.Handler {
 	r.Use(middleware.RealIP)
 	r.Use(recoverer)
 	r.Use(s.requestLogger)
+	r.Use(secureHeaders)
 	r.Use(s.cors)
 	r.Use(middleware.Timeout(30 * time.Second))
-	r.Use(rateLimit(100, 15*time.Minute))
+	r.Use(s.rateLimitRedis(100, 15*time.Minute))
 
 	r.Get("/healthz", s.health)
 
@@ -121,6 +125,7 @@ func (s *Server) apiRoutes(r chiRouter) {
 
 			r.Post("/admin/exams", s.createExam)
 			r.Get("/admin/exams", s.listExams)
+			r.Get("/admin/exams/stats", s.examStats)
 			r.Get("/admin/exams/{examId}", s.getExam)
 			r.Put("/admin/exams/{examId}", s.updateExam)
 			r.Delete("/admin/exams/{examId}", s.deleteExam)
@@ -195,9 +200,13 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "unhealthy", "database": map[string]any{"connected": false}})
 		return
 	}
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+	redisConnected := s.Cache != nil && s.Cache.Healthy(ctx)
 	writeOK(w, map[string]any{
 		"status":   "healthy",
 		"database": map[string]any{"connected": true, "timestamp": time.Now()},
+		"redis":    map[string]any{"connected": redisConnected},
 	})
 }
 
@@ -206,7 +215,23 @@ func (s *Server) requestLogger(next http.Handler) http.Handler {
 		start := time.Now()
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 		next.ServeHTTP(ww, r)
-		slog.Info("request", "method", r.Method, "path", r.URL.Path, "status", ww.Status(), "ms", time.Since(start).Milliseconds())
+		elapsed := time.Since(start)
+		args := []any{
+			"method", r.Method,
+			"path", r.URL.Path,
+			"status", ww.Status(),
+			"ms", elapsed.Milliseconds(),
+			"bytes", ww.BytesWritten(),
+			"request_id", middleware.GetReqID(r.Context()),
+		}
+		if uid := userID(r); uid != "" {
+			args = append(args, "user_id", uid)
+		}
+		if ww.Status() >= 500 {
+			slog.Error("request", args...)
+			return
+		}
+		slog.Info("request", args...)
 	})
 }
 
@@ -230,7 +255,7 @@ func (s *Server) cors(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Vary", "Origin")
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Idempotency-Key")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		}
 		if r.Method == http.MethodOptions {
@@ -280,7 +305,17 @@ func requireStaff(next http.Handler) http.Handler {
 }
 
 // rateLimit is a small fixed-window limiter keyed by client IP.
-func rateLimit(max int, window time.Duration) func(http.Handler) http.Handler {
+func secureHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) rateLimitRedis(max int, window time.Duration) func(http.Handler) http.Handler {
 	type bucket struct {
 		count int
 		reset time.Time
@@ -296,7 +331,23 @@ func rateLimit(max int, window time.Duration) func(http.Handler) http.Handler {
 				next.ServeHTTP(w, r)
 				return
 			}
+
 			ip := r.RemoteAddr
+			if s.Cache != nil {
+				ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+				count, ttl, err := s.Cache.AllowIncrement(ctx, "ratelimit:"+ip, window)
+				cancel()
+				if err == nil {
+					if count > int64(max) {
+						w.Header().Set("Retry-After", strconv.Itoa(int(ttl.Seconds())))
+						writeError(w, http.StatusTooManyRequests, "TOO_MANY_REQUESTS", "Too many requests, please try again later.")
+						return
+					}
+					next.ServeHTTP(w, r)
+					return
+				}
+			}
+
 			mu.Lock()
 			b, ok := buckets[ip]
 			if !ok || time.Now().After(b.reset) {

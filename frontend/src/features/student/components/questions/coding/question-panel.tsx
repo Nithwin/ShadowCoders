@@ -53,11 +53,11 @@ export default function CodingQuestionPanel({
       <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-gray-50 to-secondary flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${sqlDdl ? 'bg-purple-100' : 'bg-blue-100'}`}>
+            <div className={`p-2 rounded-lg ${sqlDdl ? 'bg-purple-100' : 'bg-primary/10'}`}>
               {sqlDdl ? (
                 <Database className="w-5 h-5 text-purple-600" />
               ) : (
-                <Code className="w-5 h-5 text-blue-600" />
+                <Code className="w-5 h-5 text-primary" />
               )}
             </div>
             <h2 className="text-xl font-bold text-foreground">
@@ -124,7 +124,7 @@ export default function CodingQuestionPanel({
                   return (
                     <code
                       {...rest}
-                      className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-sm font-mono border border-blue-100 align-middle inline-block mx-0.5"
+                      className="bg-primary/10 text-primary px-1.5 py-0.5 rounded text-sm font-mono border border-blue-100 align-middle inline-block mx-0.5"
                       style={{
                         whiteSpace: 'normal',
                         wordBreak: 'break-word',
@@ -164,7 +164,7 @@ export default function CodingQuestionPanel({
               li: ({ node, ...props }) => <li className="text-foreground pl-1 mb-1" {...props} />,
               blockquote: ({ node, ...props }) => (
                 <blockquote
-                  className="border-l-4 border-blue-300 pl-4 italic text-foreground my-4 bg-blue-50/50 py-3 rounded-r"
+                  className="border-l-4 border-blue-300 pl-4 italic text-foreground my-4 bg-primary/10/50 py-3 rounded-r"
                   {...props}
                 />
               ),
@@ -188,7 +188,7 @@ export default function CodingQuestionPanel({
               ),
               a: ({ node, ...props }) => (
                 <a
-                  className="text-blue-600 hover:text-blue-800 underline font-medium transition-colors"
+                  className="text-primary hover:text-primary underline font-medium transition-colors"
                   {...props}
                 />
               ),
@@ -208,7 +208,7 @@ export default function CodingQuestionPanel({
 
         {isTestCasesExpanded && <TestCasesModal testCases={testCases} onClose={onCloseTestCases} />}
 
-        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-5 shadow-sm">
+        <div className="mt-8 bg-primary/10 border border-border rounded-xl p-5 shadow-sm">
           <div className="flex items-start gap-3">
             <Info className="w-5 h-5 text-info" />
             <div className="text-sm text-blue-900">

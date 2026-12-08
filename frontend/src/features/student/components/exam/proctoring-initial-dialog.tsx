@@ -148,21 +148,21 @@ export function ProctoringInitialDialog({
         </div>
 
         <div className="space-y-4 mb-6">
-          <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <div className="bg-primary/10 dark:bg-blue-900/10 border border-border dark:border-blue-800 rounded-lg p-4">
             <h3 className="font-semibold text-foreground mb-2 text-sm">
               This exam has AI proctoring enabled:
             </h3>
             <ul className="space-y-2 text-sm text-foreground/80">
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400 font-bold">•</span>
+                <span className="text-primary dark:text-primary font-bold">•</span>
                 <span>Real-time AI monitoring of eye and head movement</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400 font-bold">•</span>
+                <span className="text-primary dark:text-primary font-bold">•</span>
                 <span>Automated violation detection (looking away, head turns)</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400 font-bold">•</span>
+                <span className="text-primary dark:text-primary font-bold">•</span>
                 <span>Events are recorded instantly for instructor review</span>
               </li>
             </ul>
@@ -180,7 +180,7 @@ export function ProctoringInitialDialog({
           <Button variant="outline" onClick={onCancel} className="flex-1">
             Cancel Exam
           </Button>
-          <Button onClick={handleRequestCamera} className="flex-1 bg-blue-600 hover:bg-blue-700">
+          <Button onClick={handleRequestCamera} className="flex-1 bg-primary hover:bg-primary/90">
             <Camera className="w-4 h-4 mr-2" />
             Enable Camera
           </Button>

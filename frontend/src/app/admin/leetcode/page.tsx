@@ -4,12 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, FileSpreadsheet } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/providers/toast-context';
+import { PageHeader } from '@/components/ui/page-header';
 import { type User } from '@/types';
 import LeetCodeStatsCards from './components/leetcode-stats-cards';
 import LeetCodeFilters from './components/leetcode-filters';
 import LeetCodeTable from './components/leetcode-table';
 import LeetCodeExportModal from './components/leetcode-export-modal';
-import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Admin dashboard for tracking student LeetCode profiles, syncing stats and
@@ -55,11 +55,11 @@ export default function LeetCodeDashboard() {
     try {
       setIsSyncing(true);
       await api.post('/leetcode/sync');
-      showToast('LeetCode stats synced successfully', 'success');
+      showToast('Coding profiles synced successfully', 'success');
       fetchData();
     } catch (error) {
       console.error('Error syncing data:', error);
-      showToast('Failed to sync LeetCode stats', 'error');
+      showToast('Failed to sync Coding profiles', 'error');
     } finally {
       setIsSyncing(false);
     }
@@ -99,31 +99,42 @@ export default function LeetCodeDashboard() {
     currentPage * itemsPerPage,
   );
 
+  const resetFilters = () => {
+    setSearchQuery('');
+    setDeptFilter('all');
+    setYearFilter('all');
+    setFilter('all');
+    setCurrentPage(1);
+  };
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <PageTitle>LeetCode Dashboard</PageTitle>
-          <p className="text-foreground/60 mt-1">Track and analyze student LeetCode performance</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleSync}
-            disabled={isSyncing}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
-          >
-            <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
-            {isSyncing ? 'Syncing...' : 'Sync Data'}
-          </button>
-          <button
-            onClick={() => setShowExportModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary/90 transition-all shadow-lg"
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-            Export Excel
-          </button>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        className="border-b border-border pb-5"
+        title="Coding profiles"
+        description="LeetCode and GitHub performance across students."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={handleSync}
+              disabled={isSyncing}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw className={isSyncing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+              {isSyncing ? 'Syncing...' : 'Sync'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExportModal(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              Export
+            </button>
+          </>
+        }
+      />
 
       <LeetCodeStatsCards students={students} />
 
@@ -136,6 +147,7 @@ export default function LeetCodeDashboard() {
         onDeptChange={setDeptFilter}
         onYearChange={setYearFilter}
         onFilterChange={setFilter}
+        onReset={resetFilters}
       />
 
       <LeetCodeTable

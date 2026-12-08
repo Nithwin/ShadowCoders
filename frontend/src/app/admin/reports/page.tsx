@@ -14,6 +14,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterToolbar } from '@/components/ui/filter-toolbar';
 
 interface Report {
   id: string;
@@ -61,6 +63,7 @@ export default function ReportsDashboard() {
   };
 
   const [filter, setFilter] = useState<'OPEN' | 'RESOLVED' | 'IGNORED' | 'ALL'>('OPEN');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchReports = async () => {
     setIsLoading(true);
@@ -179,55 +182,92 @@ export default function ReportsDashboard() {
     }
   };
 
+  const filteredReports = reports.filter((report) => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      report.exam?.title?.toLowerCase().includes(query) ||
+      report.student?.name?.toLowerCase().includes(query) ||
+      report.student?.email?.toLowerCase().includes(query) ||
+      report.description?.toLowerCase().includes(query) ||
+      report.question?.type?.toLowerCase().includes(query)
+    );
+  });
+
+  const hasActiveFilters = Boolean(searchQuery) || filter !== 'OPEN';
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setFilter('OPEN');
+  };
+
   return (
-    <div className="space-y-6 relative">
-      {/* Notification Toast */}
-      {notification && (
+    <div className="space-y-5 relative">
+      {notification ? (
         <div
-          className={`fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 text-white font-medium animate-in fade-in slide-in-from-top-2 ${notification.type === 'success' ? 'bg-primary' : 'bg-red-600'}`}
+          className={`fixed right-4 top-4 z-50 rounded-lg px-5 py-3 text-[12px] font-medium text-white shadow-lg ${
+            notification.type === 'success' ? 'bg-primary' : 'bg-destructive'
+          }`}
         >
           {notification.message}
         </div>
-      )}
+      ) : null}
 
-      <div className="flex justify-between items-center bg-secondary p-2 rounded-lg border border-border mb-6">
-        <div className="flex gap-1">
-          {(['OPEN', 'RESOLVED', 'IGNORED', 'ALL'] as const).map((s) => (
-            <button
-              key={s}
-              onClick={() => {
-                if (isLoading) return;
-                setFilter(s);
-              }}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50 ${
-                filter === s ? 'bg-blue-100 text-blue-700' : 'hover:bg-muted text-muted-foreground'
-              }`}
-            >
-              {s}
-            </button>
-          ))}
+      <PageHeader
+        className="border-b border-border pb-5"
+        title="Issue reports"
+        description="Review student-raised question reports and resolve grading issues."
+        actions={
+          <button
+            type="button"
+            onClick={fetchReports}
+            disabled={isLoading}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d] disabled:opacity-50"
+          >
+            <RefreshCw className={isLoading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+            Refresh
+          </button>
+        }
+      />
+
+      <FilterToolbar
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Search by exam, student, or question..."
+        hasActiveFilters={hasActiveFilters}
+        onReset={resetFilters}
+      >
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <span>Status:</span>
+          <select
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as typeof filter)}
+            disabled={isLoading}
+            className="h-9 rounded-lg border border-border bg-background/50 px-2.5 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
+          >
+            <option value="OPEN">Open</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="IGNORED">Ignored</option>
+            <option value="ALL">All</option>
+          </select>
         </div>
-        <button
-          onClick={fetchReports}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
-        >
-          <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
-          Refresh
-        </button>
-      </div>
+      </FilterToolbar>
 
-      <div className="grid gap-4">
-        {reports.length === 0 && !isLoading && (
-          <div className="text-center py-12 text-muted-foreground bg-secondary rounded-lg border border-border">
-            <CheckCircle size={48} className="mx-auto text-primary mb-3" />
-            <h3 className="text-lg font-medium">No reports found</h3>
+      <div className="grid gap-3">
+        {filteredReports.length === 0 && !isLoading ? (
+          <div className="rounded-2xl bg-card px-6 py-12 text-center">
+            <CheckCircle className="mx-auto mb-3 h-10 w-10 text-primary" />
+            <h3 className="text-[14px] font-semibold text-foreground">No reports found</h3>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              {hasActiveFilters ? 'Try a different search or status.' : 'Nothing needs attention.'}
+            </p>
           </div>
-        )}
+        ) : null}
 
-        {reports.map((report) => (
+        {filteredReports.map((report) => (
           <div
             key={report.id}
-            className="bg-secondary p-6 rounded-xl border border-border shadow-sm flex flex-col md:flex-row gap-6"
+            className="flex flex-col gap-5 rounded-2xl bg-card p-5 shadow-[0_1px_2px_rgba(27,36,48,0.04)] md:flex-row"
           >
             <div className="flex-1 space-y-4">
               <div className="flex items-start justify-between">
@@ -240,16 +280,24 @@ export default function ReportsDashboard() {
                     <span>{new Date(report.createdAt).toLocaleTimeString()}</span>
                   </div>
                   <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                    <AlertTriangle size={18} className="text-amber-500" />
+                    <AlertTriangle size={18} className="text-warning" />
                     Issue with {report.question.type} Question
                   </h3>
                 </div>
-                <span className="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full uppercase tracking-wider">
+                <span
+                  className={`text-[11px] font-semibold uppercase tracking-wider ${
+                    report.status === 'OPEN'
+                      ? 'text-warning'
+                      : report.status === 'RESOLVED'
+                        ? 'text-success'
+                        : 'text-muted-foreground'
+                  }`}
+                >
                   {report.status}
                 </span>
               </div>
 
-              <div className="bg-muted p-4 rounded-lg border border-border">
+              <div className="rounded-xl bg-muted/40 p-4">
                 <p className="text-foreground font-medium mb-1">Student Report:</p>
                 <p className="text-muted-foreground italic">"{report.description}"</p>
                 <div className="mt-2 text-xs text-muted-foreground">
@@ -266,7 +314,7 @@ export default function ReportsDashboard() {
             <div className="flex flex-col gap-3 justify-center min-w-[200px]">
               <button
                 onClick={() => router.push(`/admin/exams/${report.exam.id}/edit`)}
-                className="flex items-center justify-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm font-medium"
+                className="flex items-center justify-center gap-2 rounded-lg bg-[#24343c] px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d]"
               >
                 <Edit size={16} />
                 Edit Question
@@ -275,13 +323,13 @@ export default function ReportsDashboard() {
               <button
                 onClick={() => handleGrantFullMarks(report.questionId)}
                 disabled={processingReportId === report.questionId}
-                className={`flex items-center justify-center gap-2 px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm font-bold ${
+                className={`flex items-center justify-center gap-2 px-4 py-2 bg-primary text-[12px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 ${
                   processingReportId === report.questionId ? 'opacity-70 cursor-not-allowed' : ''
                 }`}
               >
                 {processingReportId === report.questionId ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-purple-700 border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></div>
                     <span>Granting...</span>
                   </>
                 ) : (
@@ -295,7 +343,7 @@ export default function ReportsDashboard() {
               <button
                 onClick={() => handleRejectReport(report)}
                 disabled={processingReportId === report.questionId}
-                className={`flex items-center justify-center gap-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm font-bold ${
+                className={`flex items-center justify-center gap-2 px-4 py-2 bg-destructive text-[12px] font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 ${
                   processingReportId === report.questionId ? 'opacity-70 cursor-not-allowed' : ''
                 }`}
               >
@@ -308,14 +356,14 @@ export default function ReportsDashboard() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => handleUpdateStatus(report.id, 'RESOLVED')}
-                  className="flex items-center justify-center gap-2 px-3 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
+                  className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-primary/10 text-[12px] font-medium text-primary transition-colors hover:bg-primary/20"
                 >
                   <CheckCircle size={16} />
                   Resolve
                 </button>
                 <button
                   onClick={() => handleUpdateStatus(report.id, 'IGNORED')}
-                  className="flex items-center justify-center gap-2 px-3 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-muted transition-colors text-sm font-medium"
+                  className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-muted text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted/70"
                 >
                   <XCircle size={16} />
                   Ignore

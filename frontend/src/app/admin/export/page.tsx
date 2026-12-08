@@ -210,11 +210,11 @@ export default function CustomExportPage() {
     <div className="text-foreground">
       <div className="mb-6">
         <Link
-          href="/admin/submissions"
+          href="/admin/exams"
           className="inline-flex items-center gap-2 text-foreground/70 hover:text-foreground mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Submissions
+          Back to Exams
         </Link>
         <PageTitle className="mb-2">Custom Excel Export</PageTitle>
         <p className="text-foreground/70">
@@ -248,7 +248,7 @@ export default function CustomExportPage() {
                 <select
                   value={selectedExamId}
                   onChange={(e) => setSelectedExamId(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg bg-primary/10 border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full px-4 py-2 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 >
                   <option value="">-- Select an exam --</option>
                   {exams.map((exam) => (
@@ -362,7 +362,7 @@ export default function CustomExportPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg bg-primary/10 border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full px-4 py-2 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 >
                   <option value="submittedAt_desc">Submitted Date (Newest First)</option>
                   <option value="score_desc">Score (High to Low)</option>

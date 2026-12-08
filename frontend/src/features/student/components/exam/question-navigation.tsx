@@ -216,7 +216,7 @@ export default function QuestionNavigation({
                     flex items-center justify-center flex-shrink-0
                     ${
                       isCurrent
-                        ? 'bg-blue-600 text-white border-2 border-blue-700 scale-110 shadow-md ring-1 ring-blue-300'
+                        ? 'bg-primary text-white border-2 border-primary scale-110 shadow-md ring-1 ring-blue-300'
                         : isCompleted
                           ? 'bg-primary text-white border-2 border-primary/60 hover:bg-primary hover:scale-105 hover:shadow-sm'
                           : isPartiallyCompleted

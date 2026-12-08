@@ -1,21 +1,11 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import {
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  Eye,
-  FileText,
-  Loader2,
-  Target,
-  TrendingUp,
-  Trophy,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle2, Clock, Eye, FileText, Loader2, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterToolbar } from '@/components/ui/filter-toolbar';
 import {
   formatResultDate,
   formatScore,
@@ -47,6 +37,7 @@ export default function StudentResultsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedExamId, setSelectedExamId] = useState<string>('all');
+  const [searchInput, setSearchInput] = useState('');
 
   useEffect(() => {
     fetchResults();
@@ -83,11 +74,13 @@ export default function StudentResultsPage() {
   }, [attempts]);
 
   const filteredAttempts = useMemo(() => {
-    if (selectedExamId === 'all') {
-      return attempts;
-    }
-    return attempts.filter((attempt) => attempt.exam.id === selectedExamId);
-  }, [attempts, selectedExamId]);
+    const query = searchInput.trim().toLowerCase();
+    return attempts.filter((attempt) => {
+      const matchesExam = selectedExamId === 'all' || attempt.exam.id === selectedExamId;
+      const matchesSearch = !query || attempt.exam.title.toLowerCase().includes(query);
+      return matchesExam && matchesSearch;
+    });
+  }, [attempts, selectedExamId, searchInput]);
 
   const stats = useMemo(() => {
     const submittedAttempts = filteredAttempts.filter(
@@ -117,89 +110,81 @@ export default function StudentResultsPage() {
   }, [filteredAttempts]);
 
   return (
-    <div className="text-foreground min-h-screen bg-linear-to-br from-background via-background to-primary/5">
-      <div className="mb-8">
-        <div className="mb-6">
-          <PageTitle className="mb-3">My Results</PageTitle>
-          <p className="text-lg text-foreground/70 font-medium">
-            View your exam results and performance
-          </p>
-        </div>
+    <div className="space-y-5 text-foreground">
+      <PageHeader
+        className="border-b border-border pb-5"
+        title="My results"
+        description="Review scores, attempt history, and exam performance."
+      />
 
-        {!isLoading && filteredAttempts.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-linear-to-br from-blue-500/10 to-blue-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-              <div className="flex items-center justify-between mb-2">
-                <FileText className="w-5 h-5 text-info" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">{stats.totalAttempts}</p>
-              <p className="text-sm text-foreground/60 font-medium">Total Attempts</p>
-            </div>
-            <div className="bg-linear-to-br from-primary/10 to-accent-brand/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-              <div className="flex items-center justify-between mb-2">
-                <TrendingUp className="w-5 h-5 text-success" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">
-                {isNaN(stats.avgScore) ? '0' : stats.avgScore.toFixed(1)}%
-              </p>
-              <p className="text-sm text-foreground/60 font-medium">Average Score</p>
-            </div>
-            <div className="bg-linear-to-br from-yellow-500/10 to-orange-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-              <div className="flex items-center justify-between mb-2">
-                <Trophy className="w-5 h-5 text-warning" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">{stats.highestScore}%</p>
-              <p className="text-sm text-foreground/60 font-medium">Highest Score</p>
-            </div>
-            <div className="bg-linear-to-br from-purple-500/10 to-purple-600/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-              <div className="flex items-center justify-between mb-2">
-                <Target className="w-5 h-5 text-primary" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">{stats.passedAttempts}</p>
-              <p className="text-sm text-foreground/60 font-medium">
-                Passed ({stats.passedAttempts}/{stats.submittedAttempts})
-              </p>
-            </div>
-          </div>
-        )}
-
-        {!isLoading && !error && attempts.length > 0 && uniqueExams.length > 0 && (
-          <div className="mb-6">
-            <label
-              htmlFor="exam-select"
-              className="block text-sm font-semibold text-foreground/70 mb-2"
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: 'Total attempts', value: stats.totalAttempts },
+          {
+            label: 'Average score',
+            value: `${isNaN(stats.avgScore) ? 0 : stats.avgScore.toFixed(1)}%`,
+            accent: true,
+          },
+          { label: 'Highest score', value: `${stats.highestScore}%` },
+          {
+            label: 'Passed',
+            value: `${stats.passedAttempts}/${stats.submittedAttempts}`,
+          },
+        ].map((card) => (
+          <div
+            key={card.label}
+            className="rounded-2xl bg-card px-4 py-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]"
+          >
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {card.label}
+            </span>
+            <span
+              className={`mt-1 block font-heading text-[26px] font-bold leading-none tracking-tight ${
+                card.accent ? 'text-primary' : 'text-foreground'
+              }`}
             >
-              Filter by Exam
-            </label>
-            <div className="relative max-w-md">
-              <select
-                id="exam-select"
-                value={selectedExamId}
-                onChange={(e) => setSelectedExamId(e.target.value)}
-                className="w-full appearance-none bg-secondary border border-border rounded-xl px-4 py-3 pr-10 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 cursor-pointer transition-all shadow-sm hover:shadow-md font-medium"
-              >
-                <option value="all">All Exams</option>
-                {uniqueExams.map((exam) => (
-                  <option key={exam.id} value={exam.id}>
-                    {exam.title}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40 pointer-events-none" />
-            </div>
+              {card.value}
+            </span>
           </div>
-        )}
+        ))}
       </div>
+
+      <FilterToolbar
+        searchValue={searchInput}
+        onSearchChange={setSearchInput}
+        searchPlaceholder="Search by exam title..."
+        hasActiveFilters={selectedExamId !== 'all' || Boolean(searchInput)}
+        onReset={() => {
+          setSearchInput('');
+          setSelectedExamId('all');
+        }}
+      >
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <span>Exam:</span>
+          <select
+            value={selectedExamId}
+            onChange={(event) => setSelectedExamId(event.target.value)}
+            className="h-9 max-w-64 rounded-lg border border-border bg-background/50 px-2.5 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
+          >
+            <option value="all">All exams</option>
+            {uniqueExams.map((exam) => (
+              <option key={exam.id} value={exam.id}>
+                {exam.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      </FilterToolbar>
 
       <div>
         {isLoading && (
-          <div className="p-16 text-center text-foreground/70">
+          <div className="flex items-center justify-center rounded-2xl bg-card py-16 text-muted-foreground">
             <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
             <p className="text-lg font-medium">Loading results...</p>
           </div>
         )}
         {error && (
-          <div className="p-6 bg-red-50 border-2 border-red-200 rounded-xl text-red-800 shadow-lg">
+          <div className="rounded-xl bg-destructive/10 px-4 py-3 text-destructive">
             <div className="flex items-center gap-2">
               <XCircle className="w-5 h-5" />
               <p className="font-semibold">{error}</p>
@@ -207,7 +192,7 @@ export default function StudentResultsPage() {
           </div>
         )}
         {!isLoading && !error && attempts.length === 0 && (
-          <div className="p-16 text-center bg-secondary rounded-xl border-2 border-dashed border-primary/20">
+          <div className="rounded-2xl bg-card px-6 py-14 text-center">
             <FileText className="w-20 h-20 mx-auto mb-4 text-foreground/30" />
             <p className="text-xl font-semibold text-foreground mb-2">No results yet</p>
             <p className="text-sm text-foreground/60">Complete an exam to see your results here.</p>
@@ -215,7 +200,7 @@ export default function StudentResultsPage() {
         )}
 
         {!isLoading && !error && attempts.length > 0 && filteredAttempts.length === 0 && (
-          <div className="p-16 text-center bg-secondary rounded-xl border-2 border-dashed border-primary/20">
+          <div className="rounded-2xl bg-card px-6 py-14 text-center">
             <FileText className="w-20 h-20 mx-auto mb-4 text-foreground/30" />
             <p className="text-xl font-semibold text-foreground mb-2">
               No results for selected exam
@@ -227,7 +212,7 @@ export default function StudentResultsPage() {
         )}
 
         {!isLoading && !error && attempts.length > 0 && filteredAttempts.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {filteredAttempts.map((attempt) => {
               const percentage = getScorePercentage(attempt.score, attempt.maxScore);
               const scoreColor = getScoreColor(percentage);
@@ -235,20 +220,20 @@ export default function StudentResultsPage() {
               return (
                 <div
                   key={attempt.id}
-                  className="group bg-secondary rounded-2xl shadow-lg hover:shadow-2xl border border-border hover:border-ring transition-all duration-300 overflow-hidden hover:scale-[1.02]"
+                  className="group overflow-hidden rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)] transition-shadow hover:shadow-[0_8px_24px_rgba(27,36,48,0.08)]"
                 >
-                  <div className="bg-linear-to-r from-primary/10 to-primary/5 p-5 border-b border-primary/10">
+                  <div className="p-5 pb-3">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-2 flex-wrap">
-                          <h3 className="text-xl font-bold text-foreground truncate">
+                          <h3 className="truncate font-heading text-xl font-semibold text-foreground">
                             {attempt.exam.title}
                           </h3>
                           <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm ${
+                            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold ${
                               attempt.status === 'SUBMITTED'
-                                ? 'bg-linear-to-r from-primary/20 to-accent-brand/20 text-primary border-primary/30/30'
-                                : 'bg-linear-to-r from-yellow-500/20 to-orange-500/20 text-yellow-700 border-yellow-500/30'
+                                ? 'bg-muted text-muted-foreground'
+                                : 'bg-warning text-warning-foreground'
                             }`}
                           >
                             {attempt.status === 'SUBMITTED' ? (
@@ -263,7 +248,7 @@ export default function StudentResultsPage() {
                     </div>
                   </div>
 
-                  <div className="p-5 space-y-4">
+                  <div className="px-5 pb-4 space-y-3">
                     {attempt.score !== null && attempt.maxScore !== null ? (
                       <div>
                         <div className="flex items-center justify-between mb-2">
@@ -294,7 +279,7 @@ export default function StudentResultsPage() {
                       </div>
                     )}
 
-                    <div className="space-y-2 pt-2 border-t border-primary/10">
+                    <div className="space-y-2 rounded-xl bg-muted/40 px-3.5 py-3">
                       <div className="flex items-center gap-2 text-sm">
                         <Clock className="w-4 h-4 text-foreground/50" />
                         <span className="text-foreground/70">Started:</span>
@@ -314,9 +299,9 @@ export default function StudentResultsPage() {
                     </div>
                   </div>
 
-                  <div className="p-5 bg-primary/5 border-t border-primary/10">
+                  <div className="px-5 pb-5">
                     <Link href={`/student/attempts/${attempt.id}/results`} className="block">
-                      <button className="w-full px-4 py-3 bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl font-semibold transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                      <button className="w-full rounded-lg bg-[#24343c] px-4 py-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d] flex items-center justify-center gap-1.5">
                         <Eye className="w-5 h-5" />
                         View Details
                       </button>

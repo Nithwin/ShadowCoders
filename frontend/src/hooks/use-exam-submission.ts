@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { type Attempt, type Question } from '@/types/exam';
 import { api } from '@/lib/api';
@@ -33,6 +33,11 @@ export function useExamSubmission(
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const idempotencyKey = useRef(
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `submit-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
 
   const handleSubmitExam = useCallback(
     async (isAutoSubmit: boolean = false, reason?: string) => {
@@ -61,9 +66,11 @@ export function useExamSubmission(
       try {
         // Submit the attempt with optional reason
         if (attemptId) {
-          await api.post(`/student/attempts/${attemptId}/submit`, {
-            submissionReason: reason,
-          });
+          await api.post(
+            `/student/attempts/${attemptId}/submit`,
+            { submissionReason: reason },
+            { headers: { 'Idempotency-Key': idempotencyKey.current } },
+          );
         }
 
         // Clear local storage

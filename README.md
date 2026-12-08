@@ -209,6 +209,10 @@ file. See `backend/.env.example`.
 | `JWT_SECRET` | development value | Signing secret for tokens |
 | `UPLOADS_DIR` | `./uploads` | Asset upload directory |
 | `CORS_ORIGINS` | local origins | Comma-separated allowed origins |
+| `REDIS_ADDR` | `127.0.0.1:6380` | Redis address for rate limiting, locks and idempotency |
+| `REDIS_URL` | empty | Optional redis:// URL that overrides REDIS_ADDR |
+| `REDIS_PASSWORD` | empty | Optional Redis password |
+| `REDIS_DB` | `0` | Redis database index |
 | `SEED_ADMIN_EMAIL` | empty | Optional bootstrap administrator email |
 | `SEED_ADMIN_PASSWORD` | empty | Optional bootstrap administrator password |
 

@@ -77,7 +77,7 @@ export function EyeTrackingMonitor({
 
             {!isTracking && cameraPermission !== 'denied' && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                <Loader2 className="w-8 h-8 text-blue-400 animate-spin" />
+                <Loader2 className="w-8 h-8 text-primary animate-spin" />
               </div>
             )}
 
@@ -96,7 +96,7 @@ export function EyeTrackingMonitor({
             )}
 
             {isTracking && (
-              <div className="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-600/90 backdrop-blur-sm">
+              <div className="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/90 backdrop-blur-sm">
                 <Eye className="w-4 h-4 text-white" />
                 <span className="text-xs font-semibold text-white">AI Monitoring</span>
               </div>

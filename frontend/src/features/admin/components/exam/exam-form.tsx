@@ -5,9 +5,9 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useEffect } from 'react';
 import { TimingMode, SectionLockPolicy } from '@/types';
-import { Loader2, Save, Info, CheckCircle2, AlertCircle } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FeedbackBanner } from '@/features/admin/components/exam/exam-feedback-banner';
 
 /**
  * Programming languages selectable as allowed languages for coding questions.
@@ -140,6 +140,8 @@ import {
   type TabId,
 } from '@/features/admin/components/exam/components/exam-form-tabs';
 
+const STEP_ORDER: TabId[] = ['basic', 'timing', 'settings', 'security'];
+
 /**
  * Tabbed exam configuration form. Validates each section, tracks completion and
  * only enables submission when every tab is valid.
@@ -167,7 +169,6 @@ export default function ExamForm({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('basic');
 
-  // If editing (title exists), mark all tabs as visited
   const [visitedTabs, setVisitedTabs] = useState<Set<TabId>>(
     new Set(defaultValues?.title ? ['basic', 'timing', 'settings', 'security'] : ['basic']),
   );
@@ -182,7 +183,7 @@ export default function ExamForm({
   const {
     register,
     handleSubmit,
-    formState: { errors, isDirty },
+    formState: { errors },
     watch,
     setValue,
     clearErrors,
@@ -225,9 +226,7 @@ export default function ExamForm({
       setSuccessMessage('Saved successfully!');
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err: unknown) {
-      // Check if this is a cancellation error (user cancelled the confirmation dialog)
       if (err instanceof Error && (err as any).isCancellation) {
-        // Silently handle cancellation - don't show error message
         return;
       }
 
@@ -269,7 +268,6 @@ export default function ExamForm({
     security: !tabErrors.security,
   };
 
-  const currentMode = watch('mode');
   const hasSettingsErrors = tabErrors.settings;
   const allTabsValid =
     !tabErrors.basic && !tabErrors.timing && !hasSettingsErrors && !tabErrors.security;
@@ -280,161 +278,124 @@ export default function ExamForm({
     setActiveTab(tab);
   };
 
+  /**
+   * Moves the form to the previous or next step and marks it as visited.
+   *
+   * @param direction - Negative for previous, positive for next.
+   */
+  const goToAdjacentStep = (direction: -1 | 1) => {
+    const index = STEP_ORDER.indexOf(activeTab);
+    const nextStep = STEP_ORDER[index + direction];
+    if (!nextStep) return;
+    setVisitedTabs((prev) => new Set([...prev, nextStep]));
+    setActiveTab(nextStep);
+  };
+
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
-      {/* Tabbed Navigation */}
-      <ExamFormTabs
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        errors={tabErrors}
-        completed={tabCompleted}
-        visitedTabs={visitedTabs}
-      />
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <ExamFormTabs
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          errors={tabErrors}
+          completed={tabCompleted}
+          visitedTabs={visitedTabs}
+        />
 
-      {/* Tab Content */}
-      <div className="p-6 bg-secondary border border-border rounded-lg shadow-md space-y-6">
-        {activeTab === 'basic' && <ExamBasicInfo register={register} errors={errors} />}
+        <div className="space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5">
+            {activeTab === 'basic' && <ExamBasicInfo register={register} errors={errors} />}
 
-        {activeTab === 'timing' && <ExamTiming register={register} errors={errors} watch={watch} />}
-
-        {activeTab === 'settings' && (
-          <ExamSettings
-            register={register}
-            errors={errors}
-            watch={watch}
-            setValue={setValue}
-            showRandomize={showRandomize}
-            showNegativeMarking={showNegativeMarking}
-          />
-        )}
-
-        {activeTab === 'security' && (
-          <ExamSecurity register={register} errors={errors} watch={watch} setValue={setValue} />
-        )}
-      </div>
-
-      {successMessage && (
-        <div className="p-4 rounded-md bg-primary/10 border border-primary/20 text-primary">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5" />
-            <p className="font-medium">{successMessage}</p>
-          </div>
-        </div>
-      )}
-
-      {displayError && (
-        <div className="p-4 rounded-md bg-red-50 border border-red-200 text-red-800">
-          <div className="flex items-center gap-2">
-            <Info className="w-5 h-5" />
-            <div>
-              <strong className="font-semibold">Error:</strong>
-              <p className="mt-1">{displayError}</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="flex justify-between">
-        {activeTab !== 'basic' && (
-          <Button
-            type="button"
-            onClick={() => {
-              const tabs: TabId[] = ['basic', 'timing', 'settings', 'security'];
-              const currentIndex = tabs.indexOf(activeTab);
-              if (currentIndex > 0) {
-                const previousTab = tabs[currentIndex - 1];
-                setVisitedTabs((prev) => new Set([...prev, previousTab]));
-                setActiveTab(previousTab);
-              }
-            }}
-            variant="outline"
-            className="min-w-[120px]"
-          >
-            Previous
-          </Button>
-        )}
-
-        <div className="flex-1" />
-
-        {activeTab === 'security' ? (
-          <>
-            <Button
-              type="submit"
-              disabled={isSubmitting || !canSubmit}
-              className="min-w-[150px]"
-              title={!canSubmit ? 'Please fill all required fields in all sections' : ''}
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4 mr-2" />
-                  {submitLabel}
-                </>
-              )}
-            </Button>
-            {!canSubmit && (
-              <div className="ml-3 flex flex-col gap-1.5 bg-red-50 p-3 rounded-lg border border-red-200 shadow-sm animate-in fade-in slide-in-from-bottom-2">
-                <div className="flex items-center gap-1.5 text-red-700 font-bold text-xs uppercase tracking-wider">
-                  <AlertCircle className="w-4 h-4" />
-                  Form Incomplete
-                </div>
-                <div className="space-y-1">
-                  {tabErrors.basic && (
-                    <p className="text-xs text-red-600">
-                      • Check <strong>Basic Info</strong> (Title is required)
-                    </p>
-                  )}
-                  {tabErrors.timing && (
-                    <p className="text-xs text-red-600">
-                      • Check <strong>Schedule & Timing</strong> (Check dates/duration)
-                    </p>
-                  )}
-                  {tabErrors.settings && (
-                    <p className="text-xs text-red-600">
-                      • Check <strong>Settings</strong> (Check Topics/Questions count)
-                    </p>
-                  )}
-                  {tabErrors.security && (
-                    <p className="text-xs text-red-600">
-                      • Check <strong>Security</strong>
-                    </p>
-                  )}
-
-                  {Object.keys(errors).length > 0 && (
-                    <div className="mt-2 pt-2 border-t border-red-200/50">
-                      <p className="text-[10px] font-bold text-red-800 uppercase">Field Errors:</p>
-                      {Object.entries(errors).map(([key, err]) => (
-                        <p key={key} className="text-[10px] text-red-600 italic">
-                          {key}: {(err?.message as string) || 'Invalid input'}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
+            {activeTab === 'timing' && (
+              <ExamTiming register={register} errors={errors} watch={watch} />
             )}
-          </>
-        ) : (
-          <Button
-            type="button"
-            onClick={() => {
-              const tabs: TabId[] = ['basic', 'timing', 'settings', 'security'];
-              const currentIndex = tabs.indexOf(activeTab);
-              if (currentIndex < tabs.length - 1) {
-                const nextTab = tabs[currentIndex + 1];
-                setVisitedTabs((prev) => new Set([...prev, nextTab]));
-                setActiveTab(nextTab);
-              }
-            }}
-            className="min-w-[120px]"
-          >
-            Next
-          </Button>
-        )}
+
+            {activeTab === 'settings' && (
+              <ExamSettings
+                register={register}
+                errors={errors}
+                watch={watch}
+                setValue={setValue}
+                showRandomize={showRandomize}
+                showNegativeMarking={showNegativeMarking}
+              />
+            )}
+
+            {activeTab === 'security' && (
+              <ExamSecurity register={register} errors={errors} watch={watch} setValue={setValue} />
+            )}
+          </div>
+
+          {successMessage ? <FeedbackBanner tone="success">{successMessage}</FeedbackBanner> : null}
+
+          {displayError ? (
+            <FeedbackBanner tone="error" title="Could not save changes">
+              {displayError}
+            </FeedbackBanner>
+          ) : null}
+
+          {!canSubmit && activeTab === 'security' ? (
+            <FeedbackBanner tone="warning" title="Form incomplete">
+              <ul className="space-y-0.5">
+                {tabErrors.basic ? <li>Check basic info. A title is required.</li> : null}
+                {tabErrors.timing ? <li>Check the schedule and duration values.</li> : null}
+                {tabErrors.settings ? <li>Check the settings and dynamic topics.</li> : null}
+                {tabErrors.security ? <li>Check the security limits.</li> : null}
+                {Object.entries(errors).length > 0 ? (
+                  <li className="pt-1 opacity-80">
+                    {Object.entries(errors)
+                      .map(([key, value]) => `${key}: ${value?.message || 'Invalid input'}`)
+                      .join(' · ')}
+                  </li>
+                ) : null}
+              </ul>
+            </FeedbackBanner>
+          ) : null}
+
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              {activeTab !== 'basic' ? (
+                <Button
+                  type="button"
+                  onClick={() => goToAdjacentStep(-1)}
+                  variant="outline"
+                  className="h-9 min-w-[110px] rounded-lg px-3 text-[12px]"
+                >
+                  Previous
+                </Button>
+              ) : null}
+            </div>
+
+            {activeTab === 'security' ? (
+              <Button
+                type="submit"
+                disabled={isSubmitting || !canSubmit}
+                className="h-9 min-w-[140px] rounded-lg px-3.5 text-[12px]"
+                title={!canSubmit ? 'Fill in all required fields first' : undefined}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="mr-1.5 h-3.5 w-3.5" />
+                    {submitLabel}
+                  </>
+                )}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => goToAdjacentStep(1)}
+                className="h-9 min-w-[110px] rounded-lg px-3 text-[12px]"
+              >
+                Next
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </form>
   );

@@ -186,7 +186,7 @@ export default function EssayQuestion({
             </div>
           </div>
           {wordLimit && (
-            <div className="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg text-sm font-semibold border border-blue-300 inline-block shadow-sm">
+            <div className="px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-semibold border border-blue-300 inline-block shadow-sm">
               <strong>Word Limit:</strong> {wordLimit}
             </div>
           )}
@@ -261,7 +261,7 @@ export default function EssayQuestion({
                 onClick={handleSubmit}
                 disabled={isSubmitting || !text.trim()}
                 type="button"
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white border border-blue-700 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 disabled:hover:bg-blue-600"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-white border border-primary rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 disabled:hover:bg-primary/90"
               >
                 {isSubmitting ? (
                   <>
@@ -341,7 +341,7 @@ export default function EssayQuestion({
               onClick={onNext}
               disabled={!canGoNext}
               type="button"
-              className="bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all min-w-[140px] flex items-center justify-center"
+              className="bg-primary hover:bg-primary/90 text-white disabled:opacity-50 disabled:cursor-not-allowed px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all min-w-[140px] flex items-center justify-center"
             >
               Next Question
               <ArrowRight className="w-4 h-4 ml-2" />

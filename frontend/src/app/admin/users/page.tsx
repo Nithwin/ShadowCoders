@@ -3,21 +3,11 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import {
-  Plus,
-  Search,
-  Edit,
-  Trash2,
-  User as UserIcon,
-  Filter,
-  ArrowUpDown,
-  RefreshCw,
-  BarChart3,
-} from 'lucide-react';
-import { GithubIcon } from '@/components/icons/github-icon';
+import { Plus, Edit, Trash2, User as UserIcon, Filter, ArrowUpDown, RefreshCw } from 'lucide-react';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { useToastNotification } from '@/providers/toast-context';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterToolbar } from '@/components/ui/filter-toolbar';
 
 type User = {
   id: string;
@@ -131,73 +121,108 @@ export default function UserManagementPage() {
   const totalUsers = users.length;
   const linkedGithubUsers = users.filter((u) => Boolean(u.githubUrl?.trim())).length;
   const visibleUsers = filteredUsers.length;
+  const hasActiveFilters =
+    Boolean(search) ||
+    Boolean(roleFilter) ||
+    Boolean(deptFilter) ||
+    Boolean(yearFilter) ||
+    githubFilter !== 'all';
+
+  /**
+   * Clears the directory search and all filters.
+   */
+  const resetFilters = () => {
+    setSearch('');
+    setRoleFilter('');
+    setDeptFilter('');
+    setYearFilter('');
+    setGithubFilter('all');
+  };
 
   return (
-    <div className="text-foreground">
-      <div className="flex justify-between items-center mb-6">
-        <PageTitle>User Management</PageTitle>
-        <div className="flex gap-2">
-          <button
-            onClick={fetchUsers}
-            disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-secondary text-foreground rounded-lg shadow-md hover:bg-secondary/80 transition-colors border border-border"
-          >
-            <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-          <Link
-            href="/admin/users/create"
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-secondary rounded-lg shadow-md hover:bg-primary/80 transition-colors"
-          >
-            <Plus className="w-5 h-5" />
-            Add New User
-          </Link>
+    <div className="space-y-5 text-foreground">
+      <PageHeader
+        className="border-b border-border pb-5"
+        title="Users"
+        description="Manage student and staff accounts, profile links, and access."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={fetchUsers}
+              disabled={isLoading}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d] disabled:opacity-50"
+            >
+              <RefreshCw className={isLoading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+              Refresh
+            </button>
+            <Link
+              href="/admin/users/create"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add user
+            </Link>
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-2xl bg-card px-4 py-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Total users
+          </span>
+          <span className="mt-1 block font-heading text-[26px] font-bold leading-none text-foreground">
+            {totalUsers}
+          </span>
+        </div>
+        <div className="rounded-2xl bg-card px-4 py-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            GitHub linked
+          </span>
+          <span className="mt-1 block font-heading text-[26px] font-bold leading-none text-primary">
+            {linkedGithubUsers}
+          </span>
+        </div>
+        <div className="rounded-2xl bg-card px-4 py-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Visible rows
+          </span>
+          <span className="mt-1 block font-heading text-[26px] font-bold leading-none text-foreground">
+            {visibleUsers}
+          </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-        <div className="bg-secondary border border-border rounded-xl p-4 shadow-sm">
-          <p className="text-xs uppercase tracking-wide text-foreground/50">Total Users</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{totalUsers}</p>
-        </div>
-        <div className="bg-secondary border border-border rounded-xl p-4 shadow-sm">
-          <p className="text-xs uppercase tracking-wide text-foreground/50 flex items-center gap-1">
-            <GithubIcon className="w-3 h-3" /> GitHub Linked
-          </p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{linkedGithubUsers}</p>
-        </div>
-        <div className="bg-secondary border border-border rounded-xl p-4 shadow-sm">
-          <p className="text-xs uppercase tracking-wide text-foreground/50 flex items-center gap-1">
-            <BarChart3 className="w-3 h-3" /> Visible Rows
-          </p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{visibleUsers}</p>
-        </div>
-      </div>
-
-      {/* Filters & Search */}
-      <div className="bg-secondary p-4 rounded-lg shadow-sm mb-4 space-y-4 md:space-y-0 md:flex md:items-center md:justify-between gap-4">
-        <div className="flex flex-wrap gap-2 items-center flex-1">
-          <div className="flex items-center gap-2 text-foreground/60 mr-2">
-            <Filter className="w-4 h-4" />
-            <span className="text-sm font-medium">Filters:</span>
-          </div>
-
+      <FilterToolbar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by name, email, registration number..."
+        hasActiveFilters={hasActiveFilters}
+        onReset={resetFilters}
+      >
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <Filter className="h-3.5 w-3.5" />
+          <span>Role:</span>
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-md bg-primary/5 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
+            className="h-9 rounded-lg border border-border bg-background/50 px-2.5 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
           >
-            <option value="">All Roles</option>
+            <option value="">All roles</option>
             <option value="STUDENT">Student</option>
             <option value="STAFF">Staff</option>
           </select>
+        </div>
 
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <span>Dept:</span>
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-md bg-primary/5 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
+            className="h-9 rounded-lg border border-border bg-background/50 px-2.5 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
           >
-            <option value="">All Depts</option>
+            <option value="">All departments</option>
             <option value="CSE">CSE</option>
             <option value="ECE">ECE</option>
             <option value="EEE">EEE</option>
@@ -206,43 +231,38 @@ export default function UserManagementPage() {
             <option value="CIVIL">CIVIL</option>
             <option value="AIDS">AIDS</option>
           </select>
+        </div>
 
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <span>Year:</span>
           <select
             value={yearFilter}
             onChange={(e) => setYearFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-md bg-primary/5 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
+            className="h-9 rounded-lg border border-border bg-background/50 px-2.5 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
           >
-            <option value="">All Years</option>
-            <option value="1">1st Year</option>
-            <option value="2">2nd Year</option>
-            <option value="3">3rd Year</option>
-            <option value="4">4th Year</option>
+            <option value="">All years</option>
+            <option value="1">1st year</option>
+            <option value="2">2nd year</option>
+            <option value="3">3rd year</option>
+            <option value="4">4th year</option>
           </select>
+        </div>
 
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <span>GitHub:</span>
           <select
             value={githubFilter}
             onChange={(e) => setGithubFilter(e.target.value as 'all' | 'linked' | 'unlinked')}
-            className="px-3 py-1.5 rounded-md bg-primary/5 border border-border text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
+            className="h-9 rounded-lg border border-border bg-background/50 px-2.5 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
           >
-            <option value="all">All GitHub</option>
-            <option value="linked">Linked Only</option>
-            <option value="unlinked">Not Linked</option>
+            <option value="all">All</option>
+            <option value="linked">Linked</option>
+            <option value="unlinked">Not linked</option>
           </select>
         </div>
+      </FilterToolbar>
 
-        <div className="relative w-full md:w-64">
-          <input
-            type="text"
-            placeholder="Search visible users..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-primary/5 border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
-          />
-          <Search className="w-5 h-5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
-        </div>
-      </div>
-
-      <div className="bg-secondary rounded-lg shadow-md overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
         {isLoading && <div className="p-6 text-center text-foreground/70">Loading users...</div>}
         {error && <div className="p-6 text-center text-red-500">{error}</div>}
         {!isLoading && !error && filteredUsers.length === 0 && (
@@ -254,10 +274,10 @@ export default function UserManagementPage() {
         {!isLoading && !error && filteredUsers.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
-              <thead className="bg-primary/5 border-b border-primary/10">
+              <thead className="bg-background/60">
                 <tr>
                   <th
-                    className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60 cursor-pointer hover:bg-primary/10"
+                    className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-primary/10"
                     onClick={() => handleSort('name')}
                   >
                     <div className="flex items-center gap-1">
@@ -266,7 +286,7 @@ export default function UserManagementPage() {
                     </div>
                   </th>
                   <th
-                    className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60 cursor-pointer hover:bg-primary/10"
+                    className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-primary/10"
                     onClick={() => handleSort('email')}
                   >
                     <div className="flex items-center gap-1">
@@ -274,11 +294,11 @@ export default function UserManagementPage() {
                       {sortBy === 'email' && <ArrowUpDown className="w-3 h-3" />}
                     </div>
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Role
                   </th>
                   <th
-                    className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60 cursor-pointer hover:bg-primary/10"
+                    className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-primary/10"
                     onClick={() => handleSort('reg_no')}
                   >
                     <div className="flex items-center gap-1">
@@ -286,80 +306,77 @@ export default function UserManagementPage() {
                       {sortBy === 'reg_no' && <ArrowUpDown className="w-3 h-3" />}
                     </div>
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Dept/Year/Sec
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     LeetCode ID
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     GitHub
                   </th>
-                  <th className="p-3 text-left text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-primary/10">
+              <tbody className="divide-y divide-border">
                 {filteredUsers.map((user) => (
-                  <tr key={user.id} className="hover:bg-primary/5">
-                    <td className="p-3 font-medium flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-foreground/70">
-                        <UserIcon className="w-4 h-4" />
+                  <tr key={user.id} className="hover:bg-background/40">
+                    <td className="flex items-center gap-2 px-4 py-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-foreground/70">
+                        <UserIcon className="h-4 w-4" />
                       </div>
-                      {user.name || 'N/A'}
+                      <span className="text-[13px] font-medium text-foreground">
+                        {user.name || 'N/A'}
+                      </span>
                     </td>
-                    <td className="p-3 text-sm">{user.email}</td>
-                    <td className="p-3">
+                    <td className="px-4 py-3 text-[12px]">{user.email}</td>
+                    <td className="px-4 py-3">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          user.role === 'STAFF'
-                            ? 'bg-purple-100 text-purple-800'
-                            : 'bg-blue-100 text-blue-800'
+                        className={`text-[12px] font-semibold ${
+                          user.role === 'STAFF' ? 'text-primary' : 'text-muted-foreground'
                         }`}
                       >
                         {user.role}
                       </span>
                     </td>
-                    <td className="p-3 text-sm">{user.reg_no || '-'}</td>
-                    <td className="p-3 text-sm">
+                    <td className="px-4 py-3 text-[12px]">{user.reg_no || '-'}</td>
+                    <td className="px-4 py-3 text-[12px]">
                       {user.department || '-'}/{user.year || '-'}/{user.section || '-'}
                     </td>
-                    <td className="p-3 text-sm">{user.leetcodeId || '-'}</td>
-                    <td className="p-3 text-sm">
+                    <td className="px-4 py-3 text-[12px]">{user.leetcodeId || '-'}</td>
+                    <td className="px-4 py-3 text-[12px]">
                       {user.githubUrl ? (
                         <span className="inline-flex items-center gap-2">
                           <a
                             href={user.githubUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-blue-600 hover:underline"
+                            className="text-primary hover:underline"
                           >
                             Linked
                           </a>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary">
-                            READY
-                          </span>
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-foreground">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold text-muted-foreground">
                           MISSING
                         </span>
                       )}
                     </td>
-                    <td className="p-3">
+                    <td className="px-4 py-3">
                       <div className="flex gap-2 text-foreground/70">
                         <Link
                           href={`/admin/users/${user.id}`}
                           title="Edit User"
-                          className="p-1.5 hover:text-primary"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                         >
                           <Edit className="w-4 h-4" />
                         </Link>
                         <button
                           onClick={() => handleDelete(user.id)}
                           title="Delete User"
-                          className="p-1.5 hover:text-red-600"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

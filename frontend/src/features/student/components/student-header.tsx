@@ -106,7 +106,7 @@ export default function StudentHeader() {
               </DropdownMenu.Label>
               <DropdownMenu.Item asChild>
                 <Link
-                  href="/student/profile"
+                  href="/student/settings"
                   className="block px-3 py-2 text-sm text-foreground hover:bg-muted"
                 >
                   Profile

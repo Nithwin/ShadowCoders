@@ -4,8 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useExamMonitoring } from '@/hooks/use-exam-monitoring';
-import { ArrowLeft, Activity, Search, Loader2, XCircle } from 'lucide-react';
-import Link from 'next/link';
+import { Activity, Search, Loader2, XCircle } from 'lucide-react';
 import { useConfirmationDialog } from '@/providers/confirmation-context';
 import { socketService } from '@/lib/socket';
 import { useAuth } from '@/providers/auth-context';
@@ -15,7 +14,6 @@ import KeyboardViolationPanel from './components/keyboard-violation-panel';
 import MonitorStatsCards from './components/monitor-stats-cards';
 import MonitorActivityTable from './components/monitor-activity-table';
 import type { AttemptDetails, KeyboardViolation } from './components/types';
-import { PageTitle } from '@/components/ui/page-title';
 
 type Exam = {
   id: string;
@@ -233,34 +231,19 @@ export default function ExamMonitorPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background p-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-12 h-12 animate-spin text-foreground mb-4" />
-            <span className="ml-3 text-lg font-medium text-foreground/70">Loading monitor...</span>
-          </div>
-        </div>
+      <div className="flex items-center justify-center rounded-2xl bg-card py-16">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <span className="ml-2.5 text-[13px] text-muted-foreground">Loading monitor...</span>
       </div>
     );
   }
 
   if (error || !exam) {
     return (
-      <div className="min-h-screen bg-background p-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="bg-red-50 border-2 border-red-200 rounded-xl p-6 shadow-lg">
-            <div className="flex items-center gap-2 mb-4">
-              <XCircle className="w-5 h-5 text-red-600" />
-              <p className="text-red-800 font-semibold">{error || 'Exam not found'}</p>
-            </div>
-            <Link
-              href="/admin/exams"
-              className="inline-flex items-center gap-2 text-red-600 hover:text-red-800 font-medium transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Exams
-            </Link>
-          </div>
+      <div className="rounded-xl bg-destructive/10 px-4 py-3 text-destructive">
+        <div className="flex items-center gap-2">
+          <XCircle className="h-4 w-4" />
+          <p className="text-[12px] font-semibold">{error || 'Exam not found'}</p>
         </div>
       </div>
     );
@@ -462,116 +445,84 @@ export default function ExamMonitorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl mx-auto p-8">
-        <div className="mb-8">
-          <Link
-            href="/admin/exams"
-            className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors group"
-          >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            Back to Exams
-          </Link>
-          <div className="mb-6">
-            <PageTitle className="mb-3">Exam Monitor</PageTitle>
-            <p className="text-lg text-foreground/70 font-medium">{exam.title}</p>
-            {exam.description && (
-              <p className="text-sm text-foreground/60 mt-2">{exam.description}</p>
-            )}
-          </div>
-
-          <div
-            className={`mb-6 p-4 rounded-xl border-2 shadow-lg transition-all duration-300 ${
-              isConnected
-                ? 'bg-gradient-to-r from-primary/10 to-primary/10 border-primary/30'
-                : 'bg-gradient-to-r from-red-50 to-rose-50 border-red-300'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-4 h-4 rounded-full shadow-lg ${isConnected ? 'bg-primary animate-pulse' : 'bg-red-500'}`}
-              ></div>
-              <span
-                className={`text-sm font-semibold ${isConnected ? 'text-primary' : 'text-red-800'}`}
-              >
-                {isConnected
-                  ? '✓ Connected to live monitoring'
-                  : '⚠ Disconnected - Reconnecting...'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <KeyboardViolationPanel
-          violations={keyboardViolations}
-          onResolve={handleResolveViolation}
-        />
-
-        {stats && (
-          <>
-            <MonitorStatsCards stats={stats} />
-
-            <div className="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center bg-secondary p-4 rounded-xl shadow-sm border border-border">
-              <div className="flex flex-wrap gap-4 w-full md:w-auto items-center">
-                <div className="relative flex-1 md:flex-none">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-foreground/40 w-4 h-4" />
-                  <input
-                    type="text"
-                    placeholder="Search students..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9 pr-4 py-2 bg-primary/5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-64"
-                  />
-                </div>
-
-                <select
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value as any)}
-                  className="px-4 py-2 bg-primary/5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="all">All Status</option>
-                  <option value="active">Active</option>
-                  <option value="idle">Idle</option>
-                  <option value="submitted">Submitted</option>
-                </select>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={handleForceSubmitAll}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center gap-2"
-                >
-                  <XCircle className="w-4 h-4" />
-                  Force Submit All
-                </button>
-              </div>
-            </div>
-
-            <MonitorActivityTable
-              activities={filteredActivities}
-              attemptDetails={attemptDetails}
-              keyboardViolations={keyboardViolations}
-              searchQuery={searchQuery}
-              examId={examId}
-              showActivityCount={stats.activities.length > 0}
-              onView={(attemptId) => router.push(`/admin/exams/${examId}/monitor/${attemptId}`)}
-              onClearSearch={handleClearSearch}
-              onResolveViolation={handleResolveViolation}
-              onResumeAttempt={handleResumeAttempt}
-            />
-          </>
-        )}
-
-        {!stats && (
-          <div className="bg-secondary rounded-2xl shadow-xl border border-border p-16 text-center">
-            <Activity className="w-16 h-16 text-foreground/30 mx-auto mb-4 animate-pulse" />
-            <p className="text-lg font-semibold text-foreground mb-2">
-              Waiting for student activity...
-            </p>
-            <p className="text-sm text-foreground/60">No students have started this exam yet</p>
-          </div>
-        )}
+    <div className="space-y-5">
+      <div className="flex justify-end">
+        <span
+          className={`inline-flex h-8 items-center rounded-lg px-3 text-[11px] font-semibold ${
+            isConnected ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+          }`}
+        >
+          {isConnected ? 'Connected to live monitoring' : 'Disconnected, reconnecting'}
+        </span>
       </div>
+
+      <KeyboardViolationPanel violations={keyboardViolations} onResolve={handleResolveViolation} />
+
+      {stats && (
+        <>
+          <MonitorStatsCards stats={stats} />
+
+          <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(27,36,48,0.04)] md:flex-row">
+            <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+              <div className="relative flex-1 md:flex-none">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search students..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-border bg-background/50 pl-9 pr-4 text-[12px] text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none md:w-64"
+                />
+              </div>
+
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value as any)}
+                className="h-9 rounded-lg border border-border bg-background/50 px-3 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
+              >
+                <option value="all">All status</option>
+                <option value="active">Active</option>
+                <option value="idle">Idle</option>
+                <option value="submitted">Submitted</option>
+              </select>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleForceSubmitAll}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-destructive px-3.5 text-[12px] font-medium text-destructive-foreground transition-colors hover:bg-destructive/90"
+              >
+                <XCircle className="h-3.5 w-3.5" />
+                Force submit all
+              </button>
+            </div>
+          </div>
+
+          <MonitorActivityTable
+            activities={filteredActivities}
+            attemptDetails={attemptDetails}
+            keyboardViolations={keyboardViolations}
+            searchQuery={searchQuery}
+            examId={examId}
+            showActivityCount={stats.activities.length > 0}
+            onView={(attemptId) => router.push(`/admin/exams/${examId}/monitor/${attemptId}`)}
+            onClearSearch={handleClearSearch}
+            onResolveViolation={handleResolveViolation}
+            onResumeAttempt={handleResumeAttempt}
+          />
+        </>
+      )}
+
+      {!stats && (
+        <div className="rounded-2xl bg-card px-6 py-16 text-center">
+          <Activity className="mx-auto mb-3 h-12 w-12 animate-pulse text-muted-foreground/40" />
+          <p className="text-[14px] font-semibold text-foreground">Waiting for student activity</p>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            No students have started this exam yet.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

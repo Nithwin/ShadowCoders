@@ -12,103 +12,478 @@
 :root {
   color-scheme: light;
 
-  --background: #f6f1e7;
-  --foreground: #211c2b;
+  --background: #f7f6f2;
+  --foreground: #1b2430;
 
-  --card: #fffcf5;
-  --card-foreground: #211c2b;
-  --popover: #fffcf5;
-  --popover-foreground: #211c2b;
+  --card: #ffffff;
+  --card-foreground: #1b2430;
+  --popover: #ffffff;
+  --popover-foreground: #1b2430;
 
-  --primary: #1d4ed8;
-  --primary-foreground: #f8fbff;
+  --primary: #0f5c5a;
+  --primary-foreground: #ffffff;
 
-  --secondary: #fffcf5;
-  --secondary-foreground: #2b2350;
+  --secondary: #ffffff;
+  --secondary-foreground: #1b2430;
 
-  --muted: #ede5d6;
-  --muted-foreground: #6f665a;
+  --muted: #efefea;
+  --muted-foreground: #5e6a78;
 
-  --accent: #e8eefb;
-  --accent-foreground: #1e3a8a;
-  --accent-brand: #3b82f6;
+  --accent: #f2ece1;
+  --accent-foreground: #c8791f;
+  --accent-brand: #0f5c5a;
 
-  --destructive: #b23a3a;
+  --destructive: #b3261e;
   --destructive-foreground: #fff8f5;
 
-  --success: #2f7a5b;
-  --success-foreground: #f4fbf7;
-  --warning: #a66a1e;
+  --success: #157a4a;
+  --success-foreground: #f2fbf6;
+  --warning: #8a5a00;
   --warning-foreground: #fff8ed;
-  --info: #2563eb;
-  --info-foreground: #f5f9ff;
+  --info: #0f5c5a;
+  --info-foreground: #f2fbf6;
 
-  --border: #ddd1be;
-  --input: #f0e8d9;
-  --ring: #2563eb;
+  --border: #e4e2da;
+  --input: #ffffff;
+  --ring: #0f5c5a;
 
   --chart-neutral: #94a3b8;
-  --surface-raised: #fffdf8;
-  --surface-sunken: #efe8db;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1efe9;
   --shadow-color: 32 28% 18%;
 
-  --sidebar: #fffdf8;
-  --sidebar-foreground: #211c2b;
-  --sidebar-muted: #6f665a;
-  --sidebar-active: #1d4ed8;
-  --sidebar-active-foreground: #f8fbff;
-  --sidebar-border: #e4ded2;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b2430;
+  --sidebar-muted: #5e6a78;
+  --sidebar-active: #0f5c5a;
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-border: #e4e2da;
+
+  --font-heading: var(--font-newsreader), Charter, 'Bitstream Charter', Georgia, serif;
+
+  --color-blue-50: #f7f6f2;
+  --color-blue-100: #efefea;
+  --color-blue-200: #bddad6;
+  --color-blue-300: #96c4bd;
+  --color-blue-400: #63a69e;
+  --color-blue-500: #35877f;
+  --color-blue-600: #0f5c5a;
+  --color-blue-700: #0c4a48;
+  --color-blue-800: #0a3c3a;
+  --color-blue-900: #082f2d;
+  --color-blue-950: #041f1e;
+
+  --color-purple-50: #f7f6f2;
+  --color-purple-100: #efefea;
+  --color-purple-200: #c3d7d4;
+  --color-purple-300: #9dbfba;
+  --color-purple-400: #6ba49d;
+  --color-purple-500: #3f8780;
+  --color-purple-600: #0f5c5a;
+  --color-purple-700: #0c4a48;
+  --color-purple-800: #0a3c3a;
+  --color-purple-900: #082f2d;
+  --color-purple-950: #041f1e;
+
+  --color-indigo-50: #f7f6f2;
+  --color-indigo-100: #efefea;
+  --color-indigo-200: #bddad6;
+  --color-indigo-300: #96c4bd;
+  --color-indigo-400: #63a69e;
+  --color-indigo-500: #35877f;
+  --color-indigo-600: #0f5c5a;
+  --color-indigo-700: #0c4a48;
+  --color-indigo-800: #0a3c3a;
+  --color-indigo-900: #082f2d;
+  --color-indigo-950: #041f1e;
+
+  --color-sky-50: #f7f6f2;
+  --color-sky-100: #efefea;
+  --color-sky-200: #bddad6;
+  --color-sky-300: #96c4bd;
+  --color-sky-400: #63a69e;
+  --color-sky-500: #35877f;
+  --color-sky-600: #0f5c5a;
+  --color-sky-700: #0c4a48;
+  --color-sky-800: #0a3c3a;
+  --color-sky-900: #082f2d;
+  --color-sky-950: #041f1e;
+
+  --color-cyan-50: #f7f6f2;
+  --color-cyan-100: #efefea;
+  --color-cyan-200: #bddad6;
+  --color-cyan-300: #96c4bd;
+  --color-cyan-400: #63a69e;
+  --color-cyan-500: #35877f;
+  --color-cyan-600: #0f5c5a;
+  --color-cyan-700: #0c4a48;
+  --color-cyan-800: #0a3c3a;
+  --color-cyan-900: #082f2d;
+  --color-cyan-950: #041f1e;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #070b14;
-  --foreground: #e6edf7;
+  --background: #0f1417;
+  --foreground: #e6ebee;
 
-  --card: #0d1422;
-  --card-foreground: #e6edf7;
-  --popover: #111a2b;
-  --popover-foreground: #e6edf7;
+  --card: #171e23;
+  --card-foreground: #e6ebee;
+  --popover: #171e23;
+  --popover-foreground: #e6ebee;
 
-  --primary: #2563eb;
-  --primary-foreground: #f8fbff;
+  --primary: #3fb5ae;
+  --primary-foreground: #0f1417;
 
-  --secondary: #0d1422;
-  --secondary-foreground: #e6edf7;
+  --secondary: #171e23;
+  --secondary-foreground: #e6ebee;
 
-  --muted: #162033;
-  --muted-foreground: #93a4bd;
+  --muted: #202930;
+  --muted-foreground: #93a1ac;
 
-  --accent: #1b2740;
-  --accent-foreground: #e6edf7;
-  --accent-brand: #93c5fd;
+  --accent: #262118;
+  --accent-foreground: #e0a050;
+  --accent-brand: #3fb5ae;
 
-  --destructive: #e07a6e;
+  --destructive: #e5484d;
   --destructive-foreground: #1a0f0d;
 
-  --success: #6cc59a;
+  --success: #3fb5ae;
   --success-foreground: #07130d;
-  --warning: #e2b15a;
+  --warning: #e0a050;
   --warning-foreground: #1c1205;
-  --info: #60a5fa;
+  --info: #3fb5ae;
   --info-foreground: #07111d;
 
-  --border: #1e2a40;
-  --input: #111a2b;
-  --ring: #93c5fd;
+  --border: #28323a;
+  --input: #111a1f;
+  --ring: #3fb5ae;
 
   --chart-neutral: #94a3b8;
-  --surface-raised: #111a2b;
-  --surface-sunken: #050810;
+  --surface-raised: #171e23;
+  --surface-sunken: #0b1013;
   --shadow-color: 220 60% 2%;
 
-  --sidebar: #060a12;
-  --sidebar-foreground: #e6edf7;
-  --sidebar-muted: #8fa0b8;
-  --sidebar-active: #1d4ed8;
-  --sidebar-active-foreground: #eff6ff;
-  --sidebar-border: #1a2538;
+  --sidebar: #171e23;
+  --sidebar-foreground: #e6ebee;
+  --sidebar-muted: #93a1ac;
+  --sidebar-active: #3fb5ae;
+  --sidebar-active-foreground: #0f1417;
+  --sidebar-border: #28323a;
+
+  --font-heading: var(--font-newsreader), Charter, 'Bitstream Charter', Georgia, serif;
+
+  --color-blue-50: #171e23;
+  --color-blue-100: #202930;
+  --color-blue-200: #1d3f3c;
+  --color-blue-300: #2a5a55;
+  --color-blue-400: #3fb5ae;
+  --color-blue-500: #3fb5ae;
+  --color-blue-600: #3fb5ae;
+  --color-blue-700: #5bc9c1;
+  --color-blue-800: #7ad9d2;
+  --color-blue-900: #a5e8e3;
+  --color-blue-950: #d3f4f1;
+
+  --color-purple-50: #171e23;
+  --color-purple-100: #202930;
+  --color-purple-200: #1d3f3c;
+  --color-purple-300: #2a5a55;
+  --color-purple-400: #3fb5ae;
+  --color-purple-500: #3fb5ae;
+  --color-purple-600: #3fb5ae;
+  --color-purple-700: #5bc9c1;
+  --color-purple-800: #7ad9d2;
+  --color-purple-900: #a5e8e3;
+  --color-purple-950: #d3f4f1;
+
+  --color-indigo-50: #171e23;
+  --color-indigo-100: #202930;
+  --color-indigo-200: #1d3f3c;
+  --color-indigo-300: #2a5a55;
+  --color-indigo-400: #3fb5ae;
+  --color-indigo-500: #3fb5ae;
+  --color-indigo-600: #3fb5ae;
+  --color-indigo-700: #5bc9c1;
+  --color-indigo-800: #7ad9d2;
+  --color-indigo-900: #a5e8e3;
+  --color-indigo-950: #d3f4f1;
+
+  --color-sky-50: #171e23;
+  --color-sky-100: #202930;
+  --color-sky-200: #1d3f3c;
+  --color-sky-300: #2a5a55;
+  --color-sky-400: #3fb5ae;
+  --color-sky-500: #3fb5ae;
+  --color-sky-600: #3fb5ae;
+  --color-sky-700: #5bc9c1;
+  --color-sky-800: #7ad9d2;
+  --color-sky-900: #a5e8e3;
+  --color-sky-950: #d3f4f1;
+
+  --color-cyan-50: #171e23;
+  --color-cyan-100: #202930;
+  --color-cyan-200: #1d3f3c;
+  --color-cyan-300: #2a5a55;
+  --color-cyan-400: #3fb5ae;
+  --color-cyan-500: #3fb5ae;
+  --color-cyan-600: #3fb5ae;
+  --color-cyan-700: #5bc9c1;
+  --color-cyan-800: #7ad9d2;
+  --color-cyan-900: #a5e8e3;
+  --color-cyan-950: #d3f4f1;
+}
+
+/* --------------------------------------------------------------------------
+ * Admin workspace theme
+ *
+ * Warm paper background, white surfaces, deep-teal primary and amber accent,
+ * mirroring the Speedy admin reference. Scoped to the admin shell so student
+ * and public pages keep their own palette.
+ * -------------------------------------------------------------------------- */
+.admin-theme {
+  --background: #f7f6f2;
+  --foreground: #1b2430;
+
+  --card: #ffffff;
+  --card-foreground: #1b2430;
+  --popover: #ffffff;
+  --popover-foreground: #1b2430;
+
+  --primary: #0f5c5a;
+  --primary-foreground: #ffffff;
+
+  --secondary: #ffffff;
+  --secondary-foreground: #1b2430;
+
+  --muted: #efefea;
+  --muted-foreground: #5e6a78;
+
+  --accent: #f2ece1;
+  --accent-foreground: #c8791f;
+  --accent-brand: #0f5c5a;
+
+  --destructive: #b3261e;
+  --destructive-foreground: #fff8f5;
+
+  --success: #157a4a;
+  --success-foreground: #f2fbf6;
+  --warning: #8a5a00;
+  --warning-foreground: #fff8ed;
+  --info: #0f5c5a;
+  --info-foreground: #f2fbf6;
+
+  --border: #e4e2da;
+  --input: #ffffff;
+  --ring: #0f5c5a;
+
+  /* Remap the blue, purple, indigo, sky and cyan palettes to the admin teal
+     scale so legacy utility classes cannot introduce off-brand accents. */
+  --color-blue-50: #f7f6f2;
+  --color-blue-100: #efefea;
+  --color-blue-200: #bddad6;
+  --color-blue-300: #96c4bd;
+  --color-blue-400: #63a69e;
+  --color-blue-500: #35877f;
+  --color-blue-600: #0f5c5a;
+  --color-blue-700: #0c4a48;
+  --color-blue-800: #0a3c3a;
+  --color-blue-900: #082f2d;
+  --color-blue-950: #041f1e;
+
+  --color-purple-50: #f7f6f2;
+  --color-purple-100: #efefea;
+  --color-purple-200: #c3d7d4;
+  --color-purple-300: #9dbfba;
+  --color-purple-400: #6ba49d;
+  --color-purple-500: #3f8780;
+  --color-purple-600: #0f5c5a;
+  --color-purple-700: #0c4a48;
+  --color-purple-800: #0a3c3a;
+  --color-purple-900: #082f2d;
+  --color-purple-950: #041f1e;
+
+  --color-indigo-50: #f7f6f2;
+  --color-indigo-100: #efefea;
+  --color-indigo-200: #bddad6;
+  --color-indigo-300: #96c4bd;
+  --color-indigo-400: #63a69e;
+  --color-indigo-500: #35877f;
+  --color-indigo-600: #0f5c5a;
+  --color-indigo-700: #0c4a48;
+  --color-indigo-800: #0a3c3a;
+  --color-indigo-900: #082f2d;
+  --color-indigo-950: #041f1e;
+
+  --color-sky-50: #f7f6f2;
+  --color-sky-100: #efefea;
+  --color-sky-200: #bddad6;
+  --color-sky-300: #96c4bd;
+  --color-sky-400: #63a69e;
+  --color-sky-500: #35877f;
+  --color-sky-600: #0f5c5a;
+  --color-sky-700: #0c4a48;
+  --color-sky-800: #0a3c3a;
+  --color-sky-900: #082f2d;
+  --color-sky-950: #041f1e;
+
+  --color-cyan-50: #f7f6f2;
+  --color-cyan-100: #efefea;
+  --color-cyan-200: #bddad6;
+  --color-cyan-300: #96c4bd;
+  --color-cyan-400: #63a69e;
+  --color-cyan-500: #35877f;
+  --color-cyan-600: #0f5c5a;
+  --color-cyan-700: #0c4a48;
+  --color-cyan-800: #0a3c3a;
+  --color-cyan-900: #082f2d;
+  --color-cyan-950: #041f1e;
+
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1efe9;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b2430;
+  --sidebar-muted: #5e6a78;
+  --sidebar-active: #0f5c5a;
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-border: #e4e2da;
+
+  --font-heading: var(--font-newsreader), Charter, 'Bitstream Charter', Georgia, serif;
+
+  font-family:
+    var(--font-plex-sans),
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: var(--foreground);
+}
+
+.dark .admin-theme {
+  color-scheme: dark;
+
+  --background: #0f1417;
+  --foreground: #e6ebee;
+
+  --card: #171e23;
+  --card-foreground: #e6ebee;
+  --popover: #171e23;
+  --popover-foreground: #e6ebee;
+
+  --primary: #3fb5ae;
+  --primary-foreground: #0f1417;
+
+  --secondary: #171e23;
+  --secondary-foreground: #e6ebee;
+
+  --muted: #202930;
+  --muted-foreground: #93a1ac;
+
+  --accent: #262118;
+  --accent-foreground: #e0a050;
+  --accent-brand: #3fb5ae;
+
+  --destructive: #e5484d;
+  --destructive-foreground: #1a0f0d;
+
+  --success: #3fb5ae;
+  --success-foreground: #07130d;
+  --warning: #e0a050;
+  --warning-foreground: #1c1205;
+  --info: #3fb5ae;
+  --info-foreground: #07111d;
+
+  --border: #28323a;
+  --input: #111a1f;
+  --ring: #3fb5ae;
+
+  --color-blue-50: #171e23;
+  --color-blue-100: #202930;
+  --color-blue-200: #1d3f3c;
+  --color-blue-300: #2a5a55;
+  --color-blue-400: #3fb5ae;
+  --color-blue-500: #3fb5ae;
+  --color-blue-600: #3fb5ae;
+  --color-blue-700: #5bc9c1;
+  --color-blue-800: #7ad9d2;
+  --color-blue-900: #a5e8e3;
+  --color-blue-950: #d3f4f1;
+
+  --color-purple-50: #171e23;
+  --color-purple-100: #202930;
+  --color-purple-200: #1d3f3c;
+  --color-purple-300: #2a5a55;
+  --color-purple-400: #3fb5ae;
+  --color-purple-500: #3fb5ae;
+  --color-purple-600: #3fb5ae;
+  --color-purple-700: #5bc9c1;
+  --color-purple-800: #7ad9d2;
+  --color-purple-900: #a5e8e3;
+  --color-purple-950: #d3f4f1;
+
+  --color-indigo-50: #171e23;
+  --color-indigo-100: #202930;
+  --color-indigo-200: #1d3f3c;
+  --color-indigo-300: #2a5a55;
+  --color-indigo-400: #3fb5ae;
+  --color-indigo-500: #3fb5ae;
+  --color-indigo-600: #3fb5ae;
+  --color-indigo-700: #5bc9c1;
+  --color-indigo-800: #7ad9d2;
+  --color-indigo-900: #a5e8e3;
+  --color-indigo-950: #d3f4f1;
+
+  --color-sky-50: #171e23;
+  --color-sky-100: #202930;
+  --color-sky-200: #1d3f3c;
+  --color-sky-300: #2a5a55;
+  --color-sky-400: #3fb5ae;
+  --color-sky-500: #3fb5ae;
+  --color-sky-600: #3fb5ae;
+  --color-sky-700: #5bc9c1;
+  --color-sky-800: #7ad9d2;
+  --color-sky-900: #a5e8e3;
+  --color-sky-950: #d3f4f1;
+
+  --color-cyan-50: #171e23;
+  --color-cyan-100: #202930;
+  --color-cyan-200: #1d3f3c;
+  --color-cyan-300: #2a5a55;
+  --color-cyan-400: #3fb5ae;
+  --color-cyan-500: #3fb5ae;
+  --color-cyan-600: #3fb5ae;
+  --color-cyan-700: #5bc9c1;
+  --color-cyan-800: #7ad9d2;
+  --color-cyan-900: #a5e8e3;
+  --color-cyan-950: #d3f4f1;
+
+  --surface-raised: #171e23;
+  --surface-sunken: #0b1013;
+
+  --sidebar: #171e23;
+  --sidebar-foreground: #e6ebee;
+  --sidebar-muted: #93a1ac;
+  --sidebar-active: #3fb5ae;
+  --sidebar-active-foreground: #0f1417;
+  --sidebar-border: #28323a;
+}
+
+.admin-theme h1 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+/* Inputs and selects use clean surfaces instead of tinted brand fills. */
+.admin-theme input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.admin-theme select,
+.admin-theme textarea {
+  background-color: var(--card);
+}
+
+@utility font-heading {
+  font-family: var(--font-heading);
 }
 
 @theme {
@@ -188,9 +563,38 @@
     min-height: 100dvh;
     background-color: var(--background);
     color: var(--foreground);
+    font-family:
+      var(--font-plex-sans),
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
     transition:
       background-color 0.25s ease,
       color 0.25s ease;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 28%, transparent) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted-foreground) 26%, transparent);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
   }
 
   ::selection {
@@ -359,23 +763,27 @@
     transform: translateY(-1px);
   }
 
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 28%, transparent) transparent;
+  }
+
   .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-track {
-    background: var(--muted);
-    border-radius: 4px;
+    background: transparent;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
-    border-radius: 4px;
+    background: color-mix(in srgb, var(--muted-foreground) 26%, transparent);
+    border-radius: 9999px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
   }
 
   #login {
@@ -443,4 +851,34 @@ nextjs-portal,
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* Theme switch reveal: expands from the top-right corner to cover the page. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: theme-reveal 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes theme-reveal {
+    from {
+      clip-path: circle(0% at 100% 0);
+    }
+    to {
+      clip-path: circle(160vmax at 100% 0);
+    }
+  }
 }

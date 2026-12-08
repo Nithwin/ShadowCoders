@@ -65,7 +65,7 @@ export default function EditorToolbar({
       <select
         value={language}
         onChange={(e) => onLanguageChange(e.target.value)}
-        className="px-3 py-1.5 bg-[#2d2d2d] text-gray-200 border border-gray-600 rounded text-sm font-medium cursor-pointer hover:bg-[#3d3d3d] hover:border-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all flex-shrink-0"
+        className="px-3 py-1.5 bg-[#2d2d2d] text-gray-200 border border-gray-600 rounded text-sm font-medium cursor-pointer hover:bg-[#3d3d3d] hover:border-gray-500 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary transition-all flex-shrink-0"
       >
         {availableLanguages.map((lang) => (
           <option key={lang.value} value={lang.value} className="bg-[#2d2d2d]">
@@ -108,7 +108,7 @@ export default function EditorToolbar({
         onClick={onRun}
         disabled={isRunning || isSubmitting || !hasCode || hasBlockedKeyword}
         type="button"
-        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white border border-blue-700 rounded text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 disabled:hover:bg-blue-600 flex-shrink-0 w-auto whitespace-nowrap min-w-[90px]"
+        className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-white border border-primary rounded text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 disabled:hover:bg-primary/90 flex-shrink-0 w-auto whitespace-nowrap min-w-[90px]"
         title={isSql ? 'Run query' : 'Run code'}
       >
         {isRunning ? (

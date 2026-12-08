@@ -364,107 +364,107 @@ export default function QuestionManager({ examId }: QuestionManagerProps) {
         />
       )}
 
-      <div className="p-6 bg-secondary border border-border rounded-lg shadow-md">
-        <div className="flex flex-col gap-6 mb-6">
-          <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
-            <div>
-              <h2 className="text-2xl font-bold font-alan-sans text-foreground">
-                Manage Questions
-              </h2>
-              <QuestionStatsSummary questions={questions} />
-            </div>
-
-            <div className="flex gap-3">
-              <Button
-                onClick={() => setIsAiModalOpen(true)}
-                disabled={isSaving}
-                className="bg-blue-600 hover:bg-blue-700 text-white border-0"
-              >
-                <Wand2 className="w-4 h-4 mr-2" />
-                Generate with AI
-              </Button>
-              <Button
-                onClick={() => setIsManualAiModalOpen(true)}
-                disabled={isSaving}
-                className="bg-primary hover:bg-primary/90 text-white border-0"
-              >
-                <Wand2 className="w-4 h-4 mr-2" />
-                Generate with Prompt
-              </Button>
-              <Button onClick={() => setIsManualModalOpen(true)} disabled={isSaving}>
-                <Plus className="w-4 h-4 mr-2" />
-                Add Question
-              </Button>
-            </div>
+      <div className="space-y-5">
+        <div className="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-heading text-2xl font-semibold text-foreground">
+              Manage questions
+            </h2>
+            <QuestionStatsSummary questions={questions} />
           </div>
 
-          <div
-            className={`flex flex-wrap items-center gap-4 p-4 rounded-lg border transition-all duration-200 ${
-              selectedIds.size > 0
-                ? 'bg-accent/5 border-accent/20 shadow-sm'
-                : 'bg-primary/5 border-primary/10'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground/70">Filter:</span>
-              <select
-                value={filterType}
-                onChange={(e) => {
-                  setFilterType(e.target.value);
-                  setSelectedIds(new Set());
-                }}
-                className="h-9 rounded-md border border-border bg-secondary text-sm px-3 focus:outline-none focus:ring-2 focus:ring-accent/50 text-foreground"
-              >
-                <option value="ALL">All Types</option>
-                <option value={QType.MCQ}>Multiple Choice</option>
-                <option value={QType.CODING}>Coding</option>
-                <option value={QType.ESSAY}>Essay</option>
-                <option value={QType.LISTENING}>Listening</option>
-                <option value={QType.SPEAKING}>Speaking</option>
-              </select>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => setIsAiModalOpen(true)}
+              disabled={isSaving}
+              className="h-9 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d]"
+            >
+              <Wand2 className="mr-1.5 h-3.5 w-3.5" />
+              Generate with AI
+            </Button>
+            <Button
+              onClick={() => setIsManualAiModalOpen(true)}
+              disabled={isSaving}
+              className="h-9 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d]"
+            >
+              <Wand2 className="mr-1.5 h-3.5 w-3.5" />
+              Generate with prompt
+            </Button>
+            <Button
+              onClick={() => setIsManualModalOpen(true)}
+              disabled={isSaving}
+              className="h-9 rounded-lg px-3.5 text-[12px]"
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              Add question
+            </Button>
+          </div>
+        </div>
 
-            {selectedIds.size > 0 && (
-              <>
-                <div className="h-8 w-px bg-primary/20 mx-2" />
+        <div
+          className={`flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 transition-all ${
+            selectedIds.size > 0 ? 'bg-muted/60' : 'bg-card'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-foreground/70">Filter:</span>
+            <select
+              value={filterType}
+              onChange={(e) => {
+                setFilterType(e.target.value);
+                setSelectedIds(new Set());
+              }}
+              className="h-9 cursor-pointer rounded-lg border border-border bg-background px-3 text-[12px] text-foreground focus:border-primary focus:outline-none"
+            >
+              <option value="ALL">All Types</option>
+              <option value={QType.MCQ}>Multiple Choice</option>
+              <option value={QType.CODING}>Coding</option>
+              <option value={QType.ESSAY}>Essay</option>
+              <option value={QType.LISTENING}>Listening</option>
+              <option value={QType.SPEAKING}>Speaking</option>
+            </select>
+          </div>
 
-                <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
-                  <span className="text-sm font-medium text-foreground/70 hidden sm:inline">
-                    Bulk Points:
-                  </span>
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="Pts"
-                    value={bulkPoints}
-                    onChange={(e) => setBulkPoints(e.target.value)}
-                    className="h-9 w-24 rounded-md border border-border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 bg-secondary"
-                  />
-                  <Button
-                    size="sm"
-                    onClick={handleBulkUpdatePoints}
-                    disabled={isBulkUpdating || !bulkPoints}
-                    className="h-9 bg-purple-600 hover:bg-purple-700 text-white shadow-sm"
-                  >
-                    {isBulkUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Set Points'}
-                  </Button>
-                </div>
+          {selectedIds.size > 0 && (
+            <>
+              <div className="h-8 w-px bg-primary/20 mx-2" />
 
-                <div className="flex-1" />
-
+              <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
+                <span className="text-sm font-medium text-foreground/70 hidden sm:inline">
+                  Bulk Points:
+                </span>
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="Pts"
+                  value={bulkPoints}
+                  onChange={(e) => setBulkPoints(e.target.value)}
+                  className="h-9 w-24 rounded-lg border border-border bg-background px-3 text-[12px] focus:border-primary focus:outline-none"
+                />
                 <Button
                   size="sm"
-                  variant="destructive"
-                  onClick={handleBulkDelete}
-                  disabled={isSaving}
-                  className="h-9 bg-red-600 hover:bg-red-700 text-white border-0 shadow-sm animate-in fade-in slide-in-from-right-2 duration-300"
+                  onClick={handleBulkUpdatePoints}
+                  disabled={isBulkUpdating || !bulkPoints}
+                  className="h-9 rounded-lg px-3 text-[12px]"
                 >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Delete Selected ({selectedIds.size})
+                  {isBulkUpdating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Set points'}
                 </Button>
-              </>
-            )}
-          </div>
+              </div>
+
+              <div className="flex-1" />
+
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={handleBulkDelete}
+                disabled={isSaving}
+                className="h-9 rounded-lg px-3 text-[12px]"
+              >
+                <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                Delete selected ({selectedIds.size})
+              </Button>
+            </>
+          )}
         </div>
 
         <QuestionList

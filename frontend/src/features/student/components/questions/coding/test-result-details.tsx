@@ -93,7 +93,7 @@ export default function TestResultDetails({ testResults, isSubmitMode }: TestRes
             </div>
             <div className="px-3 py-1.5 rounded bg-gray-800 border border-gray-700 text-xs text-muted-foreground font-mono">
               <span className="text-muted-foreground mr-2">Space:</span>
-              <span className="text-blue-400 font-bold">
+              <span className="text-primary font-bold">
                 {testResults.complexity.spaceComplexity}
               </span>
             </div>

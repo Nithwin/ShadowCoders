@@ -33,6 +33,7 @@ export type ApiResponse = {
 
 /** Tabs used to filter the exam list by availability. */
 export const FILTERS = [
+  { key: 'ALL', label: 'All' },
   { key: 'UPCOMING', label: 'Upcoming' },
   { key: 'LIVE', label: 'Live' },
   { key: 'COMPLETED', label: 'Completed' },

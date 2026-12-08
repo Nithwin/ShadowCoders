@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 
@@ -26,6 +27,12 @@ export default function Modal({
   size = 'md',
   maxHeight = '90vh',
 }: ModalProps) {
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setPortalContainer(document.getElementById('admin-root'));
+  }, []);
+
   const sizeClasses = {
     sm: 'max-w-md',
     md: 'max-w-lg',
@@ -36,7 +43,7 @@ export default function Modal({
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
+      <Dialog.Portal container={portalContainer ?? undefined}>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <Dialog.Content
           className={`fixed left-[50%] top-[50%] z-50 w-full ${sizeClasses[size]} translate-x-[-50%] translate-y-[-50%] gap-0 border border-border bg-secondary shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-lg overflow-hidden flex flex-col`}
@@ -44,7 +51,7 @@ export default function Modal({
         >
           {/* Sticky Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-primary/10 bg-secondary flex-shrink-0">
-            <Dialog.Title className="text-2xl font-bold font-alan-sans text-foreground">
+            <Dialog.Title className="font-heading text-2xl font-semibold text-foreground">
               {title}
             </Dialog.Title>
             <Dialog.Close asChild>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Poppins } from 'next/font/google';
+import { Inter, Poppins, IBM_Plex_Sans, Newsreader } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
 import { AuthProvider } from '@/providers/auth-context';
@@ -22,6 +22,22 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
+  preload: false,
+});
+
+const plexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-plex-sans',
+  preload: false,
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-newsreader',
   preload: false,
 });
 
@@ -83,7 +99,7 @@ export default function RootLayout({
         <meta httpEquiv="Permissions-Policy" content="identity-credentials-get=()" />
       </head>
       <body
-        className={`${poppins.variable} ${inter.variable} ${alanSans.variable} ${aerospace.variable}`}
+        className={`${poppins.variable} ${inter.variable} ${plexSans.variable} ${newsreader.variable} ${alanSans.variable} ${aerospace.variable}`}
       >
         <ConsoleErrorSuppressor />
         <AuthProvider>

@@ -65,11 +65,11 @@ export function EditMcqFields({
   onRemoveOption,
 }: EditMcqFieldsProps) {
   return (
-    <div className="space-y-4 border rounded-lg p-4 border-primary/10 bg-primary/5">
+    <div className="space-y-4 rounded-xl bg-muted/30 p-4">
       <div>
         <div className="flex justify-between items-center mb-3">
           <label className="block text-sm font-semibold text-foreground">
-            Options <span className="text-red-500">*</span>
+            Options <span className="text-destructive">*</span>
             <span className="ml-2 text-xs font-normal text-foreground/60">
               ({optionFields.length} option{optionFields.length !== 1 ? 's' : ''})
             </span>
@@ -92,7 +92,7 @@ export function EditMcqFields({
             return (
               <div
                 key={field.id}
-                className="flex gap-2 items-start p-3 border border-border rounded-lg bg-secondary/50 hover:border-ring transition-colors"
+                className="flex items-start gap-2 rounded-lg bg-background/60 p-3 transition-colors"
               >
                 <div className="flex-1 min-w-0">
                   <Input
@@ -107,7 +107,7 @@ export function EditMcqFields({
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
                     correctOptionIds.includes(optionId)
                       ? 'bg-primary text-white hover:bg-primary/90'
-                      : 'bg-primary/10 text-foreground hover:bg-primary/20'
+                      : 'bg-background text-foreground hover:bg-primary/20'
                   }`}
                 >
                   {correctOptionIds.includes(optionId) ? '✓ Correct' : 'Mark Correct'}
@@ -116,7 +116,7 @@ export function EditMcqFields({
                   type="button"
                   onClick={() => onRemoveOption(index)}
                   disabled={optionFields.length <= 2}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
+                  className="p-2 text-destructive hover:bg-destructive/10 rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
                   title={optionFields.length <= 2 ? 'Minimum 2 options required' : 'Remove option'}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -126,10 +126,10 @@ export function EditMcqFields({
           })}
         </div>
         {'options' in errors && errors.options && (
-          <p className="mt-2 text-sm text-red-500">{String(errors.options.message ?? '')}</p>
+          <p className="mt-2 text-sm text-destructive">{String(errors.options.message ?? '')}</p>
         )}
         {'correctOptionIds' in errors && errors.correctOptionIds && (
-          <p className="mt-2 text-sm text-red-500">
+          <p className="mt-2 text-sm text-destructive">
             {String(errors.correctOptionIds.message ?? '')}
           </p>
         )}
@@ -177,7 +177,7 @@ export function EditCodingFields({
   onRemoveTestcase,
 }: EditCodingFieldsProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-primary/10 pt-6">
+    <div className="grid grid-cols-1 gap-8 pt-6 lg:grid-cols-2">
       <div className="space-y-6">
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
@@ -186,7 +186,7 @@ export function EditCodingFields({
           <textarea
             {...register('starterCode')}
             rows={12}
-            className="flex w-full rounded-md border border-border bg-primary/10 px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[250px]"
+            className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-y min-h-[250px]"
             placeholder="function solution() {&#10;  // Your code here&#10;}"
           />
           <p className="mt-1 text-xs text-foreground/60">
@@ -206,10 +206,10 @@ export function EditCodingFields({
                   key={keyword}
                   type="button"
                   onClick={() => onToggleForbiddenKeyword(keyword)}
-                  className={`px-2.5 py-1 rounded-md text-xs border transition-colors ${
+                  className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
                     isSelected
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-primary/5 text-foreground/80 border-primary/20 hover:bg-primary/10'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted/60 text-foreground hover:bg-muted'
                   }`}
                 >
                   {keyword}
@@ -231,7 +231,7 @@ export function EditCodingFields({
       <div className="space-y-4 flex flex-col h-full">
         <div className="flex justify-between items-center">
           <label className="block text-sm font-semibold text-foreground">
-            Test Cases <span className="text-red-500">*</span>
+            Test Cases <span className="text-destructive">*</span>
             <span className="ml-2 text-xs font-normal text-foreground/60">
               ({testcaseFields.length} test case{testcaseFields.length !== 1 ? 's' : ''})
             </span>
@@ -242,12 +242,9 @@ export function EditCodingFields({
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto max-h-[600px] custom-scrollbar pr-2 space-y-4 bg-primary/5 p-4 rounded-lg border border-border">
+        <div className="flex-1 space-y-4 overflow-y-auto rounded-xl bg-muted/30 p-4 max-h-[600px] custom-scrollbar pr-2">
           {testcaseFields.map((field, index) => (
-            <div
-              key={field.id}
-              className="border border-border rounded-lg p-4 bg-secondary shadow-sm space-y-3 hover:border-ring transition-colors"
-            >
+            <div key={field.id} className="rounded-xl bg-background/60 p-4 space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-sm font-semibold text-foreground">
                   Test Case {index + 1}
@@ -260,7 +257,7 @@ export function EditCodingFields({
                 <button
                   type="button"
                   onClick={() => onRemoveTestcase(index)}
-                  className="p-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
+                  className="p-1.5 text-destructive hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
                   title="Remove test case"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -274,7 +271,7 @@ export function EditCodingFields({
                   <textarea
                     {...register(`testcases.${index}.input`)}
                     rows={3}
-                    className="flex w-full rounded-md border border-border bg-secondary px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+                    className="flex w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
                     placeholder="Enter input (e.g., '5\n10')"
                   />
                 </div>
@@ -285,12 +282,12 @@ export function EditCodingFields({
                   <textarea
                     {...register(`testcases.${index}.expectedOutput`)}
                     rows={3}
-                    className="flex w-full rounded-md border border-border bg-secondary px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
+                    className="flex w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono text-foreground placeholder:text-foreground/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 resize-none"
                     placeholder="Enter expected output"
                   />
                 </div>
               </div>
-              <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-primary/5">
+              <div className="flex items-center justify-between flex-wrap gap-2 pt-2">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -315,13 +312,13 @@ export function EditCodingFields({
             </div>
           ))}
           {testcaseFields.length === 0 && (
-            <div className="text-center py-12 border-2 border-dashed border-primary/20 rounded-lg text-foreground/60 text-sm">
+            <div className="text-center rounded-xl bg-muted/30 py-12 text-foreground/60 text-sm">
               No test cases yet. Click &quot;Add Test Case&quot; to add one.
             </div>
           )}
         </div>
         {'testcases' in errors && errors.testcases && (
-          <p className="mt-2 text-sm text-red-500">{String(errors.testcases.message ?? '')}</p>
+          <p className="mt-2 text-sm text-destructive">{String(errors.testcases.message ?? '')}</p>
         )}
       </div>
     </div>
@@ -349,7 +346,7 @@ export function EditEssayFields({ register, errors }: EditEssayFieldsProps) {
       </label>
       <Input type="number" min="1" {...register('wordLimit')} placeholder="e.g. 500" />
       {'wordLimit' in errors && errors.wordLimit && (
-        <p className="mt-1 text-sm text-red-500">{String(errors.wordLimit.message ?? '')}</p>
+        <p className="mt-1 text-sm text-destructive">{String(errors.wordLimit.message ?? '')}</p>
       )}
     </div>
   );

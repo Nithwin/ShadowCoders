@@ -4,38 +4,27 @@ import { useState, useEffect, useRef } from 'react';
 import { api } from '@/lib/api';
 import { useParams } from 'next/navigation';
 import {
-  ArrowLeft,
   Search,
   Loader2,
   Eye,
   Download,
-  X,
-  Code,
   FileText,
   CheckCircle2,
   XCircle,
-  Volume2,
   Play,
-  Pause,
   User,
   Clock,
-  Award,
   TrendingUp,
-  Users,
-  Calendar,
   ChevronLeft,
   ChevronRight,
-  Filter,
-  BarChart3,
   RefreshCw,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useToastNotification } from '@/providers/toast-context';
 
-import { QType } from '@/types';
 import { useDebouncedCallback } from 'use-debounce';
-import { PageTitle } from '@/components/ui/page-title';
+import { cn } from '@/lib/utils';
 
 type Attempt = {
   id: string;
@@ -65,6 +54,10 @@ type ApiResponse = {
   meta: ApiMeta;
 };
 
+/** Shared bordered surface matching the admin reference. */
+const CARD =
+  'rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.35)]';
+
 /**
  * Per-exam submissions dashboard with search, statistics, pagination and
  * per-attempt resume/reset/re-evaluate actions.
@@ -84,25 +77,12 @@ export default function ExamSubmissionsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [examTitle, setExamTitle] = useState<string>('');
-  const [isExporting, setIsExporting] = useState(false);
   const isInitialLoad = useRef(true);
 
   const debouncedSetSearch = useDebouncedCallback((query: string) => {
     setSearchQuery(query);
-    setCurrentPage(1); // Reset to page 1 on new search
+    setCurrentPage(1);
   }, 500);
-
-  const fetchExamTitle = async () => {
-    try {
-      const res = await api.get(`/admin/exams/${examId}`);
-      setExamTitle(res.data.title);
-    } catch (err) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error('Error fetching exam title:', err);
-      }
-    }
-  };
 
   const fetchAttempts = async () => {
     if (isInitialLoad.current) {
@@ -139,7 +119,6 @@ export default function ExamSubmissionsPage() {
   useEffect(() => {
     if (examId) {
       fetchAttempts();
-      fetchExamTitle();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [examId, currentPage, searchQuery]);
@@ -158,19 +137,6 @@ export default function ExamSubmissionsPage() {
       hour: '2-digit',
       minute: '2-digit',
     });
-  };
-
-  const formatScore = (score: number | string | null, maxScore: number | string | null): string => {
-    if (score === null || maxScore === null) return 'Not graded';
-    const scoreNum = typeof score === 'string' ? parseFloat(score) : score;
-    const maxScoreNum = typeof maxScore === 'string' ? parseFloat(maxScore) : maxScore;
-    if (isNaN(scoreNum) || isNaN(maxScoreNum)) return 'Not graded';
-
-    const roundedScore = Math.round(scoreNum);
-    const roundedMax = Math.round(maxScoreNum);
-
-    const percentage = Math.round((scoreNum / maxScoreNum) * 100);
-    return `${roundedScore} / ${roundedMax} (${percentage}%)`;
   };
 
   const getScorePercentage = (
@@ -212,21 +178,20 @@ export default function ExamSubmissionsPage() {
     switch (status) {
       case 'SUBMITTED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-primary/20 to-accent-brand/20 text-primary border border-border rounded-full text-xs font-semibold shadow-sm">
-            <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
+          <span className="inline-flex items-center rounded-md bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
             Submitted
           </span>
         );
       case 'IN_PROGRESS':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-700 border border-border rounded-full text-xs font-semibold shadow-sm">
-            <Clock className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning">
+            <Clock className="h-3 w-3" />
             In Progress
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-gray-500/20 to-slate-500/20 text-foreground border border-border rounded-full text-xs font-semibold shadow-sm">
+          <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
             {status}
           </span>
         );
@@ -234,71 +199,49 @@ export default function ExamSubmissionsPage() {
   };
 
   return (
-    <div className="text-foreground min-h-screen bg-background">
-      {/* Header Section */}
-      <div className="mb-8">
-        <Link
-          href="/admin/dashboard"
-          className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground mb-6 transition-colors group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Back to Dashboard
-        </Link>
-        <div className="mb-6">
-          <div className="flex justify-between items-start mb-3">
-            <div>
-              <PageTitle className="mb-3">Exam Submissions</PageTitle>
-              <p className="text-lg text-foreground/70 font-medium">{examTitle || 'Loading...'}</p>
-            </div>
-            <Link
-              href={`/admin/exams/${examId}/analytics`}
-              className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-            >
-              <BarChart3 className="w-5 h-5" />
-              <span className="font-semibold">View Analytics</span>
-            </Link>
-          </div>
-        </div>
-
+    <div className="space-y-6 text-foreground">
+      <div className="space-y-6">
         {/* Stats Cards */}
         {!isLoading && attempts.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <div className="surface-card p-5">
-              <div className="flex items-center justify-between mb-2">
-                <Users className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">{stats.total}</p>
-              <p className="text-sm text-foreground/60 font-medium">Total Submissions</p>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className={cn(CARD, 'px-4 py-4')}>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Total submissions
+              </span>
+              <span className="mt-1 block font-heading text-[26px] font-bold leading-none tracking-tight text-foreground">
+                {stats.total}
+              </span>
             </div>
-            <div className="bg-gradient-to-br from-primary/10 to-accent-brand/5 rounded-xl p-5 border border-border shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-              <div className="flex items-center justify-between mb-2">
-                <CheckCircle2 className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">{stats.submitted}</p>
-              <p className="text-sm text-foreground/60 font-medium">Submitted</p>
+            <div className={cn(CARD, 'px-4 py-4')}>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Submitted
+              </span>
+              <span className="mt-1 block font-heading text-[26px] font-bold leading-none tracking-tight text-success">
+                {stats.submitted}
+              </span>
             </div>
-            <div className="surface-card p-5">
-              <div className="flex items-center justify-between mb-2">
-                <Clock className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">{stats.inProgress}</p>
-              <p className="text-sm text-foreground/60 font-medium">In Progress</p>
+            <div className={cn(CARD, 'px-4 py-4')}>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                In progress
+              </span>
+              <span className="mt-1 block font-heading text-[26px] font-bold leading-none tracking-tight text-warning">
+                {stats.inProgress}
+              </span>
             </div>
-            <div className="surface-card p-5">
-              <div className="flex items-center justify-between mb-2">
-                <Award className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <p className="text-3xl font-bold text-foreground mb-1">
+            <div className={cn(CARD, 'px-4 py-4')}>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Average score
+              </span>
+              <span className="mt-1 block font-heading text-[26px] font-bold leading-none tracking-tight text-foreground">
                 {isNaN(stats.averageScore) ? '0' : stats.averageScore.toFixed(1)}%
-              </p>
-              <p className="text-sm text-foreground/60 font-medium">Average Score</p>
+              </span>
             </div>
           </div>
         )}
 
         {/* Search & Filters */}
-        <div className="flex flex-col md:flex-row justify-between gap-4 mb-6">
-          <div className="relative flex-1 max-w-md">
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(27,36,48,0.04)] md:flex-row md:items-center">
+          <div className="relative w-full md:w-80">
             <input
               type="text"
               placeholder="Search by student name or email..."
@@ -316,29 +259,29 @@ export default function ExamSubmissionsPage() {
                 }
               }}
               autoComplete="off"
-              className="w-full pl-11 pr-4 py-3 rounded-xl bg-secondary border border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all shadow-sm hover:shadow-md"
+              className="h-9 w-full rounded-lg border border-border bg-background/50 pl-9 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-primary focus:bg-card focus:outline-none"
             />
-            <Search className="w-5 h-5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-2">
             <Button
               onClick={fetchAttempts}
               disabled={isLoading}
-              className="rounded-xl border border-border bg-secondary px-4 py-3 text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
+              className="h-9 rounded-lg border border-border bg-card px-3 text-foreground shadow-[0_1px_2px_rgba(27,36,48,0.04)] transition-colors hover:bg-background"
               title="Refresh Submissions"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={cn('h-3.5 w-3.5', isLoading && 'animate-spin')} />
             </Button>
             <Link href={`/admin/export?examId=${examId}`}>
-              <Button className="rounded-xl bg-primary px-6 py-3 text-primary-foreground transition-colors hover:bg-primary/90">
-                <Download className="w-4 h-4 mr-2" />
-                Export Data
+              <Button className="h-9 rounded-lg bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                <Download className="mr-1.5 h-3.5 w-3.5" />
+                Export data
               </Button>
             </Link>
             <Link href={`/admin/exams/${examId}/re-evaluation`}>
-              <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 px-6 py-3 rounded-xl">
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Bulk Re-eval
+              <Button className="h-9 rounded-lg border border-border bg-card px-3.5 text-[12px] font-medium text-foreground transition-colors hover:bg-background">
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                Bulk re-eval
               </Button>
             </Link>
           </div>
@@ -360,18 +303,18 @@ export default function ExamSubmissionsPage() {
           </div>
         )}
         {error && (
-          <div className="p-6 bg-red-50 border-2 border-red-200 rounded-xl text-red-800 shadow-lg">
+          <div className="rounded-2xl bg-destructive/10 p-5 text-destructive">
             <div className="flex items-center gap-2">
-              <XCircle className="w-5 h-5" />
+              <XCircle className="h-5 w-5" />
               <p className="font-semibold">{error}</p>
             </div>
           </div>
         )}
         {!isLoading && !error && attempts.length === 0 && (
-          <div className="p-16 text-center bg-secondary rounded-xl border-2 border-dashed border-primary/20">
-            <FileText className="w-20 h-20 mx-auto mb-4 text-foreground/30" />
-            <p className="text-xl font-semibold text-foreground mb-2">No submissions found</p>
-            <p className="text-sm text-foreground/60">
+          <div className={cn(CARD, 'p-12 text-center')}>
+            <FileText className="mx-auto mb-4 h-16 w-16 text-muted-foreground/30" />
+            <p className="mb-2 text-xl font-semibold text-foreground">No submissions found</p>
+            <p className="text-sm text-muted-foreground">
               {searchQuery
                 ? 'No submissions match your search criteria.'
                 : 'No students have attempted this exam yet.'}
@@ -388,31 +331,34 @@ export default function ExamSubmissionsPage() {
               return (
                 <div
                   key={attempt.id}
-                  className="group bg-secondary rounded-2xl shadow-lg hover:shadow-2xl border border-border hover:border-ring transition-all duration-300 overflow-hidden hover:scale-[1.02]"
+                  className={cn(
+                    CARD,
+                    'group overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_14px_rgba(16,24,40,0.12)]',
+                  )}
                 >
                   {/* Card Header */}
-                  <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-5 border-b border-primary/10">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <User className="w-4 h-4 text-foreground" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-bold text-foreground truncate">
+                  <div className="bg-muted/40 p-5">
+                    <div className="mb-3 flex items-start justify-between">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex items-center gap-2">
+                          <User className="h-4 w-4 text-muted-foreground" />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-bold text-foreground">
                               {attempt.student.name}
                             </p>
-                            <p className="text-sm text-foreground/60 truncate">
+                            <p className="truncate text-sm text-muted-foreground">
                               {attempt.student.email}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 ml-11">
+                        <div className="ml-6 flex items-center gap-2">
                           {attempt.student.reg_no && (
-                            <p className="text-xs text-foreground/50 font-medium">
+                            <p className="text-xs font-medium text-muted-foreground">
                               Reg: {attempt.student.reg_no}
                             </p>
                           )}
                           {attempt.attemptNo && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 border border-blue-300 rounded-md text-xs font-bold">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-info/10 px-2 py-0.5 text-xs font-bold text-info">
                               Attempt #{attempt.attemptNo}
                             </span>
                           )}
@@ -423,12 +369,12 @@ export default function ExamSubmissionsPage() {
                   </div>
 
                   {/* Card Body */}
-                  <div className="p-5 space-y-4">
+                  <div className="space-y-4 p-5">
                     {/* Score Section */}
                     <div>
                       {attempt.score !== null && attempt.maxScore !== null ? (
                         <>
-                          <div className="flex items-center justify-between mb-2">
+                          <div className="mb-2 flex items-center justify-between">
                             <span className="text-sm font-semibold text-foreground/70">Score</span>
                             <span className="text-lg font-bold text-foreground">
                               {Math.round(
@@ -444,45 +390,47 @@ export default function ExamSubmissionsPage() {
                               )}
                             </span>
                           </div>
-                          <div className="w-full bg-primary/10 rounded-full h-3 overflow-hidden shadow-inner">
+                          <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
                             <div
-                              className={`h-3 rounded-full bg-gradient-to-r ${scoreColor} transition-all duration-500 flex items-center justify-end pr-2`}
+                              className={`flex h-3 items-center justify-end rounded-full bg-gradient-to-r pr-2 ${scoreColor} transition-all duration-500`}
                               style={{ width: `${Math.max(scorePercentage, 5)}%` }}
                             >
                               {scorePercentage > 15 && (
-                                <span className="text-white text-xs font-bold">
+                                <span className="text-xs font-bold text-white">
                                   {scorePercentage}%
                                 </span>
                               )}
                             </div>
                           </div>
                           {scorePercentage <= 15 && (
-                            <p className="text-xs font-semibold mt-1 text-foreground/60 ml-2">
+                            <p className="ml-2 mt-1 text-xs font-semibold text-muted-foreground">
                               {scorePercentage}%
                             </p>
                           )}
                         </>
                       ) : (
-                        <div className="text-center py-3">
-                          <p className="text-sm font-medium text-foreground/60">Not graded yet</p>
+                        <div className="py-3 text-center">
+                          <p className="text-sm font-medium text-muted-foreground">
+                            Not graded yet
+                          </p>
                         </div>
                       )}
                     </div>
 
                     {/* Timeline */}
-                    <div className="space-y-2 pt-2 border-t border-primary/10">
+                    <div className="space-y-2 rounded-xl bg-muted/40 p-3">
                       <div className="flex items-center gap-2 text-sm">
-                        <Clock className="w-4 h-4 text-foreground/50" />
-                        <span className="text-foreground/70">Started:</span>
-                        <span className="text-foreground font-medium ml-auto">
+                        <Clock className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-muted-foreground">Started:</span>
+                        <span className="ml-auto font-medium text-foreground">
                           {formatDate(attempt.startedAt)}
                         </span>
                       </div>
                       {attempt.submittedAt && (
                         <div className="flex items-center gap-2 text-sm">
-                          <CheckCircle2 className="w-4 h-4 text-primary" />
-                          <span className="text-foreground/70">Submitted:</span>
-                          <span className="text-foreground font-medium ml-auto">
+                          <CheckCircle2 className="h-4 w-4 text-success" />
+                          <span className="text-muted-foreground">Submitted:</span>
+                          <span className="ml-auto font-medium text-foreground">
                             {formatDate(attempt.submittedAt)}
                           </span>
                         </div>
@@ -491,26 +439,26 @@ export default function ExamSubmissionsPage() {
                   </div>
 
                   {/* Card Footer */}
-                  <div className="p-5 bg-primary/5 border-t border-primary/10 flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 bg-muted/30 p-5">
                     <div className="flex gap-2">
                       <Link
                         href={`/admin/exams/${examId}/submissions/${attempt.id}`}
                         className="flex-1"
                       >
-                        <Button className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white border-0 shadow-md hover:shadow-lg transition-all duration-300 rounded-xl py-2.5">
-                          <Eye className="w-4 h-4 mr-2" />
+                        <Button className="w-full rounded-xl bg-primary py-2.5 text-primary-foreground transition-colors hover:bg-primary/90">
+                          <Eye className="mr-2 h-4 w-4" />
                           View
                         </Button>
                       </Link>
                       <Link href={`/admin/attempts/${attempt.id}/grade`} className="flex-1">
-                        <Button className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-secondary border-0 shadow-md hover:shadow-lg transition-all duration-300 rounded-xl py-2.5">
+                        <Button className="w-full rounded-xl bg-primary/10 py-2.5 text-primary transition-colors hover:bg-primary/20">
                           Grade
                         </Button>
                       </Link>
                     </div>
 
                     {/* Admin Actions: Resume / Reattempt */}
-                    <div className="flex gap-2 pt-2 border-t border-primary/5">
+                    <div className="flex gap-2 pt-1">
                       <Button
                         onClick={async () => {
                           if (
@@ -530,10 +478,10 @@ export default function ExamSubmissionsPage() {
                             toast.error(e.response?.data?.message || 'Failed to resume');
                           }
                         }}
-                        variant="outline"
-                        className="flex-1 border-yellow-500/50 text-yellow-600 hover:bg-yellow-50"
+                        variant="ghost"
+                        className="flex-1 rounded-xl bg-warning/10 text-warning hover:bg-warning/20"
                       >
-                        <Play className="w-4 h-4 mr-2" />
+                        <Play className="mr-2 h-4 w-4" />
                         Resume
                       </Button>
 
@@ -556,10 +504,10 @@ export default function ExamSubmissionsPage() {
                             toast.error(e.response?.data?.message || 'Failed to reset');
                           }
                         }}
-                        variant="outline"
-                        className="flex-1 border-red-500/50 text-red-600 hover:bg-red-50"
+                        variant="ghost"
+                        className="flex-1 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive/20"
                       >
-                        <RefreshCw className="w-4 h-4 mr-2" />
+                        <RefreshCw className="mr-2 h-4 w-4" />
                         Reattempt
                       </Button>
 
@@ -579,10 +527,10 @@ export default function ExamSubmissionsPage() {
                             toast.error(e.response?.data?.message || 'Failed to re-evaluate');
                           }
                         }}
-                        variant="outline"
-                        className="flex-1 border-purple-500/50 text-purple-600 hover:bg-purple-50"
+                        variant="ghost"
+                        className="flex-1 rounded-xl bg-info/10 text-info hover:bg-info/20"
                       >
-                        <RefreshCw className="w-4 h-4 mr-2" />
+                        <RefreshCw className="mr-2 h-4 w-4" />
                         Re-eval
                       </Button>
                     </div>
@@ -596,26 +544,26 @@ export default function ExamSubmissionsPage() {
 
       {/* Pagination */}
       {meta && meta.totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mt-8 pt-6 border-t border-primary/10">
-          <div className="flex items-center gap-2 text-sm text-foreground/70">
-            <TrendingUp className="w-4 h-4 text-foreground/50" />
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 pt-2 sm:flex-row">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
             <span className="font-medium">
               Showing page <span className="font-bold text-foreground">{meta.page}</span> of{' '}
               <span className="font-bold text-foreground">{meta.totalPages}</span>
             </span>
-            <span className="text-foreground/50">•</span>
-            <span className="text-foreground/60">{meta.totalCount} total submissions</span>
+            <span className="text-muted-foreground/50">•</span>
+            <span className="text-muted-foreground">{meta.totalCount} total submissions</span>
           </div>
           <div className="flex items-center gap-2">
             <Button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="flex items-center gap-2 px-4 py-2 bg-secondary border border-border hover:border-primary/40 hover:bg-primary/5 text-foreground rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+              className="flex items-center gap-2 rounded-xl bg-muted px-4 py-2 text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="h-4 w-4" />
               Previous
             </Button>
-            <div className="px-4 py-2 bg-primary/10 rounded-xl border border-border">
+            <div className="rounded-xl bg-muted px-4 py-2">
               <span className="text-sm font-bold text-foreground">
                 {currentPage} / {meta.totalPages}
               </span>
@@ -623,10 +571,10 @@ export default function ExamSubmissionsPage() {
             <Button
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === (meta?.totalPages || 1)}
-              className="flex items-center gap-2 px-4 py-2 bg-secondary border border-border hover:border-primary/40 hover:bg-primary/5 text-foreground rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+              className="flex items-center gap-2 rounded-xl bg-muted px-4 py-2 text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Next
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>

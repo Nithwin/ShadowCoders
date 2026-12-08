@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { FileText, Clock, Settings, Shield, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, FileText, Settings, Shield } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 /** Identifier of an exam form tab. */
 export type TabId = 'basic' | 'timing' | 'settings' | 'security';
@@ -13,18 +13,18 @@ interface Tab {
   description: string;
 }
 
-const tabs: Tab[] = [
+const TABS: Tab[] = [
   {
     id: 'basic',
-    label: 'Basic Info',
+    label: 'Basic info',
     icon: FileText,
-    description: 'Exam title and description',
+    description: 'Title and description',
   },
   {
     id: 'timing',
-    label: 'Schedule & Timing',
+    label: 'Schedule & timing',
     icon: Clock,
-    description: 'Dates, duration, and timing modes',
+    description: 'Dates, duration, and timing mode',
   },
   {
     id: 'settings',
@@ -36,29 +36,29 @@ const tabs: Tab[] = [
     id: 'security',
     label: 'Security',
     icon: Shield,
-    description: 'Attempts and tab switch limits',
+    description: 'Attempts and tab-switch limits',
   },
 ];
 
 interface ExamFormTabsProps {
+  /** Currently active form step. */
   activeTab: TabId;
+  /** Called when a step is selected. */
   onTabChange: (tab: TabId) => void;
+  /** Per-step error flags. */
   errors?: Partial<Record<TabId, boolean>>;
+  /** Per-step completion flags. */
   completed?: Partial<Record<TabId, boolean>>;
+  /** Steps the user has visited. */
   visitedTabs?: Set<TabId>;
 }
 
 /**
- * Step navigation for the exam form with per-tab error, completion and visited
- * indicators.
+ * Vertical step navigation for the exam settings form. Each item shows its
+ * completion or error state so the whole form is scannable at a glance.
  *
  * @param props - Component props.
- * @param props.activeTab - Currently active tab.
- * @param props.onTabChange - Called when a tab is selected.
- * @param props.errors - Per-tab error flags.
- * @param props.completed - Per-tab completion flags.
- * @param props.visitedTabs - Tabs the user has already visited.
- * @returns The exam form tab navigation.
+ * @returns The exam form step navigation.
  */
 export function ExamFormTabs({
   activeTab,
@@ -68,74 +68,63 @@ export function ExamFormTabs({
   visitedTabs = new Set(),
 }: ExamFormTabsProps) {
   return (
-    <div className="mb-8">
-      {/* Tab Navigation */}
-      <div className="border-b border-primary/10">
-        <nav className="flex space-x-1 overflow-x-auto" aria-label="Exam form sections">
-          {tabs.map((tab, index) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            const hasError = errors[tab.id];
-            const isCompleted = completed[tab.id];
-            const isVisited = visitedTabs.has(tab.id);
+    <aside aria-label="Exam form sections" className="rounded-xl bg-muted/40 p-2">
+      <nav className="flex gap-1 overflow-x-auto lg:flex-col">
+        {TABS.map((tab, index) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          const hasError = errors[tab.id];
+          const isCompleted = completed[tab.id];
+          const isVisited = visitedTabs.has(tab.id);
 
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onTabChange(tab.id)}
-                className={`
-                  group relative flex items-center gap-2 px-4 py-3 text-sm font-medium transition-all
-                  border-b-2 whitespace-nowrap
-                  ${
-                    isActive
-                      ? 'border-primary text-foreground bg-primary/5'
-                      : 'border-transparent text-foreground/60 hover:text-foreground hover:bg-primary/5'
-                  }
-                `}
-                aria-current={isActive ? 'page' : undefined}
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onTabChange(tab.id)}
+              aria-current={isActive ? 'step' : undefined}
+              className={cn(
+                'flex min-w-[150px] flex-1 items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors lg:min-w-0 lg:flex-none',
+                isActive ? 'bg-card text-primary' : 'text-muted-foreground hover:bg-card/60',
+              )}
+            >
+              <span
+                className={cn(
+                  'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+                  isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground',
+                )}
               >
-                <Icon
-                  className={`w-4 h-4 ${isActive ? 'text-foreground' : 'text-foreground/60 group-hover:text-foreground'}`}
-                />
-                <span>{tab.label}</span>
+                {index + 1}
+              </span>
 
-                {/* Status Indicators */}
-                {hasError && (
-                  <AlertCircle className="w-4 h-4 text-red-500" aria-label="Has errors" />
-                )}
-                {isCompleted && !isActive && !hasError && (
-                  <CheckCircle2 className="w-4 h-4 text-primary" aria-label="Completed" />
-                )}
-                {!isCompleted && isVisited && !isActive && !hasError && (
-                  <div
-                    className="w-2 h-2 rounded-full bg-amber-500"
-                    aria-label="Visited"
-                    title="Section visited"
-                  />
-                )}
-
-                {/* Step Number */}
+              <span className="min-w-0 flex-1">
                 <span
-                  className={`
-                  ml-1 text-xs px-1.5 py-0.5 rounded-full
-                  ${isActive ? 'bg-primary text-secondary' : 'bg-primary/10 text-foreground/60'}
-                `}
+                  className={cn(
+                    'flex items-center gap-1.5 text-[12px] font-medium',
+                    isActive ? 'text-primary' : 'text-foreground',
+                  )}
                 >
-                  {index + 1}
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  {tab.label}
                 </span>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+                <span className="mt-0.5 hidden text-[11px] leading-snug text-muted-foreground lg:block">
+                  {tab.description}
+                </span>
+              </span>
 
-      {/* Tab Description */}
-      <div className="mt-4 px-1">
-        <p className="text-sm text-foreground/70">
-          {tabs.find((t) => t.id === activeTab)?.description}
-        </p>
-      </div>
-    </div>
+              {hasError ? (
+                <AlertCircle className="mt-1 h-3.5 w-3.5 shrink-0 text-destructive" />
+              ) : isCompleted ? (
+                <CheckCircle2 className="mt-1 h-3.5 w-3.5 shrink-0 text-success" />
+              ) : isVisited ? (
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-warning" />
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
+    </aside>
   );
 }

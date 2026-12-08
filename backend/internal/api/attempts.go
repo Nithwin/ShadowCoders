@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -40,6 +41,18 @@ func (s *Server) startAttempt(w http.ResponseWriter, r *http.Request) {
 	if !s.studentCanAccessExam(examID, &student) {
 		writeError(w, http.StatusForbidden, "FORBIDDEN", "You are not assigned to this exam")
 		return
+	}
+
+	lockKey := "lock:attempt:start:" + examID + ":" + studentID
+	if s.Cache != nil {
+		locked, lockErr := s.Cache.TryLock(r.Context(), lockKey, 10*time.Second)
+		if lockErr == nil && !locked {
+			writeError(w, http.StatusConflict, "ATTEMPT_START_IN_PROGRESS", "An attempt is already being started. Please wait a moment.")
+			return
+		}
+		if lockErr == nil {
+			defer s.Cache.Unlock(context.Background(), lockKey)
+		}
 	}
 
 	var attempt models.Attempt
@@ -144,18 +157,17 @@ type answerPayload struct {
 
 func (s *Server) submitResponse(w http.ResponseWriter, r *http.Request) {
 	attemptID := chi.URLParam(r, "attemptId")
+	if !s.allowIdempotentRequest(w, r, "response", attemptID) {
+		return
+	}
 	var in struct {
-		QuestionID   string   `json:"questionId"`
+		QuestionID   string   `json:"questionId" validate:"required"`
 		Answer       any      `json:"answer"`
 		EarnedPoints *float64 `json:"earnedPoints"`
 		Verdict      *string  `json:"verdict"`
 		GradingMode  *string  `json:"gradingMode"`
 	}
-	if !decodeJSON(w, r, &in) {
-		return
-	}
-	if in.QuestionID == "" {
-		writeError(w, http.StatusBadRequest, "VALIDATION_ERROR", "questionId is required")
+	if !decodeAndValidate(w, r, &in) {
 		return
 	}
 	var a models.Attempt
@@ -312,8 +324,11 @@ func configBool(j models.JSON, key string) bool {
 }
 
 func (s *Server) submitAttempt(w http.ResponseWriter, r *http.Request) {
+	if !s.allowIdempotentRequest(w, r, "submit", chi.URLParam(r, "attemptId")) {
+		return
+	}
 	var in struct {
-		SubmissionReason string `json:"submissionReason"`
+		SubmissionReason string `json:"submissionReason" validate:"omitempty,max=500"`
 	}
 	_ = decodeJSONNoFail(r, &in)
 	s.finishAttempt(w, chi.URLParam(r, "attemptId"), true, in.SubmissionReason)

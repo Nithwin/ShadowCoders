@@ -85,18 +85,18 @@ export function CreateSectionModal({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
-            Section Title <span className="text-red-500">*</span>
+            Section Title <span className="text-destructive">*</span>
           </label>
           <Input {...register('title')} placeholder="e.g., Part 1: Multiple Choice" />
-          {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title.message}</p>}
+          {errors.title && <p className="mt-1 text-sm text-destructive">{errors.title.message}</p>}
         </div>
 
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
-            Order <span className="text-red-500">*</span>
+            Order <span className="text-destructive">*</span>
           </label>
           <Input type="number" min="1" {...register('order')} />
-          {errors.order && <p className="mt-1 text-sm text-red-500">{errors.order.message}</p>}
+          {errors.order && <p className="mt-1 text-sm text-destructive">{errors.order.message}</p>}
         </div>
 
         <div>
@@ -116,12 +116,12 @@ export function CreateSectionModal({
             </p>
           )}
           {errors.durationMins && (
-            <p className="mt-1 text-sm text-red-500">{errors.durationMins.message}</p>
+            <p className="mt-1 text-sm text-destructive">{errors.durationMins.message}</p>
           )}
         </div>
 
         {apiError && (
-          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+          <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
             <strong>Error:</strong> {apiError}
           </div>
         )}
@@ -129,7 +129,7 @@ export function CreateSectionModal({
         <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
-            className="bg-secondary border border-border text-foreground hover:bg-muted"
+            className="bg-muted text-foreground hover:bg-muted/70"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >
@@ -223,18 +223,18 @@ export function EditSectionModal({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
-            Section Title <span className="text-red-500">*</span>
+            Section Title <span className="text-destructive">*</span>
           </label>
           <Input {...register('title')} />
-          {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title.message}</p>}
+          {errors.title && <p className="mt-1 text-sm text-destructive">{errors.title.message}</p>}
         </div>
 
         <div>
           <label className="block text-sm font-semibold text-foreground mb-2">
-            Order <span className="text-red-500">*</span>
+            Order <span className="text-destructive">*</span>
           </label>
           <Input type="number" min="1" {...register('order')} />
-          {errors.order && <p className="mt-1 text-sm text-red-500">{errors.order.message}</p>}
+          {errors.order && <p className="mt-1 text-sm text-destructive">{errors.order.message}</p>}
         </div>
 
         <div>
@@ -255,7 +255,7 @@ export function EditSectionModal({
         </div>
 
         {apiError && (
-          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+          <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
             <strong>Error:</strong> {apiError}
           </div>
         )}
@@ -263,7 +263,7 @@ export function EditSectionModal({
         <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
-            className="bg-secondary border border-border text-foreground hover:bg-muted"
+            className="bg-muted text-foreground hover:bg-muted/70"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >

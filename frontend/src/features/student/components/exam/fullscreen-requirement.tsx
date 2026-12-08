@@ -71,7 +71,7 @@ export default function FullscreenRequirement({ onEnterFullscreen }: FullscreenR
 
           <button
             onClick={handleEnterFullscreen}
-            className="w-full md:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 mx-auto"
+            className="w-full md:w-auto px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 mx-auto"
           >
             <Maximize className="w-6 h-6" />
             Enter Fullscreen to Start Exam

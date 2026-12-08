@@ -162,7 +162,7 @@ function SectionHeader({
  * @returns The admin dashboard page.
  */
 export default function AdminDashboardPage() {
-  useAuth();
+  const { user } = useAuth();
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
@@ -253,20 +253,20 @@ export default function AdminDashboardPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="rounded-3xl border border-border bg-card p-7 shadow-sm md:p-9"
+        className="rounded-3xl border border-border bg-card px-6 py-5 shadow-[0_1px_2px_rgba(27,36,48,0.04)] md:px-7"
       >
         <PageHeader
           eyebrow={greeting}
-          title="Overview"
-          description="Monitor exams, track student performance, and manage your platform."
+          title={user?.name || 'Overview'}
+          description="Here is what is happening across your exams today."
           className="mb-0"
           actions={
             <Link
               href="/admin/exams/new"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground shadow-[0_1px_2px_rgba(15,92,90,0.25)] transition-colors hover:bg-primary/90"
             >
-              <Plus className="h-4 w-4" />
-              Create Exam
+              <Plus className="h-3.5 w-3.5" />
+              Create exam
             </Link>
           }
         />
@@ -317,7 +317,7 @@ export default function AdminDashboardPage() {
               subtitle="Total attempts per exam"
               action={
                 <Link
-                  href="/admin/submissions"
+                  href="/admin/exams"
                   className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium flex items-center gap-1 transition-colors"
                 >
                   View all <ArrowRight className="w-3 h-3" />

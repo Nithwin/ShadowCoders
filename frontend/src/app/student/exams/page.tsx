@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { useDebouncedCallback } from 'use-debounce';
-import { FileText, Loader2, Search, XCircle } from 'lucide-react';
+import { FileText, Loader2, RefreshCw, XCircle } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
+import { FilterToolbar } from '@/components/ui/filter-toolbar';
 import { ExamCard } from './_components/exam-card';
 import { ExamPagination } from './_components/exam-pagination';
 import { ExamStatsCards } from './_components/exam-stats-cards';
@@ -29,8 +30,9 @@ export default function StudentExamsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [activeFilter, setActiveFilter] = useState<Filter>('LIVE');
+  const [activeFilter, setActiveFilter] = useState<Filter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
 
   const debouncedSetSearch = useDebouncedCallback((query: string) => {
     setSearchQuery(query);
@@ -85,82 +87,99 @@ export default function StudentExamsPage() {
   };
 
   return (
-    <div className="w-full text-foreground">
-      <PageHeader title="My Exams" description="View and manage your exams" />
+    <div className="space-y-5 text-foreground">
+      <PageHeader
+        className="border-b border-border pb-5"
+        title="My exams"
+        description="Browse every assigned exam, then start, resume, or view your results."
+        actions={
+          <button
+            type="button"
+            onClick={fetchExams}
+            disabled={isLoading}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d] disabled:opacity-50"
+          >
+            <RefreshCw className={isLoading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+            Refresh
+          </button>
+        }
+      />
 
-      <div className="mb-8">
-        {!isLoading && exams.length > 0 && (
-          <ExamStatsCards upcoming={stats.upcoming} live={stats.live} completed={stats.completed} />
-        )}
+      <ExamStatsCards upcoming={stats.upcoming} live={stats.live} completed={stats.completed} />
 
-        <div className="flex flex-col md:flex-row justify-between gap-4 mb-6">
-          <div className="flex bg-primary/10 p-1 rounded-xl border border-border shadow-sm">
+      <FilterToolbar
+        searchValue={searchInput}
+        onSearchChange={(value) => {
+          setSearchInput(value);
+          debouncedSetSearch(value);
+        }}
+        searchPlaceholder="Search exams by title..."
+        hasActiveFilters={activeFilter !== 'ALL' || Boolean(searchInput)}
+        onReset={() => {
+          setSearchInput('');
+          setSearchQuery('');
+          setActiveFilter('ALL');
+          setCurrentPage(1);
+        }}
+      >
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+          <span>Status:</span>
+          <select
+            value={activeFilter}
+            onChange={(event) => {
+              setActiveFilter(event.target.value as Filter);
+              setCurrentPage(1);
+            }}
+            className="h-9 rounded-lg border border-border bg-background/50 px-2.5 text-[12px] font-medium text-foreground focus:border-primary focus:outline-none"
+          >
             {FILTERS.map((filter) => (
-              <button
-                key={filter.key}
-                onClick={() => {
-                  setActiveFilter(filter.key);
-                  setCurrentPage(1);
-                }}
-                className={`px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
-                  activeFilter === filter.key
-                    ? 'bg-gradient-to-r from-primary to-primary/90 text-secondary shadow-lg'
-                    : 'text-foreground/70 hover:bg-primary/10 hover:text-foreground'
-                }`}
-              >
+              <option key={filter.key} value={filter.key}>
                 {filter.label}
-              </button>
+              </option>
             ))}
-          </div>
-          <div className="relative flex-1 max-w-md">
-            <input
-              type="text"
-              placeholder="Search exams..."
-              onChange={(e) => debouncedSetSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-xl bg-secondary border border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all shadow-sm hover:shadow-md"
-            />
-            <Search className="w-5 h-5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
-          </div>
+          </select>
         </div>
-      </div>
+      </FilterToolbar>
 
       <div>
-        {isLoading && (
-          <div className="p-16 text-center text-foreground/70">
-            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-foreground" />
-            <p className="text-lg font-medium">Loading exams...</p>
+        {isLoading ? (
+          <div className="flex items-center justify-center rounded-2xl bg-card py-16">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <span className="ml-2.5 text-[13px] text-muted-foreground">Loading exams...</span>
           </div>
-        )}
-        {error && (
-          <div className="p-6 bg-red-50 border-2 border-red-200 rounded-xl text-red-800 shadow-lg">
+        ) : null}
+
+        {error ? (
+          <div className="rounded-xl bg-destructive/10 px-4 py-3 text-destructive">
             <div className="flex items-center gap-2">
-              <XCircle className="w-5 h-5" />
-              <p className="font-semibold">{error}</p>
+              <XCircle className="h-4 w-4" />
+              <p className="text-[12px] font-semibold">{error}</p>
             </div>
           </div>
-        )}
-        {!isLoading && !error && exams.length === 0 && (
-          <div className="p-16 text-center bg-secondary rounded-xl border-2 border-dashed border-primary/20">
-            <FileText className="w-20 h-20 mx-auto mb-4 text-foreground/30" />
-            <p className="text-xl font-semibold text-foreground mb-2">No exams found</p>
-            <p className="text-sm text-foreground/60">
-              There are no {activeFilter.toLowerCase()} exams available.
+        ) : null}
+
+        {!isLoading && !error && exams.length === 0 ? (
+          <div className="rounded-2xl bg-card px-6 py-14 text-center">
+            <FileText className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
+            <p className="text-[14px] font-semibold text-foreground">No exams found</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              There are no exams matching this view yet.
             </p>
           </div>
-        )}
+        ) : null}
 
-        {!isLoading && !error && exams.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {!isLoading && !error && exams.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {exams.map((exam) => (
               <ExamCard key={exam.id} exam={exam} />
             ))}
           </div>
-        )}
+        ) : null}
       </div>
 
-      {meta && (
+      {!isLoading && !error && meta ? (
         <ExamPagination meta={meta} currentPage={currentPage} onPageChange={handlePageChange} />
-      )}
+      ) : null}
     </div>
   );
 }

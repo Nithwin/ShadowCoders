@@ -52,7 +52,7 @@ export default function QuestionNavigationButtons({
           onClick={onNext}
           disabled={currentQuestionIndex >= totalQuestions - 1 || isSubmitting}
           type="button"
-          className="bg-blue-600 hover:bg-blue-700 text-white border-0 px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all min-w-[140px] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+          className="bg-primary hover:bg-primary/90 text-white border-0 px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all min-w-[140px] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Next Question
           <ArrowRight className="w-4 h-4 ml-2" />

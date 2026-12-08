@@ -60,7 +60,7 @@ export default function QuestionOptions({
                   w-full flex items-start justify-start p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 text-left
                   ${
                     isSelected
-                      ? 'border-blue-500 bg-blue-50 shadow-md ring-2 ring-blue-200 hover:bg-blue-100'
+                      ? 'border-primary bg-primary/10 shadow-md ring-2 ring-blue-200 hover:bg-primary/10'
                       : 'border-border hover:border-blue-300 hover:bg-muted hover:shadow-sm bg-secondary'
                   }
                 `}
@@ -70,7 +70,7 @@ export default function QuestionOptions({
                   flex items-center justify-center w-7 h-7 rounded-full border-2 mr-4 flex-shrink-0 transition-all mt-0.5
                   ${
                     isSelected
-                      ? 'bg-blue-600 border-blue-600 shadow-sm'
+                      ? 'bg-primary border-blue-600 shadow-sm'
                       : 'border-border bg-secondary'
                   }
                 `}
@@ -83,7 +83,7 @@ export default function QuestionOptions({
                       isSelected ? 'text-foreground' : 'text-foreground'
                     }`}
                   >
-                    <span className="font-bold text-blue-600 mr-3 text-lg">
+                    <span className="font-bold text-primary mr-3 text-lg">
                       {String.fromCharCode(65 + index)}.
                     </span>
                     {option.text}

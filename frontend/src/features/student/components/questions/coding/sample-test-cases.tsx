@@ -29,7 +29,7 @@ export default function SampleTestCases({ testCases, onExpand }: SampleTestCases
         </h3>
         <button
           onClick={onExpand}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-all"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/10 border border-border rounded-lg transition-all"
         >
           <Maximize2 className="w-3.5 h-3.5" />
           Expand View
@@ -44,7 +44,7 @@ export default function SampleTestCases({ testCases, onExpand }: SampleTestCases
           >
             <div className="bg-muted/80 px-4 py-2 border-b border-border flex items-center justify-between">
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] border border-blue-200">
+                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] border border-border">
                   {index + 1}
                 </span>
                 Test Case {index + 1}

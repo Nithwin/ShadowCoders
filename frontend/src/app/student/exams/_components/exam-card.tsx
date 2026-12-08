@@ -3,10 +3,12 @@
 import { Award, Calendar, CheckCircle2, Clock, Eye, Play } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { type Exam } from './exam-types';
 import { getExamStatus } from './exam-status';
 
 interface ExamCardProps {
+  /** Exam summary to render. */
   exam: Exam;
 }
 
@@ -15,7 +17,6 @@ interface ExamCardProps {
  * appropriate start/resume/retake/results action.
  *
  * @param props - Component props.
- * @param props.exam - Exam summary to render.
  * @returns The exam card.
  */
 export function ExamCard({ exam }: ExamCardProps) {
@@ -24,6 +25,15 @@ export function ExamCard({ exam }: ExamCardProps) {
     exam.latestScore != null && exam.latestMaxScore != null
       ? Math.round((exam.latestScore / exam.latestMaxScore) * 100)
       : 0;
+
+  const statusClass =
+    status.label === 'Live' || status.label === 'In Progress'
+      ? 'bg-primary text-primary-foreground'
+      : status.label === 'Upcoming'
+        ? 'bg-warning text-warning-foreground'
+        : status.label === 'Completed - Can Retake'
+          ? 'bg-[#3b4b55] text-white'
+          : 'bg-muted text-muted-foreground';
 
   const formatDate = (dateString: string) =>
     new Date(dateString).toLocaleString('en-US', {
@@ -35,131 +45,123 @@ export function ExamCard({ exam }: ExamCardProps) {
     });
 
   return (
-    <div className="surface-card group overflow-hidden transition-colors duration-200 hover:border-ring">
-      <div className="border-b border-border bg-muted/30 p-5">
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <h3 className="text-xl font-bold text-foreground truncate">{exam.title}</h3>
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                  status.label === 'Live'
-                    ? 'border-primary/20 bg-primary/10 text-primary'
-                    : status.label === 'Upcoming'
-                      ? 'border-warning/20 bg-warning/10 text-warning'
-                      : status.label === 'Completed - Can Retake'
-                        ? 'border-accent-brand/20 bg-accent-brand/10 text-accent-brand'
-                        : 'border-border bg-muted text-muted-foreground'
-                }`}
-              >
-                {status.icon}
-                {status.label}
-              </span>
-              {exam.enableProctoring && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border border-destructive/20 bg-destructive/10 text-destructive">
-                  <Eye className="w-3 h-3" />
-                  AI Tracking
-                </span>
-              )}
-            </div>
-            {exam.description && (
-              <p className="text-foreground/70 text-sm line-clamp-2">{exam.description}</p>
+    <article className="group overflow-hidden rounded-2xl bg-card shadow-[0_1px_2px_rgba(27,36,48,0.04)] transition-shadow hover:shadow-[0_8px_24px_rgba(27,36,48,0.08)]">
+      <div className="p-5 pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="min-w-0 flex-1 truncate font-heading text-xl font-semibold text-foreground">
+            {exam.title}
+          </h3>
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold',
+              statusClass,
             )}
-          </div>
+          >
+            {status.icon}
+            {status.label}
+          </span>
+          {exam.enableProctoring ? (
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-destructive px-2.5 py-1 text-[11px] font-semibold text-destructive-foreground">
+              <Eye className="h-3 w-3" />
+              AI Tracking
+            </span>
+          ) : null}
         </div>
+        {exam.description ? (
+          <p className="mt-1 line-clamp-2 text-[12px] text-muted-foreground">{exam.description}</p>
+        ) : null}
       </div>
 
-      <div className="p-5 space-y-4">
-        <div className="space-y-2 pt-2 border-t border-border">
-          <div className="flex items-center gap-2 text-sm">
-            <Calendar className="w-4 h-4 text-foreground/50" />
-            <span className="text-foreground/70">Start:</span>
-            <span className="text-foreground font-medium ml-auto">{formatDate(exam.startAt)}</span>
+      <div className="space-y-3 px-5 pb-4">
+        <div className="space-y-2 rounded-xl bg-muted/40 px-3.5 py-3">
+          <div className="flex items-center gap-2 text-[12px]">
+            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-muted-foreground">Start</span>
+            <span className="ml-auto font-medium text-foreground">{formatDate(exam.startAt)}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Clock className="w-4 h-4 text-foreground/50" />
-            <span className="text-foreground/70">Duration:</span>
-            <span className="text-foreground font-medium ml-auto">{exam.durationMins} minutes</span>
+          <div className="flex items-center gap-2 text-[12px]">
+            <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-muted-foreground">Duration</span>
+            <span className="ml-auto font-medium text-foreground">{exam.durationMins} min</span>
           </div>
-          {exam.maxAttempts && (
-            <div className="flex items-center gap-2 text-sm">
-              <Award className="w-4 h-4 text-foreground/50" />
-              <span className="text-foreground/70">Max Attempts:</span>
-              <span className="text-foreground font-medium ml-auto">
+          {exam.maxAttempts ? (
+            <div className="flex items-center gap-2 text-[12px]">
+              <Award className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="text-muted-foreground">Attempts</span>
+              <span className="ml-auto font-medium text-foreground">
                 {exam.attemptCount || 0} / {exam.maxAttempts}
               </span>
             </div>
-          )}
+          ) : null}
         </div>
 
         {exam.latestScore !== null &&
-          exam.latestScore !== undefined &&
-          exam.latestMaxScore !== null &&
-          exam.latestMaxScore !== undefined && (
-            <div className="pt-2 border-t border-border">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-foreground/70">Latest Score</span>
-                <span className="text-lg font-bold text-foreground">
-                  {exam.latestScore.toFixed(2)} / {exam.latestMaxScore.toFixed(2)}
-                </span>
-              </div>
-              <div className="w-full bg-primary/10 rounded-full h-2.5 overflow-hidden">
-                <div
-                  className={`h-2.5 rounded-full bg-gradient-to-r ${
-                    scorePercentage >= 80
-                      ? 'from-primary to-accent-brand'
-                      : scorePercentage >= 60
-                        ? 'from-yellow-400 to-orange-500'
-                        : scorePercentage >= 40
-                          ? 'from-orange-400 to-red-500'
-                          : 'from-red-500 to-red-700'
-                  } transition-all duration-500`}
-                  style={{ width: `${Math.max(scorePercentage, 5)}%` }}
-                />
-              </div>
-              {scorePercentage <= 15 && (
-                <p className="text-xs font-semibold mt-1 text-foreground/60 ml-2">
-                  {scorePercentage}%
-                </p>
-              )}
+        exam.latestScore !== undefined &&
+        exam.latestMaxScore !== null &&
+        exam.latestMaxScore !== undefined ? (
+          <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Latest score
+              </span>
+              <span className="text-[13px] font-semibold text-foreground">
+                {exam.latestScore.toFixed(1)} / {exam.latestMaxScore.toFixed(1)}
+              </span>
             </div>
-          )}
+            <div className="h-2 overflow-hidden rounded-full bg-background">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all duration-500',
+                  scorePercentage >= 80
+                    ? 'bg-primary'
+                    : scorePercentage >= 60
+                      ? 'bg-warning'
+                      : 'bg-destructive',
+                )}
+                style={{ width: `${Math.max(scorePercentage, 4)}%` }}
+              />
+            </div>
+            <p className="mt-1 text-[11px] font-medium text-muted-foreground">
+              {scorePercentage}% overall
+            </p>
+          </div>
+        ) : null}
       </div>
 
-      <div className="border-t border-border bg-muted/30 p-5">
+      <div className="px-5 pb-5">
         {status.canStart ? (
           <Link href={`/student/exams/${exam.id}`} className="block">
-            <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl py-3 font-semibold transition-colors">
-              <Play className="w-5 h-5 mr-2" />
-              {status.canResume ? 'Resume Exam' : status.canRetake ? 'Retake Exam' : 'Start Exam'}
+            <Button className="h-9 w-full rounded-lg bg-primary text-[12px] font-medium text-primary-foreground hover:bg-primary/90">
+              <Play className="mr-1.5 h-3.5 w-3.5" />
+              {status.canResume ? 'Resume exam' : status.canRetake ? 'Retake exam' : 'Start exam'}
             </Button>
           </Link>
         ) : exam.hasAttempt && exam.attemptId && exam.attemptStatus === 'SUBMITTED' ? (
           <Link href={`/student/attempts/${exam.attemptId}/results`} className="block">
-            <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl py-3 font-semibold transition-colors">
-              <CheckCircle2 className="w-5 h-5 mr-2" />
-              View Results
+            <Button className="h-9 w-full rounded-lg bg-[#24343c] text-[12px] font-medium text-white hover:bg-[#1b272d]">
+              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+              View results
             </Button>
           </Link>
         ) : (
           <Button
             disabled
-            className="w-full bg-primary/10 text-foreground/50 border border-border cursor-not-allowed rounded-xl py-3 font-semibold"
+            className="h-9 w-full cursor-not-allowed rounded-lg bg-muted text-[12px] font-medium text-muted-foreground"
           >
             {status.label === 'Upcoming' ? (
               <>
-                <Clock className="w-5 h-5 mr-2" />
-                Starts Soon
+                <Clock className="mr-1.5 h-3.5 w-3.5" />
+                Starts soon
               </>
             ) : (
               <>
-                <CheckCircle2 className="w-5 h-5 mr-2" />
-                Exam Ended
+                <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                Exam ended
               </>
             )}
           </Button>
         )}
       </div>
-    </div>
+    </article>
   );
 }

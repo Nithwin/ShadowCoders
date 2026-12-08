@@ -206,7 +206,7 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
 
   if (status === 'requesting') {
     return (
-      <div className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 p-8 shadow-xl">
+      <div className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-border p-8 shadow-xl">
         <div className="flex items-center gap-4 mb-6">
           <Video className="w-6 h-6 text-white" />
           <div>
@@ -217,7 +217,7 @@ export function CameraPreview({ onPermissionGranted, onPermissionDenied }: Camer
 
         <div className="bg-gray-900 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
           <div className="text-center">
-            <Loader2 className="w-12 h-12 text-blue-400 animate-spin mx-auto mb-3" />
+            <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-3" />
             <p className="text-muted-foreground text-base font-medium">
               Requesting camera permission...
             </p>

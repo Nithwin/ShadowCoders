@@ -105,7 +105,7 @@ export default function GenerationPage() {
       {result && (
         <div className="animate-in fade-in slide-in-from-bottom-4 space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg flex items-center gap-3">
+            <div className="p-4 bg-muted/40 rounded-lg flex items-center gap-3">
               <CheckCircle2 className="w-8 h-8 text-primary" />
               <div>
                 <p className="text-sm text-primary font-medium">Successfully Generated</p>

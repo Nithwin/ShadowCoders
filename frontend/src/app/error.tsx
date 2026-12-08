@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect } from 'react';
-import { AlertCircle, RefreshCw, Home } from 'lucide-react';
 import Link from 'next/link';
+import { AlertCircle, Home, RefreshCw } from 'lucide-react';
 
 /**
- * Global App Router error boundary. Shows a friendly fallback, the error digest,
- * and recovery actions, and re-renders the failed segment when the user retries.
+ * Global App Router error boundary with a premium fallback, recovery action,
+ * and development-only error details.
  *
  * @param props - Component props.
  * @param props.error - The caught error; `digest` identifies it in server logs.
- * @param props.reset - Re-renders the errored segment so it can recover.
- * @returns The error fallback UI.
+ * @param props.reset - Re-renders the failed segment.
+ * @returns The error screen.
  */
 export default function Error({
   error,
@@ -21,50 +21,60 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // TODO: forward this to an error reporting service instead of only the console.
-    console.error('Global Error Boundary caught:', error);
+    console.error('Global error boundary caught:', error);
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-muted p-4">
-      <div className="bg-secondary rounded-2xl shadow-xl max-w-md w-full p-8 text-center borderBorder-gray-100">
-        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <AlertCircle className="w-8 h-8 text-red-600" />
-        </div>
+    <main className="admin-theme flex min-h-dvh items-center justify-center bg-background px-4 py-10 text-foreground">
+      <div className="animate-scale-in relative w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card p-8 shadow-[0_12px_40px_rgba(27,36,48,0.08)] sm:p-10">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-destructive/10 blur-2xl"
+        />
 
-        <h2 className="text-2xl font-bold text-foreground mb-3">Something went wrong!</h2>
-        <p className="text-muted-foreground mb-8">
-          We apologize for the inconvenience. An unexpected error has occurred in the application.
-        </p>
+        <div className="relative">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-destructive">
+            <AlertCircle className="h-3.5 w-3.5" />
+            Something went wrong
+          </span>
 
-        <div className="bg-red-50 border border-red-100 rounded-lg p-4 mb-8 text-left max-h-40 overflow-y-auto">
-          <p className="text-xs font-mono text-red-800 wrap-break-word">
-            {process.env.NODE_ENV === 'development'
-              ? error.message || 'Unknown error occurred'
-              : 'An unexpected error occurred. Please try again.'}
+          <h1 className="mt-3 font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            We hit a snag
+          </h1>
+
+          <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
+            An unexpected error interrupted this page. Your data is safe — try again or return to
+            the dashboard.
           </p>
-        </div>
 
-        <div className="flex flex-col gap-3">
-          <button
-            onClick={reset}
-            className="flex items-center justify-center gap-2 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Try again
-          </button>
+          {process.env.NODE_ENV === 'development' ? (
+            <div className="mt-5 rounded-xl bg-muted/50 px-3.5 py-3">
+              <p className="font-mono text-[11px] leading-relaxed text-muted-foreground">
+                {error.message || 'Unknown error'}
+                {error.digest ? ` · ${error.digest}` : ''}
+              </p>
+            </div>
+          ) : null}
 
-          <Link
-            href="/student/dashboard"
-            className="flex items-center justify-center gap-2 w-full bg-secondary hover:bg-muted text-foreground font-semibold py-3 px-6 rounded-xl border border-border transition-all hover:shadow-sm"
-          >
-            <Home className="w-4 h-4" />
-            Return to Dashboard
-          </Link>
+          <div className="mt-7 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Try again
+            </button>
+            <Link
+              href="/"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#24343c] px-3.5 text-[12px] font-medium text-white transition-colors hover:bg-[#1b272d]"
+            >
+              <Home className="h-3.5 w-3.5" />
+              Go home
+            </Link>
+          </div>
         </div>
       </div>
-
-      <p className="mt-8 text-sm text-muted-foreground">Error Code: {error.digest || 'UNKNOWN'}</p>
-    </div>
+    </main>
   );
 }
