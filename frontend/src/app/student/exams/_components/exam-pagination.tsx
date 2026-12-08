@@ -1,60 +1,60 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { type ApiMeta } from './exam-types';
 
 interface ExamPaginationProps {
+  /** Pagination metadata for the current query. */
   meta: ApiMeta;
+  /** Active page number. */
   currentPage: number;
+  /** Requests another page. */
   onPageChange: (page: number) => void;
 }
 
 /**
- * Pagination footer for the exam list, including the total exam count.
+ * Pagination footer for the exam list.
  *
  * @param props - Component props.
- * @param props.meta - Pagination metadata for the current query.
- * @param props.currentPage - Active page number.
- * @param props.onPageChange - Requests another page.
  * @returns The pagination footer, or `null` when there is only one page.
  */
 export function ExamPagination({ meta, currentPage, onPageChange }: ExamPaginationProps) {
   if (meta.totalPages <= 1) return null;
 
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mt-8 pt-6 border-t border-primary/10">
-      <div className="flex items-center gap-2 text-sm text-foreground/70">
-        <TrendingUp className="w-4 h-4 text-foreground/50" />
-        <span className="font-medium">
-          Showing page <span className="font-bold text-foreground">{meta.page}</span> of{' '}
-          <span className="font-bold text-foreground">{meta.totalPages}</span>
+    <div className="flex flex-col items-center justify-between gap-3 pt-2 sm:flex-row">
+      <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+        <TrendingUp className="h-3.5 w-3.5" />
+        <span>
+          Page <span className="font-medium text-foreground">{meta.page}</span> of{' '}
+          <span className="font-medium text-foreground">{meta.totalPages}</span>
         </span>
-        <span className="text-foreground/50">•</span>
-        <span className="text-foreground/60">{meta.totalCount} total exams</span>
+        <span className="text-muted-foreground/50">·</span>
+        <span>{meta.totalCount} total exams</span>
       </div>
+
       <div className="flex items-center gap-2">
-        <Button
+        <button
+          type="button"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="flex items-center gap-2 px-4 py-2 bg-secondary border border-border hover:border-primary/40 hover:bg-primary/5 text-foreground rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-muted px-3 text-[12px] font-medium text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="h-3.5 w-3.5" />
           Previous
-        </Button>
-        <div className="px-4 py-2 bg-primary/10 rounded-xl border border-border">
-          <span className="text-sm font-bold text-foreground">
-            {currentPage} / {meta.totalPages}
-          </span>
-        </div>
-        <Button
+        </button>
+        <span className="rounded-lg bg-muted px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground">
+          {currentPage} / {meta.totalPages}
+        </span>
+        <button
+          type="button"
           onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage === (meta?.totalPages || 1)}
-          className="flex items-center gap-2 px-4 py-2 bg-secondary border border-border hover:border-primary/40 hover:bg-primary/5 text-foreground rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+          disabled={currentPage === meta.totalPages}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-muted px-3 text-[12px] font-medium text-foreground transition-colors hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
-          <ChevronRight className="w-4 h-4" />
-        </Button>
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
       </div>
     </div>
   );

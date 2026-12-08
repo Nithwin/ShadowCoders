@@ -64,7 +64,7 @@ export default function AdminHeader() {
             </DropdownMenu.Label>
             <DropdownMenu.Item asChild>
               <Link
-                href="/admin/profile"
+                href="/admin/settings?tab=profile"
                 className="block px-3 py-2 text-sm text-foreground hover:bg-muted dark:hover:bg-muted"
               >
                 Profile

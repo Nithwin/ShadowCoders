@@ -1,46 +1,44 @@
-'use client';
-
-import { Calendar, CheckCircle2, Play } from 'lucide-react';
-
 interface ExamStatsCardsProps {
+  /** Number of upcoming exams. */
   upcoming: number;
+  /** Number of live exams. */
   live: number;
+  /** Number of completed exams. */
   completed: number;
 }
 
 /**
- * Summary counts for the exams currently visible in the list.
+ * Summary counts for the student's exams.
  *
  * @param props - Component props.
- * @param props.upcoming - Number of upcoming exams.
- * @param props.live - Number of live exams.
- * @param props.completed - Number of completed exams.
- * @returns The three stat cards.
+ * @returns The three metric cards.
  */
 export function ExamStatsCards({ upcoming, live, completed }: ExamStatsCardsProps) {
+  const cards = [
+    { label: 'Upcoming', value: upcoming },
+    { label: 'Live now', value: live, accent: true },
+    { label: 'Completed', value: completed },
+  ];
+
   return (
-    <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-      <div className="surface-card p-5">
-        <div className="mb-2 flex items-center justify-between">
-          <Calendar className="h-5 w-5 text-muted-foreground" />
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {cards.map((card) => (
+        <div
+          key={card.label}
+          className="rounded-2xl bg-card px-4 py-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]"
+        >
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {card.label}
+          </span>
+          <span
+            className={`mt-1 block font-heading text-[26px] font-bold leading-none tracking-tight ${
+              card.accent ? 'text-primary' : 'text-foreground'
+            }`}
+          >
+            {card.value}
+          </span>
         </div>
-        <p className="mb-1 text-3xl font-bold text-foreground">{upcoming}</p>
-        <p className="text-sm font-medium text-muted-foreground">Upcoming Exams</p>
-      </div>
-      <div className="surface-card p-5">
-        <div className="mb-2 flex items-center justify-between">
-          <Play className="h-5 w-5 text-muted-foreground" />
-        </div>
-        <p className="mb-1 text-3xl font-bold text-foreground">{live}</p>
-        <p className="text-sm font-medium text-muted-foreground">Live Exams</p>
-      </div>
-      <div className="surface-card p-5">
-        <div className="mb-2 flex items-center justify-between">
-          <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
-        </div>
-        <p className="mb-1 text-3xl font-bold text-foreground">{completed}</p>
-        <p className="text-sm font-medium text-muted-foreground">Completed Exams</p>
-      </div>
+      ))}
     </div>
   );
 }

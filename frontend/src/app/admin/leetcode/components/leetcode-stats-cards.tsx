@@ -44,7 +44,7 @@ export default function LeetCodeStatsCards({ students }: LeetCodeStatsCardsProps
       {cards.map((card) => (
         <div
           key={card.label}
-          className="rounded-2xl border border-border bg-card px-4 py-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]"
+          className="rounded-2xl bg-card px-4 py-4 shadow-[0_1px_2px_rgba(27,36,48,0.04)]"
         >
           <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {card.label}

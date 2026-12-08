@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -26,6 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('system');
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
   const [mounted, setMounted] = useState(false);
+  const hasAppliedTheme = useRef(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') as Theme;
@@ -48,13 +49,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       targetTheme = systemTheme;
     }
 
-    setResolvedTheme(targetTheme as 'light' | 'dark');
+    /**
+     * Applies the resolved theme to the document and persists the preference.
+     */
+    const applyTheme = () => {
+      setResolvedTheme(targetTheme as 'light' | 'dark');
+      root.classList.remove('light', 'dark');
+      root.classList.add(targetTheme);
+      root.style.colorScheme = targetTheme;
+      localStorage.setItem('theme', theme);
+    };
 
-    root.classList.remove('light', 'dark');
-    root.classList.add(targetTheme);
-    root.style.colorScheme = targetTheme;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & {
+      startViewTransition?: (callback: () => void) => unknown;
+    };
+    const shouldAnimate =
+      hasAppliedTheme.current && !prefersReducedMotion && !!doc.startViewTransition;
 
-    localStorage.setItem('theme', theme);
+    if (shouldAnimate) {
+      doc.startViewTransition?.(applyTheme);
+    } else {
+      applyTheme();
+    }
+
+    hasAppliedTheme.current = true;
   }, [theme, mounted]);
 
   useEffect(() => {

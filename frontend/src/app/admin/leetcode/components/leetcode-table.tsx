@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ExternalLink, MoreVertical } from 'lucide-react';
 import type { User } from '@/types';
 
@@ -81,7 +82,7 @@ export default function LeetCodeTable({
                 <tr key={student.id} className="hover:bg-background/40 transition-colors">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
                         {student.pictureUrl ? (
                           <img
                             src={student.pictureUrl}
@@ -89,14 +90,14 @@ export default function LeetCodeTable({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-foreground font-bold text-sm">
+                          <span className="text-[12px] font-bold text-primary">
                             {student.name?.charAt(0) || '?'}
                           </span>
                         )}
                       </div>
                       <div>
-                        <p className="font-medium text-foreground">{student.name}</p>
-                        <p className="text-xs text-muted-foreground">{student.reg_no}</p>
+                        <p className="text-[13px] font-medium text-foreground">{student.name}</p>
+                        <p className="text-[11px] text-muted-foreground">{student.reg_no}</p>
                       </div>
                     </div>
                   </td>
@@ -177,9 +178,13 @@ export default function LeetCodeTable({
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
+                    <Link
+                      href={`/admin/users/${student.id}`}
+                      title="Open user profile"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <MoreVertical className="h-4 w-4" />
+                    </Link>
                   </td>
                 </tr>
               ))

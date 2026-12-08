@@ -2,12 +2,24 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Settings, Shield, Bell, Palette, Save, Moon, Sun, Monitor, Loader2 } from 'lucide-react';
+import {
+  Settings,
+  Shield,
+  Bell,
+  Palette,
+  Save,
+  Moon,
+  Sun,
+  Monitor,
+  Loader2,
+  UserCircle,
+} from 'lucide-react';
 import { api } from '@/lib/api';
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
 import { PageHeader } from '@/components/ui/page-header';
 import { Toggle } from '@/components/ui/toggle';
+import { ProfilePanel } from '@/features/admin/components/settings/profile-panel';
 
 /**
  * Staff settings page for appearance, exam defaults, security and notification
@@ -18,14 +30,14 @@ import { Toggle } from '@/components/ui/toggle';
 export default function SettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState('general');
+  const [activeTab, setActiveTab] = useState('profile');
   const [isLoading, setIsLoading] = useState(false);
   const { setTheme: setAppTheme } = useTheme();
   const { showToast } = useToast();
 
   useEffect(() => {
     const tab = searchParams?.get('tab');
-    if (tab === 'general' || tab === 'security' || tab === 'notifications') {
+    if (tab === 'profile' || tab === 'general' || tab === 'security' || tab === 'notifications') {
       setActiveTab(tab);
     }
   }, [searchParams]);
@@ -85,6 +97,7 @@ export default function SettingsPage() {
   };
 
   const tabs = [
+    { id: 'profile', label: 'Profile', icon: UserCircle },
     { id: 'general', label: 'General', icon: Palette },
     { id: 'security', label: 'Security', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
@@ -97,19 +110,21 @@ export default function SettingsPage() {
         title="Settings"
         description="Manage your preferences and application configuration."
         actions={
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isLoading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-          >
-            {isLoading ? 'Saving...' : 'Save changes'}
-            {isLoading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Save className="h-3.5 w-3.5" />
-            )}
-          </button>
+          activeTab === 'profile' ? null : (
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isLoading}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            >
+              {isLoading ? 'Saving...' : 'Save changes'}
+              {isLoading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )
         }
       />
 
@@ -138,7 +153,9 @@ export default function SettingsPage() {
 
         {/* Content Area */}
         <div className="lg:col-span-3">
-          <div className="rounded-2xl bg-card p-6 shadow-[0_1px_2px_rgba(27,36,48,0.04)] min-h-[500px]">
+          <div className="min-h-[500px] rounded-2xl bg-card p-6 shadow-[0_1px_2px_rgba(27,36,48,0.04)]">
+            {activeTab === 'profile' ? <ProfilePanel /> : null}
+
             {/* General Settings */}
             {activeTab === 'general' && (
               <div className="space-y-8 animate-in fade-in duration-300">

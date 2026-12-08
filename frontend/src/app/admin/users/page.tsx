@@ -323,11 +323,13 @@ export default function UserManagementPage() {
               <tbody className="divide-y divide-border">
                 {filteredUsers.map((user) => (
                   <tr key={user.id} className="hover:bg-background/40">
-                    <td className="flex items-center gap-2 px-4 py-3 font-medium">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-foreground/70">
-                        <UserIcon className="w-4 h-4" />
+                    <td className="flex items-center gap-2 px-4 py-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-foreground/70">
+                        <UserIcon className="h-4 w-4" />
                       </div>
-                      {user.name || 'N/A'}
+                      <span className="text-[13px] font-medium text-foreground">
+                        {user.name || 'N/A'}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-[12px]">{user.email}</td>
                     <td className="px-4 py-3">
@@ -355,9 +357,6 @@ export default function UserManagementPage() {
                           >
                             Linked
                           </a>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold  bg-primary/10 text-primary">
-                            READY
-                          </span>
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold text-muted-foreground">
