@@ -16,25 +16,21 @@ import (
 )
 
 type loginRequest struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Email    string `json:"email" validate:"required,email"`
+	Password string `json:"password" validate:"required"`
 }
 
 func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Email    string `json:"email"`
-		Password string `json:"password"`
-		Name     string `json:"name"`
-		RegNo    string `json:"regNo"`
+		Email    string `json:"email" validate:"required,email"`
+		Password string `json:"password" validate:"required,min=8"`
+		Name     string `json:"name" validate:"omitempty,max=120"`
+		RegNo    string `json:"regNo" validate:"omitempty,max=64"`
 	}
-	if !decodeJSON(w, r, &req) {
+	if !decodeAndValidate(w, r, &req) {
 		return
 	}
 	req.Email = trimLower(req.Email)
-	if req.Email == "" || req.Password == "" {
-		writeError(w, http.StatusBadRequest, "VALIDATION_ERROR", "Email and password are required")
-		return
-	}
 
 	var count int64
 	s.DB.Model(&models.User{}).Where("email = ?", req.Email).Count(&count)
@@ -65,14 +61,10 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var req loginRequest
-	if !decodeJSON(w, r, &req) {
+	if !decodeAndValidate(w, r, &req) {
 		return
 	}
 	email := trimLower(req.Email)
-	if email == "" || req.Password == "" {
-		writeError(w, http.StatusBadRequest, "VALIDATION_ERROR", "Email and password are required")
-		return
-	}
 
 	var u models.User
 	if err := s.DB.Where("email = ?", email).First(&u).Error; err != nil || u.Password == nil {

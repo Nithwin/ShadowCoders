@@ -91,8 +91,9 @@ dynamic session identity.
 
 ### Redis
 
-Redis is included in the Compose stack for future queues and caching. The current
-Go API does not require Redis for its implemented features.
+Redis is used for distributed rate limiting, attempt start locks, idempotency
+keys, and health reporting. The API degrades to in-memory rate limiting when
+Redis is unavailable.
 
 ## Request Lifecycle
 

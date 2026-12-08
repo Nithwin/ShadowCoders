@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"backend/internal/api"
+	"backend/internal/cache"
 	"backend/internal/config"
 	"backend/internal/database"
 	"backend/internal/models"
@@ -39,7 +40,16 @@ func main() {
 	}
 	seedAdmin(db)
 
-	srv := api.NewServer(db, cfg)
+	redisClient, err := cache.Connect(cfg)
+	if err != nil {
+		slog.Warn("redis unavailable; continuing with in-memory fallbacks", "error", err)
+		redisClient = nil
+	} else {
+		defer redisClient.Close()
+		slog.Info("redis connected", "addr", cfg.RedisAddr)
+	}
+
+	srv := api.NewServer(db, cfg, redisClient)
 	httpServer := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           srv.Router(),
