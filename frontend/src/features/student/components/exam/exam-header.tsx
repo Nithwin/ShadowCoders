@@ -173,9 +173,11 @@ export default function ExamHeader({
                             ? 'Coding'
                             : sectionType === QType.SQL
                               ? 'SQL'
-                              : sectionType === QType.ESSAY
-                                ? 'Essay'
-                                : section.title;
+                              : sectionType === QType.FILL
+                                ? 'Fill in the blank'
+                                : sectionType === QType.ESSAY
+                                  ? 'Essay'
+                                  : section.title;
                       const isActive = currentSectionId === section.id;
 
                       const getButtonStyles = () => {

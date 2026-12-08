@@ -4,7 +4,7 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
 import { QType } from '@/types';
-import { Loader2, Save, Info, Upload, X } from 'lucide-react';
+import { Eye, Loader2, Save, Info, Upload, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import Modal from '@/components/ui/modal';
@@ -16,6 +16,7 @@ import {
 } from './manual-question-form/question-form-schemas';
 import OptionListField from './manual-question-form/option-list-field';
 import CodingQuestionFields from './manual-question-form/coding-question-fields';
+import ViewQuestionModal from './view-question-modal';
 
 interface ManualQuestionFormProps {
   examId: string;
@@ -49,6 +50,7 @@ export default function ManualQuestionForm({
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioAssetId, setAudioAssetId] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   const {
     register,
@@ -102,6 +104,30 @@ export default function ManualQuestionForm({
     [watchedForbiddenKeywords],
   );
 
+  const previewQuestion = (() => {
+    const config = { ...(watch('config') || {}) } as Record<string, unknown>;
+    if (questionType === QType.FILL) {
+      config.acceptedAnswers = (watch('acceptedAnswers') || '')
+        .split(/[\n,]/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+      config.caseSensitive = Boolean(watch('caseSensitive'));
+    }
+    return {
+      id: 'preview',
+      order: defaultOrder,
+      type: questionType,
+      prompt: watch('prompt') || '',
+      points: Number(watch('points')) || 0,
+      options: watch('options') || [],
+      correctOptionIds: watch('correctOptionIds') || [],
+      starterCode: watch('starterCode') || '',
+      testcases: watch('testcases') || [],
+      wordLimit: watch('wordLimit') || undefined,
+      config,
+    } as any;
+  })();
+
   const toggleForbiddenKeyword = (keyword: string) => {
     const current = normalizeKeywordList(watch('config.forbiddenKeywords'));
     const currentLower = new Set(current.map((item) => item.toLowerCase()));
@@ -133,9 +159,14 @@ export default function ManualQuestionForm({
         ],
         correctOptionIds: [],
       }),
-      ...(newType === QType.CODING && {
+      ...((newType === QType.CODING || newType === QType.SQL) && {
         starterCode: '',
+        language: newType === QType.SQL ? 'sql' : '',
         testcases: [{ input: '', expectedOutput: '', isHidden: false, timeoutMs: 2000 }],
+      }),
+      ...(newType === QType.FILL && {
+        acceptedAnswers: '',
+        caseSensitive: false,
       }),
       ...(newType === QType.ESSAY && {
         wordLimit: undefined,
@@ -203,7 +234,7 @@ export default function ManualQuestionForm({
       if (validatedData.type === QType.MCQ) {
         questionData.options = validatedData.options;
         questionData.correctOptionIds = validatedData.correctOptionIds || [];
-      } else if (validatedData.type === QType.CODING) {
+      } else if (validatedData.type === QType.CODING || validatedData.type === QType.SQL) {
         questionData.starterCode = validatedData.starterCode || '';
         if (validatedData.language) {
           questionData.language = validatedData.language;
@@ -234,6 +265,19 @@ export default function ManualQuestionForm({
           setApiError('Coding question must have at least one test case');
           return;
         }
+      } else if (validatedData.type === QType.FILL) {
+        const accepted = validatedData.acceptedAnswers
+          .split(/[\n,]/)
+          .map((item) => item.trim())
+          .filter(Boolean);
+        if (accepted.length === 0) {
+          setApiError('Add at least one accepted answer.');
+          return;
+        }
+        questionData.config = {
+          acceptedAnswers: accepted,
+          caseSensitive: Boolean(validatedData.caseSensitive),
+        };
       } else if (validatedData.type === QType.ESSAY) {
         if (validatedData.wordLimit) {
           questionData.wordLimit = validatedData.wordLimit;
@@ -297,6 +341,8 @@ export default function ManualQuestionForm({
           >
             <option value={QType.MCQ}>Multiple Choice (MCQ)</option>
             <option value={QType.CODING}>Coding</option>
+            <option value={QType.SQL}>SQL</option>
+            <option value={QType.FILL}>Fill in the blank</option>
             <option value={QType.ESSAY}>Essay</option>
             <option value={QType.LISTENING}>Listening</option>
             <option value={QType.SPEAKING}>Speaking</option>
@@ -346,7 +392,7 @@ export default function ManualQuestionForm({
           />
         )}
 
-        {questionType === QType.CODING && (
+        {(questionType === QType.CODING || questionType === QType.SQL) && (
           <CodingQuestionFields
             register={register}
             errors={errors}
@@ -365,6 +411,36 @@ export default function ManualQuestionForm({
             }
             onRemoveTestcase={removeTestcase}
           />
+        )}
+
+        {questionType === QType.FILL && (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-foreground mb-2">
+                Accepted answers <span className="text-destructive">*</span>
+              </label>
+              <textarea
+                rows={4}
+                {...register('acceptedAnswers')}
+                className="flex w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                placeholder="One accepted answer per line"
+              />
+              {'acceptedAnswers' in errors && errors.acceptedAnswers ? (
+                <p className="mt-1 text-sm text-destructive">{errors.acceptedAnswers.message}</p>
+              ) : null}
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Separate multiple accepted answers with commas or new lines.
+              </p>
+            </div>
+            <label className="flex items-center gap-2 text-[12px] font-medium text-foreground">
+              <input
+                type="checkbox"
+                {...register('caseSensitive')}
+                className="h-3.5 w-3.5 accent-[var(--primary)]"
+              />
+              Answers are case-sensitive
+            </label>
+          </div>
         )}
 
         {questionType === QType.ESSAY && (
@@ -517,7 +593,15 @@ export default function ManualQuestionForm({
           </div>
         )}
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <Button
+            type="button"
+            onClick={() => setShowPreview(true)}
+            className="h-9 rounded-lg bg-[#24343c] px-3 text-[12px] font-medium text-white hover:bg-[#1b272d]"
+          >
+            <Eye className="mr-1.5 h-3.5 w-3.5" />
+            Preview
+          </Button>
           <Button
             type="button"
             onClick={() => {
@@ -548,6 +632,11 @@ export default function ManualQuestionForm({
           </Button>
         </div>
       </form>
+      <ViewQuestionModal
+        question={previewQuestion}
+        open={showPreview}
+        onOpenChange={setShowPreview}
+      />
     </Modal>
   );
 }
